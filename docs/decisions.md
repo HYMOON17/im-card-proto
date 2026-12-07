@@ -130,3 +130,7 @@
 - 12/08 | 엔진은 `window.Engine`과 `window.ENGINE` 두 이름으로 같은 객체를 내보냄 (Q2) | interfaces 0-1과 요청 이름이 다름 | 임시 · 형석 확인 필요
 - 12/08 | `tests/expected_results.js`는 validate.js가 CSV에서 매번 만든다 (Q4) | file://에서 CSV fetch 불가 | 임시 · 형석 확인 필요
 - 12/08 | 2단계가 채우는 CSV 칸(P2-RANK, recognized_perf)은 `validate.js --write`로 기록. 생성기 재실행 후 다시 --write (Q5) | 생성기에 규칙 의존 값을 넣지 않음 | 임시 · 형석 확인 필요
+- 12/08 | 결제 채널은 추정하지 않고 null → `channel_unknown_policy`(기본 assumed) 적용. 채널 조건 할인은 기본값에서 가정분으로 나옴 (Q3) | 추정 패턴을 둘 규칙 key가 없음, 엔진 하드코딩 금지 | 임시 · 형석 확인 필요
+- 12/08 | AI 업종 분류 결과는 certainty `assumed`, 키워드 규칙은 `confirmed` (Q6) | 규격에 없음 | 임시 · 형석 확인 필요
+- 12/08 | 고객 입력 가정값은 `ctx.inputs`(선택)로 전달. 값 선택 순서 ctx.inputs → ASSUMPTIONS (Q7) | 함수 인자 형식 유지 | 임시 · 형석 확인 필요
+- 12/08 | 정규화: 취소는 원거래월 +승인액 / 취소월 −승인액, 정정은 정정월에 차액 이벤트. 키워드 매칭은 공백 제거 후 포함 일치 | interfaces 2-2 | 임시 아님
