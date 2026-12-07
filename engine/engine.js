@@ -280,6 +280,587 @@
   }
 
   // ====================================================================
+  // 2) calcPerformance — 파이프라인 2단계: 인정 실적·구간 (interfaces 2-3)
+  // ====================================================================
+  function tiersAsc(rule) {
+    return (rule.tiers || []).slice().sort(function (a, b) {
+      return a.min_prev_month - b.min_prev_month;
+    });
+  }
+  function firstRequirement(rule) {
+    var ts = tiersAsc(rule).filter(function (t) {
+      return t.min_prev_month > 0;
+    });
+    return ts.length ? ts[0] : null;
+  }
+
+  // 취소·정정 이벤트를 카드의 cancel_basis로 다시 묶는다
+  function perfEvents(t, rule) {
+    var cb = rule.performance && rule.performance.cancel_basis;
+    if (cb !== "original_month" || t.perf_events.length < 2) return { events: t.perf_events, moved: null };
+    var total = 0;
+    t.perf_events.forEach(function (e) {
+      total += e.amount;
+    });
+    var other = t.perf_events[1];
+    return {
+      events: [{ month: t.month, amount: total, kind: "original" }],
+      moved: other.month !== t.month ? { from_month: other.month, to_month: t.month } : null
+    };
+  }
+
+  function perfCore(rule, cardId, txns, month, ctx) {
+    var perf = rule.performance || {};
+    var exCats = perf.excluded_categories || [];
+    var exFlags = perf.excluded_flags || [];
+    var out = {
+      approved_total: 0, count: 0,
+      recognized: amt(), recognized_count: 0,
+      excluded: { amount: 0, by_reason: [] },
+      pending: { count: 0, amount: 0 },
+      unclassified: { count: 0, amount: 0, refs: [] },
+      moved: [],
+      trace: []
+    };
+    var reasons = {};
+    function addReason(key, code, field, val, amount, id) {
+      if (!reasons[key]) {
+        reasons[key] = { code: code, amount: 0, count: 0, refs: [] };
+        reasons[key][field] = val;
+        out.excluded.by_reason.push(reasons[key]);
+      }
+      reasons[key].amount += amount;
+      reasons[key].count += 1;
+      reasons[key].refs.push(id);
+    }
+    txns.forEach(function (t) {
+      if (t.card_id !== cardId || !observable(t, ctx)) return;
+      var pe = perfEvents(t, rule);
+      var a = 0, hit = false;
+      pe.events.forEach(function (e) {
+        if (e.month === month) {
+          a += e.amount;
+          hit = true;
+        }
+      });
+      if (!hit) return;
+      if (pe.moved) out.moved.push({ from_month: pe.moved.from_month, to_month: pe.moved.to_month, id: t.approval_id, amount: t.original_amt - t.amount });
+      out.approved_total += a;
+      out.count += 1;
+      var cat = t.category;
+      if (exCats.indexOf(cat.code) >= 0) {
+        out.excluded.amount += a;
+        addReason("C:" + cat.code, "CATEGORY", "category", cat.code, a, t.approval_id);
+        out.trace.push({ approval_id: t.approval_id, amount: a, recognized: false, reason_code: "PERF_EXCLUDED_CATEGORY", certainty: cat.certainty });
+        return;
+      }
+      for (var i = 0; i < exFlags.length; i++) {
+        var fv = t.flags[exFlags[i]];
+        if (!fv) continue;
+        if (fv === "unknown") {
+          out.pending.count += 1;
+          out.pending.amount += a;
+          out.trace.push({ approval_id: t.approval_id, amount: a, recognized: null, reason_code: "PENDING_EXISTS", certainty: "unknown" });
+        } else {
+          out.excluded.amount += a;
+          addReason("F:" + exFlags[i], "FLAG", "flag", exFlags[i], a, t.approval_id);
+          out.trace.push({ approval_id: t.approval_id, amount: a, recognized: false, reason_code: "PERF_EXCLUDED_FLAG", certainty: fv });
+        }
+        return;
+      }
+      // 미분류는 실적에 인정하되 assumed (decisions.md 12/07)
+      var cert = cat.certainty === "unknown" ? "assumed" : cat.certainty;
+      // 무이자할부 제외 규칙이 있는 카드에서 할부 거래는 "유이자 가정"에 기대어 인정된다
+      if (exFlags.indexOf("INSTALLMENT_FREE") >= 0 && t.flags.INSTALLMENT_INTEREST) cert = weakest(cert, t.flags.INSTALLMENT_INTEREST);
+      if (cat.certainty === "unknown") {
+        out.unclassified.count += 1;
+        out.unclassified.amount += a;
+        out.unclassified.refs.push(t.approval_id);
+      }
+      out.recognized = amtAdd(out.recognized, amtOf(a, cert));
+      out.recognized_count += 1;
+      out.trace.push({ approval_id: t.approval_id, amount: a, recognized: true, reason_code: cat.certainty === "unknown" ? "PERF_UNCLASSIFIED_ASSUMED" : "PERF_RECOGNIZED", certainty: cert });
+    });
+    return out;
+  }
+
+  function tierFor(rule, rec) {
+    var total = amtTotal(rec);
+    var ts = tiersAsc(rule);
+    var tier = null;
+    for (var i = 0; i < ts.length; i++) if (ts[i].min_prev_month <= total) tier = ts[i];
+    if (!tier) return { tier: null, certainty: "confirmed" };
+    return { tier: tier, certainty: rec.confirmed >= tier.min_prev_month ? "confirmed" : "assumed" };
+  }
+
+  function forecastFromCore(core, rule, card, txns, month, ctx) {
+    var recNow = amtTotal(core.recognized);
+    var dim = daysInMonth(month);
+    var elapsed = Number(ctx.asof.slice(8, 10));
+    var daysLeft = dim - elapsed;
+    var ai = ctx.ai && ctx.ai.forecast;
+    var hit = ai && (ai.filter(function (f) {
+      return f.card_id === card.card_id && f.month === month;
+    })[0]);
+    var value, method;
+    if (hit && typeof hit.expected_total === "number") {
+      // AI는 승인액 기준 예측 → 남은 승인액에 현재 인정 비율을 곱해 인정 실적으로 바꾼다 (questions.md Q9)
+      var ratio = core.approved_total > 0 ? recNow / core.approved_total : 1;
+      value = recNow + Math.max(0, hit.expected_total - core.approved_total) * ratio;
+      method = hit.method || "ai";
+    } else {
+      value = elapsed > 0 ? (recNow / elapsed) * dim : recNow;
+      method = "daily_avg";
+    }
+    value = Math.floor(value + 1e-9);
+    return {
+      ok: true,
+      month_end_recognized: value,
+      method: method,
+      certainty: "assumed",
+      days_left: daysLeft,
+      simple_estimate: method === "daily_avg",
+      basis: [basis("FORECAST_METHOD", value, "assumed", { method: method, days_left: daysLeft })]
+    };
+  }
+
+  function forecastMonthEnd(card, txns, ctx) {
+    try {
+      var rule = ruleOf(ctx, card.product_code);
+      if (!rule) return err("NO_RULE_FOR_PRODUCT", { card_id: card.card_id, product_code: card.product_code });
+      var month = monthOf(ctx.asof);
+      var core = perfCore(rule, card.card_id, txns, month, ctx);
+      return forecastFromCore(core, rule, card, txns, month, ctx);
+    } catch (e) {
+      return err("CALC_ERROR", { card_id: card && card.card_id, message: String(e && e.message) });
+    }
+  }
+
+  function calcPerformance(card, txns, month, ctx) {
+    try {
+      var rule = ruleOf(ctx, card.product_code);
+      if (!rule) return err("NO_RULE_FOR_PRODUCT", { card_id: card.card_id, product_code: card.product_code });
+      var core = perfCore(rule, card.card_id, txns, month, ctx);
+      var total = amtTotal(core.recognized);
+      var ts = tiersAsc(rule);
+      var cur = null, next = null;
+      for (var i = 0; i < ts.length; i++) {
+        if (ts[i].min_prev_month <= total) cur = ts[i];
+        else if (!next) next = ts[i];
+      }
+      var forecast = null;
+      if (ctx.asof && month === monthOf(ctx.asof)) forecast = forecastFromCore(core, rule, card, txns, month, ctx);
+      var req = firstRequirement(rule);
+      var state;
+      if (!req) state = "no_requirement";
+      else if (total >= req.min_prev_month) state = "met";
+      else if (forecast && forecast.month_end_recognized >= req.min_prev_month) state = "on_track";
+      else state = "short_expected";
+
+      var b = [basis("PERF_APPROVED_TOTAL", core.approved_total, "confirmed", { count: core.count })];
+      b.push(basis("PERF_RECOGNIZED", total, core.recognized.assumed ? "assumed" : "confirmed", { count: core.recognized_count }));
+      core.excluded.by_reason.forEach(function (r) {
+        if (r.code === "CATEGORY") b.push(basis("PERF_EXCLUDED_CATEGORY", r.amount, "confirmed", { category: r.category, count: r.count }, r.refs));
+        else b.push(basis("PERF_EXCLUDED_FLAG", r.amount, "assumed", { flag: r.flag, count: r.count }, r.refs));
+      });
+      if (core.unclassified.count) b.push(basis("PERF_UNCLASSIFIED_ASSUMED", core.unclassified.amount, "assumed", { count: core.unclassified.count }, core.unclassified.refs));
+      core.moved.forEach(function (m) {
+        b.push(basis("PERF_CANCEL_MOVED", m.amount, "confirmed", { from_month: m.from_month, to_month: m.to_month }, [m.id]));
+      });
+      if (forecast) b = b.concat(forecast.basis);
+
+      return {
+        ok: true, feature: "performance",
+        card_id: card.card_id, product_code: card.product_code, month: month, asof: ctx.asof,
+        approved_total: core.approved_total,
+        recognized: core.recognized,
+        excluded: { amount: core.excluded.amount, by_reason: core.excluded.by_reason.map(function (r) {
+          var o = { code: r.code, amount: r.amount, count: r.count };
+          if (r.category) o.category = r.category;
+          if (r.flag) o.flag = r.flag;
+          return o;
+        }) },
+        pending: core.pending,
+        tier: { current_id: cur ? cur.id : null, next_id: next ? next.id : null, next_min: next ? next.min_prev_month : null, shortfall: next ? Math.max(0, next.min_prev_month - total) : 0 },
+        forecast: forecast ? { month_end_recognized: forecast.month_end_recognized, method: forecast.method, certainty: forecast.certainty } : null,
+        state: state,
+        basis: b,
+        txn_trace: core.trace,
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { card_id: card && card.card_id, message: String(e && e.message) });
+    }
+  }
+
+  // ====================================================================
+  // 2) calcBenefit — 파이프라인 3~6단계 (interfaces 2-4)
+  // ====================================================================
+  var SUPPORTED_TYPES = { discount: 1, cashback: 1, point: 1, mileage: 1, flat: 1, per_liter: 1 };
+
+  // 업종·가맹점이 지정된 혜택을 먼저 보고, 업종·가맹점이 비어 있는 혜택(전 가맹점 적립)은 마지막에 본다 (questions.md Q8)
+  function matchBenefit(rule, t) {
+    var list = rule.benefits || [];
+    var generic = null;
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      var anyCat = !b.category;
+      var anyMer = !b.merchants || !b.merchants.length;
+      if (!anyCat && b.category !== t.category.code) continue;
+      if (!anyMer && !b.merchants.some(function (m) { return contains(t.merchant_name, m); })) continue;
+      if ((b.merchant_excludes || []).some(function (m) { return contains(t.merchant_name, m); })) continue;
+      if (b.overflow_only) continue;
+      if (anyCat && anyMer) {
+        if (!generic) generic = b;
+        continue;
+      }
+      return b;
+    }
+    return generic;
+  }
+
+  function hm(dtime) {
+    return dtime.slice(11, 16);
+  }
+
+  function channelOk(b, t) {
+    if (!b.channel || b.channel === "any") return true;
+    var v = t.channel.value;
+    if (b.channel === "offline") return v === "offline";
+    if (b.channel === "online_official") return v === "online";
+    return v === "offline" || v === "online";
+  }
+
+  function rateOf(b, tierId) {
+    if (b.rate_by_tier) return b.rate_by_tier[tierId] || 0;
+    return b.rate || 0;
+  }
+
+  function capOf(capObj, tierId) {
+    if (!capObj) return null;
+    var v = capObj[tierId];
+    return v === undefined || v === null ? null : v;
+  }
+
+  function benefitCore(rule, cardId, txns, month, prevRec, ctx, used) {
+    var rounding = used.add(ctx, "rounding");
+    var ts = tierFor(rule, prevRec);
+    var tier = ts.tier;
+    var tierId = tier ? tier.id : null;
+    var groups = {};
+    (rule.cap_groups || []).forEach(function (g) {
+      groups[g.id] = g;
+    });
+    var exList = rule.discount_excluded || [];
+
+    var res = {
+      tier_id: tierId, tier_certainty: ts.certainty,
+      total: amt(), pending: { count: 0, amount: 0 },
+      by_benefit: {}, by_group: {}, card_used: 0, card_hit: false,
+      trace: [], basis: [], unmodeled: [], miles: 0, mile_amt: amt(), points: 0
+    };
+    var counts = {}; // 횟수 사용량
+    var capUsed = { benefit: {}, group: {}, special_miles: {} };
+    var agg = {}; // basis 집계: code|benefit → {count, value, refs}
+
+    function note(code, bid, value, cert, params, id) {
+      var k = code + "|" + (bid || "");
+      if (!agg[k]) {
+        agg[k] = { code: code, value: 0, cert: cert, params: params || {}, refs: [], count: 0 };
+        res.basis.push(agg[k]);
+      }
+      agg[k].value += value || 0;
+      agg[k].count += 1;
+      agg[k].cert = weakest(agg[k].cert, cert);
+      if (id) agg[k].refs.push(id);
+    }
+    function bb(b) {
+      if (!res.by_benefit[b.id]) res.by_benefit[b.id] = { benefit_id: b.id, amount: amt(), cap: capOf(b.cap, tierId), cap_hit: false, count_used: 0, miles: null, points: null };
+      return res.by_benefit[b.id];
+    }
+    function pend(t, why) {
+      res.pending.count += 1;
+      res.pending.amount += t.amount;
+      res.trace.push({ approval_id: t.approval_id, benefit_id: null, base_amt: t.amount, raw_amount: 0, applied_amount: 0, certainty: "unknown", reason_code: "PENDING_EXISTS", pending_reason: why });
+    }
+
+    if (!tier) {
+      res.basis.push({ code: "TIER_SELECTED", value: amtTotal(prevRec), cert: "confirmed", params: { tier_id: null, prev_month: amtTotal(prevRec), month: addMonths(month, -1) }, refs: [], count: 1 });
+    } else {
+      res.basis.push({ code: "TIER_SELECTED", value: amtTotal(prevRec), cert: ts.certainty, params: { tier_id: tierId, prev_month: amtTotal(prevRec), month: addMonths(month, -1) }, refs: [], count: 1 });
+    }
+
+    var list = txns.filter(function (t) {
+      return t.card_id === cardId && t.month === month && observable(t, ctx);
+    }).slice().sort(byDtime);
+
+    list.forEach(function (t) {
+      if (t.amount <= 0) return;
+      if (t.category.certainty === "unknown") {
+        pend(t, "category");
+        return;
+      }
+      var b = matchBenefit(rule, t);
+      if (!b) {
+        if (t.flags.EASY_PAY_PG && exList.indexOf("EASY_PAY_PG") >= 0) {
+          res.trace.push({ approval_id: t.approval_id, benefit_id: null, base_amt: t.amount, raw_amount: 0, applied_amount: 0, certainty: t.flags.EASY_PAY_PG, reason_code: "BENEFIT_EASY_PAY_EXCLUDED" });
+          note("BENEFIT_EASY_PAY_EXCLUDED", null, t.amount, "confirmed", {}, t.approval_id);
+        }
+        return;
+      }
+      if (!tier) return;
+      function fail(code, params, cert) {
+        res.trace.push({ approval_id: t.approval_id, benefit_id: b.id, base_amt: t.amount, raw_amount: 0, applied_amount: 0, certainty: cert || "confirmed", reason_code: code });
+        note(code, b.id, t.amount, cert || "confirmed", params, t.approval_id);
+      }
+      // 3단계: 할인 제외 (업종·거래 플래그)
+      if (exList.indexOf(t.category.code) >= 0) return fail("BENEFIT_EXCLUDED_CATEGORY", { benefit_id: b.id, category: t.category.code });
+      var cert = weakest(t.category.certainty, ts.certainty);
+      for (var i = 0; i < exList.length; i++) {
+        var fv = t.flags[exList[i]];
+        if (!fv) continue;
+        if (fv === "unknown") return pend(t, "flag:" + exList[i]);
+        if (exList[i] === "EASY_PAY_PG") return fail("BENEFIT_EASY_PAY_EXCLUDED", {}, fv);
+        return fail("BENEFIT_EXCLUDED_FLAG", { benefit_id: b.id, flag: exList[i] }, fv);
+      }
+      if (exList.indexOf("INSTALLMENT_FREE") >= 0 && t.flags.INSTALLMENT_INTEREST) cert = weakest(cert, t.flags.INSTALLMENT_INTEREST);
+      // 3단계: 거래별 조건
+      if (b.min_txn && t.amount < b.min_txn) return fail("BENEFIT_MIN_TXN_FAIL", { benefit_id: b.id, min_txn: b.min_txn });
+      if (b.time_window) {
+        var h = hm(t.dtime);
+        if (!(h >= b.time_window.from && h < b.time_window.to)) return fail("BENEFIT_TIME_WINDOW_FAIL", { benefit_id: b.id, from: b.time_window.from, to: b.time_window.to });
+      }
+      if (b.requires_autopay) {
+        if (!t.flags.AUTOPAY) return fail("BENEFIT_AUTOPAY_REQUIRED", { benefit_id: b.id });
+        used.add(ctx, "autopay_inference");
+        cert = weakest(cert, t.flags.AUTOPAY);
+      }
+      if (b.channel && b.channel !== "any") {
+        if (t.channel.value === null) {
+          var pol = used.add(ctx, "channel_unknown_policy");
+          if (pol === "unknown") return pend(t, "channel");
+          cert = weakest(cert, "assumed");
+          note("BENEFIT_CHANNEL_ASSUMED", b.id, t.amount, "assumed", { benefit_id: b.id, channel: b.channel }, t.approval_id);
+        } else if (!channelOk(b, t)) {
+          return fail("BENEFIT_CHANNEL_FAIL", { benefit_id: b.id, channel: b.channel });
+        } else cert = weakest(cert, t.channel.certainty);
+      }
+      if (!SUPPORTED_TYPES[b.benefit_type]) {
+        if (res.unmodeled.indexOf(b.id) < 0) res.unmodeled.push(b.id);
+        return fail("RULE_UNSUPPORTED", { benefit_id: b.id, benefit_type: b.benefit_type });
+      }
+      // 4단계: 할인·적립액
+      var base = b.max_txn_base ? Math.min(t.amount, b.max_txn_base) : t.amount;
+      var parts = mileageParts(rule, b, base, capUsed, ctx);
+      var raw = 0, miles = 0, points = 0;
+      parts.forEach(function (p) {
+        raw += p.krw;
+        miles += p.miles || 0;
+      });
+      if (b.benefit_type === "point") {
+        points = base * rateOf(b, tierId);
+        raw = roundWith(rounding, points * (used.add(ctx, b.point_value_key) || 0));
+        cert = weakest(cert, "assumed");
+      } else if (b.benefit_type === "mileage") {
+        used.add(ctx, b.point_value_key || "mile_value_krw");
+        cert = weakest(cert, "assumed");
+      } else if (b.benefit_type === "flat") {
+        raw = b.amount || 0;
+      } else if (b.benefit_type === "per_liter") {
+        var price = used.add(ctx, "fuel_price_krw_per_liter");
+        raw = price ? roundWith(rounding, (base / price) * (b.per_liter || 0)) : 0;
+        cert = weakest(cert, "assumed");
+      } else if (b.benefit_type === "discount" || b.benefit_type === "cashback") {
+        raw = roundWith(rounding, base * rateOf(b, tierId));
+      }
+      // 5단계: 한도 — 횟수 → 영역 → 그룹 → 카드 전체 (승인일시 순)
+      var day = t.dtime.slice(0, 10);
+      var limits = [];
+      if (b.count_limit) {
+        var sc = b.count_limit.scope || "benefit";
+        var skey = sc === "card" ? "card" : sc === "group" ? "g:" + b.cap_group : "b:" + b.id;
+        limits.push({ key: skey + "|" + (b.count_limit.per === "day" ? day : month), max: b.count_limit.max, code: sc === "card" && b.count_limit.per === "day" ? "CAP_CARD_DAILY_COUNT" : "CAP_COUNT", per: b.count_limit.per });
+      }
+      var g = b.cap_group ? groups[b.cap_group] : null;
+      if (g && g.count_limit) limits.push({ key: "g:" + g.id + "|" + (g.count_limit.per === "day" ? day : month), max: g.count_limit.max, code: "CAP_COUNT", per: g.count_limit.per });
+      var ccl = rule.card_count_limit;
+      if (ccl && (!ccl.applies_to || ccl.applies_to.indexOf(b.id) >= 0)) {
+        limits.push({ key: "card|" + (ccl.per === "day" ? day : month), max: ccl.max, code: ccl.per === "day" ? "CAP_CARD_DAILY_COUNT" : "CAP_COUNT", per: ccl.per });
+      }
+      var reason = "BENEFIT_APPLIED";
+      var applied = raw;
+      for (var li = 0; li < limits.length; li++) {
+        if ((counts[limits[li].key] || 0) >= limits[li].max) {
+          applied = 0;
+          reason = limits[li].code;
+          note(reason, b.id, raw, "confirmed", { per: limits[li].per, max: limits[li].max }, t.approval_id);
+          break;
+        }
+      }
+      var bCap = capOf(b.cap, tierId);
+      var gCap = g ? capOf(g.cap, tierId) : null;
+      var cCap = tier.total_cap === undefined ? null : tier.total_cap;
+      var bUsed = capUsed.benefit[b.id] || 0;
+      var gUsed = g ? capUsed.group[g.id] || 0 : 0;
+      if (applied > 0 && bCap !== null && bUsed + applied > bCap) {
+        applied = Math.max(0, bCap - bUsed);
+        reason = "CAP_BENEFIT";
+        bb(b).cap_hit = true;
+        note("CAP_BENEFIT", b.id, raw - applied, "confirmed", { benefit_id: b.id, cap: bCap }, t.approval_id);
+      }
+      if (applied > 0 && gCap !== null && gUsed + applied > gCap) {
+        applied = Math.max(0, gCap - gUsed);
+        reason = "CAP_GROUP";
+        res.by_group[g.id] = res.by_group[g.id] || { group_id: g.id, amount: amt(), cap: gCap, cap_hit: false };
+        res.by_group[g.id].cap_hit = true;
+        note("CAP_GROUP", g.id, 0, "confirmed", { group_id: g.id, cap: gCap }, t.approval_id);
+      }
+      if (applied > 0 && cCap !== null && res.card_used + applied > cCap) {
+        applied = Math.max(0, cCap - res.card_used);
+        reason = "CAP_CARD";
+        res.card_hit = true;
+        note("CAP_CARD", null, 0, "confirmed", { cap: cCap }, t.approval_id);
+      }
+      if (applied > 0 && raw > 0 && applied < raw && reason !== "BENEFIT_APPLIED") {
+        // 한도에 걸린 경우 위에서 기록
+      }
+      if (applied > 0) {
+        limits.forEach(function (l) {
+          counts[l.key] = (counts[l.key] || 0) + 1;
+        });
+        capUsed.benefit[b.id] = bUsed + applied;
+        if (g) capUsed.group[g.id] = gUsed + applied;
+        res.card_used += applied;
+        if (applied === raw) reason = "BENEFIT_APPLIED";
+      }
+      // 6단계: 결과 누적 (마일은 특별·기본으로 나눠 기록)
+      var a = amtOf(applied, cert);
+      res.total = amtAdd(res.total, a);
+      var target = bb(b);
+      if (applied > 0) target.count_used += 1;
+      if (b.benefit_type === "mileage" && raw > 0) {
+        var share = applied / raw;
+        parts.forEach(function (p) {
+          var pb = bb(p.benefit);
+          var pm = Math.round(p.miles * share);
+          pb.miles = (pb.miles || 0) + pm;
+          res.miles += pm;
+          if (p.benefit !== b) {
+            note("MILEAGE_OVERFLOW", b.id, p.miles, "assumed", { from: b.id, to: p.benefit.id, miles: p.miles }, t.approval_id);
+          }
+        });
+        res.mile_amt = amtAdd(res.mile_amt, a);
+        // 마일 원화 환산액은 특별 적립분과 기본 적립분 각각에 나눠 넣는다
+        var assigned = 0;
+        parts.forEach(function (p, idx) {
+          var v = idx === parts.length - 1 ? applied - assigned : Math.floor(p.krw * share);
+          assigned += v;
+          var pb = bb(p.benefit);
+          pb.amount = amtAdd(pb.amount, amtOf(v, cert));
+        });
+      } else {
+        target.amount = amtAdd(target.amount, a);
+        if (b.benefit_type === "point") target.points = (target.points || 0) + Math.round(points * (raw ? applied / raw : 0));
+      }
+      if (g) {
+        res.by_group[g.id] = res.by_group[g.id] || { group_id: g.id, amount: amt(), cap: gCap, cap_hit: false };
+        res.by_group[g.id].amount = amtAdd(res.by_group[g.id].amount, a);
+      }
+      if (applied > 0) note("BENEFIT_APPLIED", b.id, applied, cert, { benefit_id: b.id, rate: b.rate_by_tier ? rateOf(b, tierId) : b.rate || null, base_amt: 0 }, t.approval_id);
+      if (applied > 0) agg["BENEFIT_APPLIED|" + b.id].params.base_amt += base;
+      res.trace.push({ approval_id: t.approval_id, benefit_id: b.id, base_amt: base, raw_amount: raw, applied_amount: applied, certainty: cert, reason_code: reason });
+    });
+
+    // 가정분이 있어야만 구간에 닿으면 이번 달 혜택 전체를 assumed로 (interfaces 2-4)
+    if (tier && ts.certainty === "assumed") {
+      res.total = amt(0, amtTotal(res.total));
+      Object.keys(res.by_benefit).forEach(function (k) {
+        res.by_benefit[k].amount = amt(0, amtTotal(res.by_benefit[k].amount));
+      });
+      Object.keys(res.by_group).forEach(function (k) {
+        res.by_group[k].amount = amt(0, amtTotal(res.by_group[k].amount));
+      });
+      res.mile_amt = amt(0, amtTotal(res.mile_amt));
+    }
+    return res;
+  }
+
+  // 마일 특별 적립: 월 한도(cap_miles_per_month)를 넘는 몫은 overflow_to(기본 적립)로 (별도 모듈)
+  function mileageParts(rule, b, base, capUsed, ctx) {
+    if (b.benefit_type !== "mileage") return [];
+    var value = aval(ctx, b.point_value_key || "mile_value_krw") || 0;
+    var rounding = aval(ctx, "rounding");
+    function krw(m) {
+      return roundWith(rounding, m * value);
+    }
+    var miles = Math.round((base / b.per_amount) * b.miles);
+    if (!b.special || !b.special.cap_miles_per_month) return [{ benefit: b, miles: miles, krw: krw(miles) }];
+    var usedM = capUsed.special_miles[b.id] || 0;
+    var room = Math.max(0, b.special.cap_miles_per_month - usedM);
+    if (miles <= room) {
+      capUsed.special_miles[b.id] = usedM + miles;
+      return [{ benefit: b, miles: miles, krw: krw(miles) }];
+    }
+    var ob = find(rule.benefits, "id", b.special.overflow_to);
+    var specialBase = room > 0 ? (room / b.miles) * b.per_amount : 0;
+    capUsed.special_miles[b.id] = usedM + room;
+    var out = [];
+    if (room > 0) out.push({ benefit: b, miles: room, krw: krw(room) });
+    if (ob) {
+      var om = Math.round(((base - specialBase) / ob.per_amount) * ob.miles);
+      out.push({ benefit: ob, miles: om, krw: krw(om) });
+    }
+    return out;
+  }
+
+  function finishBasis(list) {
+    return list.map(function (x) {
+      var p = {};
+      Object.keys(x.params || {}).forEach(function (k) {
+        p[k] = x.params[k];
+      });
+      if (x.count > 1 || p.count !== undefined) p.count = x.count;
+      return { code: x.code, value: x.value, certainty: x.cert, params: p, refs: x.refs };
+    });
+  }
+
+  function calcBenefit(card, txns, month, ctx, opts) {
+    try {
+      var rule = ruleOf(ctx, card.product_code);
+      if (!rule) return err("NO_RULE_FOR_PRODUCT", { card_id: card.card_id, product_code: card.product_code });
+      var used = new Used();
+      var prev = opts && opts.prev_recognized ? opts.prev_recognized : perfCore(rule, card.card_id, txns, addMonths(month, -1), ctx).recognized;
+      var core = benefitCore(rule, card.card_id, txns, month, prev, ctx, used);
+      var byBenefit = (rule.benefits || []).map(function (b) {
+        return core.by_benefit[b.id] || { benefit_id: b.id, amount: amt(), cap: capOf(b.cap, core.tier_id), cap_hit: false, count_used: 0, miles: null, points: null };
+      });
+      var byGroup = (rule.cap_groups || []).map(function (g) {
+        return core.by_group[g.id] || { group_id: g.id, amount: amt(), cap: capOf(g.cap, core.tier_id), cap_hit: false };
+      });
+      var tier = find(rule.tiers, "id", core.tier_id);
+      return {
+        ok: true, feature: "benefit",
+        card_id: card.card_id, product_code: card.product_code, month: month,
+        prev_month_recognized: prev, tier_id: core.tier_id, tier_certainty: core.tier_certainty,
+        total: core.total,
+        pending: core.pending,
+        by_benefit: byBenefit,
+        by_group: byGroup,
+        card_cap: { cap: tier && tier.total_cap !== undefined ? tier.total_cap : null, hit: core.card_hit },
+        miles: core.miles,
+        mileage_amount: core.mile_amt,
+        unmodeled: (rule.unmodeled || []).concat(core.unmodeled),
+        assumptions_used: used.list,
+        basis: finishBasis(core.basis),
+        txn_trace: core.trace,
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { card_id: card && card.card_id, message: String(e && e.message) });
+    }
+  }
+
+  // ====================================================================
   // 3) calcNetGain — 실질 이득 = 당월 변화 + 익월 변화 − 추가 소비(확정분에서 차감)
   // ====================================================================
   function calcNetGain(parts) {
@@ -302,9 +883,9 @@
     schema_version: SCHEMA_VERSION,
     normalize: normalize,
     categorize: categorize,
-    calcPerformance: notImpl("calcPerformance"),
-    forecastMonthEnd: notImpl("forecastMonthEnd"),
-    calcBenefit: notImpl("calcBenefit"),
+    calcPerformance: calcPerformance,
+    forecastMonthEnd: forecastMonthEnd,
+    calcBenefit: calcBenefit,
     calcNetGain: calcNetGain,
     compareAtCheckout: notImpl("compareAtCheckout"),
     simulateCard: notImpl("simulateCard"),
