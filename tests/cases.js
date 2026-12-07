@@ -696,6 +696,39 @@
       var oct = byId(s.monthly, "month", "2026-10");
       t.eq("10월 구간", oct && oct.tier_id, "T60");
     } },
+    { id: "INT-P1-DAILY-ONCE", title: "김실적 A 체크 12/9 통합 1일 1회: 스타벅스는 할인, 같은 날 GS25는 제외 (V3 1-4)", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p1");
+      var ctx = t.ctx({ ai: null });
+      var r = t.E.calcBenefit(byId(c.cards, "card_id", "C001"), t.txns(c, ctx), "2026-12", ctx);
+      t.eq("12월 A 체크 구간", r.tier_id, "T30");
+      var day = (r.txn_trace || []).filter(function (x) { return /^C001-.*-20261209/.test(x.approval_id) && x.benefit_id; });
+      // 생성기가 고정으로 넣은 두 건(V3 1-4 예: 스타벅스 12,000 + GS25 11,000)만 본다
+      var first = day.filter(function (x) { return x.benefit_id === "COFFEE" && x.base_amt === 12000; })[0];
+      var second = day.filter(function (x) { return x.benefit_id === "CVS" && x.base_amt === 11000; })[0];
+      t.ok("12/9 스타벅스 할인 > 0", first && first.applied_amount > 0, first && first.applied_amount);
+      t.eq("12/9 GS25 근거 코드", second && second.reason_code, "CAP_CARD_DAILY_COUNT");
+    } },
+    { id: "INT-P1-ACHECK-NOV", title: "김실적 A 체크 11월 인정 실적 30만 이상 (12월 혜택 구간 유지, V3 1-3·1-5 C)", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p1");
+      var ctx = t.ctx({ ai: null });
+      t.range("11월 인정 실적", sum(t.E.calcPerformance(byId(c.cards, "card_id", "C001"), t.txns(c, ctx), "2026-11", ctx).recognized), 300000, null);
+    } },
+    { id: "INT-P2-SHORT-CAP", title: "이소비: 실적 미달(하위 구간) 달과 한도 도달 달이 모두 있음 (V3 2-4 C)", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p2");
+      var ctx = t.ctx();
+      var r = t.E.recommendCards(c, ctx);
+      var short = 0, cap = 0;
+      (r.ranking || []).filter(function (x) { return x.ok; }).forEach(function (x) {
+        var top = (t.env.rules.cards.cards.filter(function (k) { return k.product_code === x.product_code; })[0].tiers || []).length;
+        x.monthly.forEach(function (m) {
+          var idx = (t.env.rules.cards.cards.filter(function (k) { return k.product_code === x.product_code; })[0].tiers || []).map(function (tt) { return tt.id; }).indexOf(m.tier_id);
+          if (idx < top - 1) short += 1;
+          if (m.cap_hits.length) cap += 1;
+        });
+      });
+      t.ok("하위 구간(최상위 미달) 달 수 ≥ 1", short >= 1, short);
+      t.ok("한도 도달 달 수 ≥ 1", cap >= 1, cap);
+    } },
     { id: "INT-P3-PENDING", title: "박연말 미확정 1.5만 원이 판단 보류로 따로 잡힘", fn: function (t, cache) {
       var r = cache.__tax || t.E.calcYearEndTax(custOf(t.env, cache, "p3"), t.ctx());
       t.eq("판단 보류 금액", r.pending && r.pending.amount, 15000);

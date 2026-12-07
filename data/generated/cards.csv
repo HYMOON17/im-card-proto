@@ -1,8 +1,8 @@
 ﻿persona_id,org_code,card_id,card_num,card_name,card_member,card_type,is_consent,product_code
-p1,ORG_IM,C001,5871-****-****-3704,iM A 체크카드,1,02,true,IM_A_CHECK
-p1,ORG_IM,C002,4599-****-****-9709,iM K-패스 카드,1,01,true,IM_KPASS_CREDIT
-p2,ORG_OTHER_A,C201,7845-****-****-6862,타사 신용카드 A,1,01,true,
-p2,ORG_OTHER_B,C202,8503-****-****-7125,타사 체크카드 B,1,02,true,
-p3,ORG_OTHER_A,C301,6199-****-****-9173,타사 신용카드 A,1,01,true,
-p3,ORG_IM,C302,7546-****-****-7233,iM A 체크카드,1,02,true,IM_A_CHECK
-p9,ORG_OTHER_C,C901,5967-****-****-4308,타사 신용카드 C,1,01,false,
+p1,ORG_IM,C001,5598-****-****-9147,iM A 체크카드,1,02,true,IM_A_CHECK
+p1,ORG_IM,C002,5136-****-****-5805,iM K-패스 카드,1,01,true,IM_KPASS_CREDIT
+p2,ORG_OTHER_A,C201,5342-****-****-5423,타사 신용카드 A,1,01,true,
+p2,ORG_OTHER_B,C202,8718-****-****-1889,타사 체크카드 B,1,02,true,
+p3,ORG_OTHER_A,C301,6585-****-****-4439,타사 신용카드 A,1,01,true,
+p3,ORG_IM,C302,8573-****-****-2702,iM A 체크카드,1,02,true,IM_A_CHECK
+p9,ORG_OTHER_C,C901,8335-****-****-8267,타사 신용카드 C,1,01,false,
