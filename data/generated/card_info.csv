@@ -1,0 +1,8 @@
+﻿card_id,annual_fee,issue_date,card_brand,is_trans_payable,is_cash_card
+C001,0,20250310,BC_DOMESTIC,true,true
+C002,5000,20250402,BC_DOMESTIC,true,false
+C201,15000,20240905,VISA,false,false
+C202,0,20230320,MASTERCARD,true,true
+C301,20000,20220614,VISA,false,false
+C302,0,20250520,BC_DOMESTIC,true,true
+C901,10000,20240108,MASTERCARD,false,false
