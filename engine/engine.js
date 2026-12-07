@@ -870,6 +870,144 @@
     return { confirmed: (t.confirmed || 0) + (n.confirmed || 0) - x, assumed: (t.assumed || 0) + (n.assumed || 0) };
   }
 
+  // ====================================================================
+  // 3) compareAtCheckout — 결제 전 비교·실질 이득 (interfaces 2-5)
+  //    보유 iM 카드만 비교. delta는 보유 카드 전체 혜택 합계 차이(이 결제를 기준 카드로 했을 때 대비).
+  //    익월 효과: 이번 달 월말 예상 실적(일평균) + 이 결제의 인정분 → 다음 달 구간.
+  //    다음 달 소비는 최근 3개월 같은 카드 거래를 그대로 다시 쓴 평균(avg_3m) → 항상 assumed.
+  // ====================================================================
+  function purchaseTxn(purchase, card, ctx) {
+    return txnOf({
+      approval_id: "PURCHASE-" + card.card_id,
+      card_id: card.card_id,
+      approved_num: "PURCHASE",
+      approved_dtime: purchase.dtime,
+      approved_amt: purchase.amount,
+      merchant_name: purchase.merchant_name || null,
+      status: "approved",
+      pay_type: card.type,
+      trans_dtime: null,
+      modified_amt: null,
+      install_cnt: purchase.install_cnt || null
+    }, card.type, ctx, true);
+  }
+
+  function projectedRecognized(rule, card, txnsWithout, txnsWith, month, ctx) {
+    var without = perfCore(rule, card.card_id, txnsWithout, month, ctx);
+    var withP = perfCore(rule, card.card_id, txnsWith, month, ctx);
+    var delta = amtTotal(withP.recognized) - amtTotal(without.recognized);
+    var baseVal = ctx.asof && month === monthOf(ctx.asof)
+      ? forecastFromCore(without, rule, card, txnsWithout, month, ctx).month_end_recognized
+      : amtTotal(without.recognized);
+    return baseVal + delta;
+  }
+
+  function nextMonthBenefit(rule, card, txns, month, prevRecTotal, ctx) {
+    var months = [addMonths(month, -3), addMonths(month, -2), addMonths(month, -1)];
+    var s = 0;
+    months.forEach(function (m) {
+      var core = benefitCore(rule, card.card_id, txns, m, amt(0, prevRecTotal), ctx, new Used());
+      s += amtTotal(core.total);
+    });
+    return Math.floor(s / months.length + 1e-9);
+  }
+
+  function compareAtCheckout(customer, purchase, ctx) {
+    try {
+      ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
+      var base = normalize(customer, ctx).txns;
+      var month = monthOf(purchase.dtime);
+      var nextM = addMonths(month, 1);
+      var cards = (customer.cards || []).filter(function (c) {
+        return c.issuer === "IM" && c.product_code;
+      });
+      var valid = [];
+      var options = [];
+      cards.forEach(function (c) {
+        var rule = ruleOf(ctx, c.product_code);
+        if (!rule) options.push({ card_id: c.card_id, ok: false, error_code: "NO_RULE_FOR_PRODUCT", params: { product_code: c.product_code } });
+        else valid.push({ card: c, rule: rule });
+      });
+
+      // 결제를 assignId 카드로 했을 때(없으면 결제 안 함) 보유 카드 전체의 이번 달·다음 달 혜택
+      function evaluate(assignId) {
+        var txns = base;
+        if (assignId) {
+          var ac = find(customer.cards, "card_id", assignId);
+          txns = base.concat([purchaseTxn(purchase, ac, ctx)]).sort(byDtime);
+        }
+        var thisTotal = amt(), nextTotal = 0, perCard = {};
+        valid.forEach(function (v) {
+          var used = new Used();
+          var prev = perfCore(v.rule, v.card.card_id, txns, addMonths(month, -1), ctx).recognized;
+          var cur = benefitCore(v.rule, v.card.card_id, txns, month, prev, ctx, used);
+          thisTotal = amtAdd(thisTotal, cur.total);
+          var proj = projectedRecognized(v.rule, v.card, base, txns, month, ctx);
+          var nb = nextMonthBenefit(v.rule, v.card, txns, month, proj, ctx);
+          nextTotal += nb;
+          var tf = tierFor(v.rule, amt(0, proj));
+          var req = firstRequirement(v.rule);
+          perCard[v.card.card_id] = {
+            month_end_recognized: proj,
+            tier_id: tf.tier ? tf.tier.id : null,
+            state: !req ? "no_requirement" : proj >= req.min_prev_month ? "met" : "short_expected",
+            next_month_benefit: nb
+          };
+        });
+        return { this_total: thisTotal, next_total: nextTotal, per_card: perCard };
+      }
+
+      var isShift = purchase.mode !== "extra";
+      var baseline = evaluate(isShift ? purchase.baseline_card_id : null);
+      var extra = isShift ? 0 : purchase.amount;
+      valid.forEach(function (v) {
+        try {
+          var ev = v.card.card_id === (isShift ? purchase.baseline_card_id : "__none__") ? baseline : evaluate(v.card.card_id);
+          var thisD = amtSub(ev.this_total, baseline.this_total);
+          var nextD = amt(0, ev.next_total - baseline.next_total);
+          var net = calcNetGain({ this_month_delta: thisD, next_month_delta: nextD, extra_spend: extra });
+          var pc = ev.per_card[v.card.card_id];
+          options.push({
+            card_id: v.card.card_id,
+            product_code: v.card.product_code,
+            this_month_delta: thisD,
+            next_month_delta: nextD,
+            extra_spend: extra,
+            net_gain: net,
+            perf_after: { state: pc.state, tier_id: pc.tier_id, month_end_recognized: pc.month_end_recognized },
+            next_month: nextM,
+            next_month_method: "avg_3m",
+            basis: [basis("NET_GAIN_PARTS", amtTotal(net), net.assumed ? "assumed" : "confirmed", { this_month: amtTotal(thisD), next_month: amtTotal(nextD), extra: extra })],
+            ok: true
+          });
+        } catch (e) {
+          options.push({ card_id: v.card.card_id, ok: false, error_code: "CALC_ERROR", params: { message: String(e && e.message) } });
+        }
+      });
+      var ranked = options.filter(function (o) {
+        return o.ok;
+      }).sort(function (a, b) {
+        return amtTotal(b.net_gain) - amtTotal(a.net_gain);
+      });
+      ranked.forEach(function (o, i) {
+        o.rank = i + 1;
+      });
+      var best = ranked[0] || null;
+      return {
+        ok: true, feature: "checkout_compare",
+        purchase: { merchant_name: purchase.merchant_name, amount: purchase.amount, dtime: purchase.dtime, mode: isShift ? "shift" : "extra", baseline_card_id: purchase.baseline_card_id || null },
+        month: month,
+        options: options,
+        best_card_id: best ? best.card_id : null,
+        simple_estimate: true,
+        basis: best ? best.basis.concat([basis("FORECAST_METHOD", null, "assumed", { method: "avg_3m", days_left: null })]) : [],
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { message: String(e && e.message) });
+    }
+  }
+
   function notImpl(name) {
     return function () {
       throw new Error("NOT_IMPLEMENTED: " + name);
@@ -887,7 +1025,7 @@
     forecastMonthEnd: forecastMonthEnd,
     calcBenefit: calcBenefit,
     calcNetGain: calcNetGain,
-    compareAtCheckout: notImpl("compareAtCheckout"),
+    compareAtCheckout: compareAtCheckout,
     simulateCard: notImpl("simulateCard"),
     recommendCards: notImpl("recommendCards"),
     calcYearEndTax: notImpl("calcYearEndTax"),
