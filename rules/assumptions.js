@@ -1,0 +1,164 @@
+window.ASSUMPTIONS = {
+  "schema_version": "1.0",
+  "source": "docs/cards_rules_spec.md 1-3 (v2.1), docs/interfaces.md 1-5, docs/decisions.md",
+  "assumptions": [
+    {
+      "key": "mile_value_krw", "label": "대한항공 마일리지 1마일 가치",
+      "value": 15, "unit": "원", "status": "temporary",
+      "editable_by": ["customer", "planner"],
+      "ui": { "screen": "S2-3", "control": "number", "min": 0, "max": 50 },
+      "note": "공식 환산 기준 없음. 고객이 직접 입력하면 그 값 사용"
+    },
+    {
+      "key": "eco_point_value_krw", "label": "에코머니 1포인트 가치",
+      "value": 1, "unit": "원", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 2 },
+      "note": "현금 전환 가능(모두의그린카드 안내)"
+    },
+    {
+      "key": "top_point_value_krw", "label": "BC TOP포인트 1포인트 가치",
+      "value": 1, "unit": "원", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 2 },
+      "note": ""
+    },
+    {
+      "key": "zenith_voucher_include", "label": "ZENITH 바우처를 순혜택에 포함",
+      "value": true, "unit": "", "status": "temporary",
+      "editable_by": ["customer", "planner"],
+      "ui": { "screen": "S2-3", "control": "toggle" },
+      "note": "고객마다 바우처 사용 의향이 다름"
+    },
+    {
+      "key": "zenith_voucher_value_krw", "label": "ZENITH 바우처 가치",
+      "value": 100000, "unit": "원", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 100000 },
+      "note": "액면가. 상품권형이라 체감가치는 다를 수 있음"
+    },
+    {
+      "key": "zenith_voucher_year", "label": "ZENITH 바우처 조건 기준 연차",
+      "value": 1, "unit": "년차", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "select", "options": [1, 2] },
+      "note": "신규 추천이므로 1년차(누적 이용금액 50만 원) 기준"
+    },
+    {
+      "key": "lounge_value_krw_per_visit", "label": "공항라운지 1회 가치",
+      "value": 0, "unit": "원", "status": "temporary",
+      "editable_by": ["customer", "planner"],
+      "ui": { "screen": "S2-3", "control": "number", "min": 0, "max": 100000 },
+      "note": "이용 여부가 고객마다 다름. 기본은 계산 제외"
+    },
+    {
+      "key": "lounge_visits_per_year", "label": "공항라운지 연간 예상 이용 횟수",
+      "value": 0, "unit": "회", "status": "temporary",
+      "editable_by": ["customer"],
+      "ui": { "screen": "S2-3", "control": "number", "min": 0, "max": 10 },
+      "note": "1회 이상이면 card_brand_policy에 따라 해외겸용 브랜드로 연회비·라운지 계산"
+    },
+    {
+      "key": "fuel_price_krw_per_liter", "label": "휘발유 가격 (ZENITH 주유 리터 환산용)",
+      "value": 1700, "unit": "원/ℓ", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1000, "max": 3000 },
+      "note": "실제는 SK에너지 고시 휘발유가 기준. 시연용 고정값"
+    },
+    {
+      "key": "kpass_refund_include", "label": "모두의카드(구 K-패스) 정부 환급 반영",
+      "value": false, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "toggle" },
+      "note": "카드 혜택과 별개. 반영 여부 미정"
+    },
+    {
+      "key": "recommend_pool", "label": "카드 추천 후보",
+      "value": ["IM_A_CHECK", "IM_KPASS_CREDIT", "IM_KPASS_CHECK", "IM_TRAVEL", "IM_ZENITH", "IM_Z_CHECK",
+                "IM_LIVING", "IM_UNTACT", "IM_DDOKDI_CHECK", "IM_SKYPASS_V2_GOLD", "IM_MODU_GREEN"],
+      "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "multiselect" },
+      "note": "개인 카드 11종 전체. 일정이 밀리면 P2(LIVING, UntacT, 똑디, 스카이패스, 모두의그린)부터 제외. cards.js에 규칙이 없는 코드는 엔진이 NO_RULE_FOR_PRODUCT로 건너뜀"
+    },
+    {
+      "key": "simulation_basis_months", "label": "추천 시뮬레이션 기간",
+      "value": 6, "unit": "개월", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 12 },
+      "note": "연환산은 12 ÷ 이 값 (6개월이면 ×2)"
+    },
+    {
+      "key": "channel_unknown_policy", "label": "결제 채널을 알 수 없을 때",
+      "value": "assumed", "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "select", "options": ["assumed", "unknown"] },
+      "note": "assumed: 가정으로 충족(가정분 따로 합산). unknown: 계산 제외(보수적)"
+    },
+    {
+      "key": "autopay_inference", "label": "자동납부 판단 방법",
+      "value": { "categories": ["TELECOM", "APT_MGMT", "UTILITY"], "when_status": "no_approval" },
+      "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "json" },
+      "note": "이 업종 거래가 무승인 매입이면 자동납부로 가정(assumed)"
+    },
+    {
+      "key": "easy_pay_merchant_names", "label": "간편결제 가맹점명 목록",
+      "value": ["네이버페이", "카카오페이", "삼성페이", "쿠페이", "스마일페이", "페이코", "SSG페이", "토스페이"],
+      "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "list" },
+      "note": "가맹점명에 포함되면 간편결제(confirmed). 실제 구매처는 판단하지 않음"
+    },
+    {
+      "key": "rounding", "label": "할인 원 단위 처리",
+      "value": "floor", "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "select", "options": ["floor", "round", "ceil"] },
+      "note": "상품안내장에 명시 없음. 기본 버림"
+    },
+    {
+      "key": "installment_default", "label": "할부 거래의 무이자 여부",
+      "value": "interest", "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "select", "options": ["interest", "free", "unknown"] },
+      "note": "할부 개월 수만으로 무이자 판단 불가. 기본 유이자로 가정 → 실적·할인 포함(assumed)"
+    },
+    {
+      "key": "category_confidence_min", "label": "AI 업종 분류 최소 신뢰도",
+      "value": 0.7, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 1, "step": 0.05 },
+      "note": "미만이면 미분류: 할인·적립 제외(unknown), 실적은 인정(assumed)"
+    },
+    {
+      "key": "next_month_forecast_method", "label": "익월 카드·업종별 예상 소비 방법",
+      "value": "avg_3m", "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "select", "options": ["avg_3m", "ai"] },
+      "note": "avg_3m: 최근 3개월 같은 카드·업종 평균. ai인데 AI 결과가 없으면 avg_3m"
+    },
+    {
+      "key": "card_brand_policy", "label": "추천 후보 카드의 연회비·라운지 기준 브랜드",
+      "value": "domestic_unless_lounge", "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "select", "options": ["domestic_unless_lounge", "domestic", "international"] },
+      "note": "기본 BC 국내전용. 고객이 라운지 이용 횟수를 1회 이상 입력하면 해외겸용(VISA/Mastercard)"
+    },
+    {
+      "key": "high_assumption_ratio", "label": "'가정 비중 높음' 표시 기준",
+      "value": 0.3, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 1, "step": 0.05 },
+      "note": "순혜택(연회비 제외) 중 가정분 비중이 이 값 이상이면 표시"
+    },
+    {
+      "key": "demo_asof", "label": "시연 기준일",
+      "value": "2026-12-15T23:59:59", "unit": "", "status": "confirmed",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "datetime" },
+      "note": "엔진은 현재 시각을 쓰지 않고 이 값을 기준일로 받음"
+    }
+  ]
+};

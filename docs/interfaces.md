@@ -154,20 +154,23 @@ V3 0-4·0-8의 CSV 헤더를 그대로 키로 쓴다(마이데이터 필드명, 
 | `performance.excluded_flags` | 거래 플래그[] (2-2) | **보완.** 무이자할부 등 업종이 아닌 제외 사유 |
 | `tiers[]` | `{ id, min_prev_month: Money, total_cap: Money\|null }` | 구간 없음(Z 체크)은 `min_prev_month: 0` |
 | `cap_groups[]` | `{ id, cap: { "<tier_id>": Money }, count_limit? }` | |
-| `card_count_limit` | `{ per: "day"\|"month", max, applies_to: benefit_id[] }` | 통합 횟수 |
+| `card_count_limit` | `{ per: "day"\|"month", max, applies_to: benefit_id[] }` \| `null` | 통합 횟수. 없으면 `null` |
 | `benefits[]` | 아래 표 | |
 | `discount_excluded` | CategoryCode 또는 거래 플래그의 배열 | 둘 다 허용 |
 | `annual_benefits[]` | `{ id, type: "voucher", value_key, include_key, condition: { cumulative_min: Money, year_key } }` | ZENITH 바우처 |
 | `lounge` | `{ visits_per_year, min_prev_month, brands: [...] }` \| 없음 | 가정값으로만 계산 |
 | `uses_assumptions` | 가정값 key[] | |
 | `unmodeled` | 문자열[] | 화면 "계산 제외 혜택"에 그대로 표시 (규칙 데이터이므로 문장 허용) |
-| `source` | `{ doc, approval, page }` | |
+| `source` | `{ doc, approval, page, approval_page? }` | |
+| `service_start` | Date (선택) | 서비스 개시일. 시뮬레이션 기간 중 출시 카드 문구용 |
+| `sources` | `{ "<필드명>": { page, section } }` (선택) | 카드 단위 값(연회비, 할인 제외 등)의 PDF 쪽수 |
+| `performance.source`, `tiers[].source`, `cap_groups[].source`, `card_count_limit.source` | `{ page, section, note? }` (선택) | 값마다 PDF 쪽수. 엔진은 읽지 않고 근거 보기·검수용 |
 
 `benefits[]` 항목:
 
 | 필드 | 형식 | 비고 |
 |---|---|---|
-| `id`, `category` | 문자열, CategoryCode | |
+| `id`, `category` | 문자열, CategoryCode | **거래 업종이 `category`와 같고** 가맹점명이 `merchants` 중 하나를 포함해야 대상 (예: `쿠팡이츠`는 DELIVERY라 ONLINE_SHOPPING의 `쿠팡`에 걸리지 않음) |
 | `merchants` | 문자열[] | 가맹점명 **포함 일치**(공백 무시) |
 | `merchant_excludes` | 문자열[] | 임대매장 등 제외 패턴 (`백화점`, `이마트점`) |
 | `benefit_type` | `"discount"` \| `"cashback"` \| `"point"` \| `"mileage"` \| `"flat"` \| `"per_liter"` | |
@@ -183,6 +186,9 @@ V3 0-4·0-8의 CSV 헤더를 그대로 키로 쓴다(마이데이터 필드명, 
 | `cap` / `cap_group` | `{ "<tier_id>": Money }` / cap_group id | 둘 중 하나 또는 둘 다 |
 | `count_limit` | `{ per, scope: "benefit"\|"group"\|"card", max }` | |
 | `special` | `{ cap_miles_per_month, overflow_to: benefit_id }` | 마일 특별 적립. 한도 초과분은 `overflow_to`(기본 적립)로 |
+| `source`, `note` | `{ page, section }`, 문자열 (선택) | PDF 쪽수·조건 원문 요약. 엔진은 읽지 않음 |
+
+브랜드 코드: `BC_DOMESTIC`(BC 국내전용), `BC_GLOBAL`, `VISA`, `MASTERCARD`.
 
 ### 1-4. 업종 (`CATEGORIES`)
 
