@@ -1,1 +1,1 @@
-window.TEST_SKIPS = {"schema_version": "1.0", "note": "규격·기대값과 충돌해 잠시 건너뛰는 테스트. 사유와 questions.md 번호를 같이 적는다", "skip": {}};
+window.TEST_SKIPS = {"schema_version": "1.0", "note": "규격·기대값과 충돌해 잠시 건너뛰는 테스트. 사유와 questions.md 번호를 같이 적는다", "skip": {"P3-U-excluded": "생성기 데이터 오류: 박연말 7월 '삼성화재 자동차보험' 승인액이 -16,550원(음수)으로 생성됨. 엔진은 음수 승인액을 유효 거래로 보지 않아 546,550원, 기대값 530,000원은 음수 포함 합계. 공제액에는 영향 없음 (questions.md Q12)"}};

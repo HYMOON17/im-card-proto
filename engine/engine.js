@@ -1008,6 +1008,189 @@
     }
   }
 
+  // ====================================================================
+  // 4) calcYearEndTax · taxScenarios — 신용카드 등 소득공제 (interfaces 2-7)
+  //    공제율·한도·문턱 순서는 모두 ctx.rules.tax(귀속연도별)에서 읽는다.
+  //    카드 혜택 분류(categories)와 공제 분류(tax_categories)는 섞지 않는다:
+  //    판정 순서 tax_merchant_table(가맹점명 일치) → category_map(카드 업종 → 공제 분류) → default_class.
+  // ====================================================================
+  // tax.js의 threshold_order 키 → 사용액 분류 (키 이름 해석만, 숫자 없음)
+  var TAX_POOLS = { credit: ["credit"], check_cash: ["check", "cash_receipt"], culture: ["culture"], market_transit: ["market", "transit"] };
+  var CLASS_KEY = { MARKET: "market", TRANSIT: "transit", CULTURE: "culture", EXCLUDED: "excluded", UNDETERMINED: "undetermined" };
+
+  function taxYear(ctx) {
+    var year = ctx.asof ? ctx.asof.slice(0, 4) : null;
+    var tr = ctx.rules && ctx.rules.tax && ctx.rules.tax.years;
+    return { year: year, rules: tr ? tr[year] : null };
+  }
+
+  function taxClassOf(t, ctx, income, yr) {
+    var tc = (ctx.rules && ctx.rules.tax_categories) || {};
+    var cls = null;
+    if (t.merchant_name) {
+      var row = find(tc.tax_merchant_table, "merchant_name", t.merchant_name);
+      if (row && row.verified !== false) cls = row.tax_class;
+    }
+    if (!cls) cls = (tc.category_map || {})[t.category.code] || tc.default_class || "GENERAL";
+    if (cls === "CULTURE" && yr.culture_income_max && income > yr.culture_income_max) cls = "GENERAL";
+    return cls;
+  }
+
+  function emptyUsage() {
+    return { credit: 0, check: 0, cash_receipt: 0, culture: 0, market: 0, transit: 0, excluded: 0, undetermined: 0 };
+  }
+
+  function addTaxUsage(usage, pending, txns, year, ctx, income, yr) {
+    txns.forEach(function (t) {
+      if (!t.dtime || t.dtime.slice(0, 4) !== year || t.amount <= 0 || !observable(t, ctx)) return;
+      var cls = taxClassOf(t, ctx, income, yr);
+      if (cls === "GENERAL") {
+        if (t.pay_type === "credit") usage.credit += t.amount;
+        else if (t.pay_type === "check") usage.check += t.amount;
+        else {
+          usage.undetermined += t.amount;
+          pending.count += 1;
+          pending.amount += t.amount;
+        }
+        return;
+      }
+      var key = CLASS_KEY[cls] || "undetermined";
+      usage[key] += t.amount;
+      if (key === "undetermined") {
+        pending.count += 1;
+        pending.amount += t.amount;
+      }
+    });
+  }
+
+  function taxCompute(usage, income, children, yr) {
+    var threshold = Math.floor(income * yr.threshold_rate + 1e-9);
+    var rates = yr.rates;
+    var remaining = threshold;
+    var fill = [];
+    var rawBy = {};
+    (yr.threshold_order || []).forEach(function (poolKey) {
+      var classes = TAX_POOLS[poolKey] || [poolKey];
+      var poolAmt = 0;
+      classes.forEach(function (c) {
+        poolAmt += usage[c] || 0;
+      });
+      var usedTh = Math.min(remaining, poolAmt);
+      remaining -= usedTh;
+      fill.push({ class: poolKey, used: usedTh });
+      var over = poolAmt - usedTh;
+      classes.forEach(function (c) {
+        var share = poolAmt > 0 ? (usage[c] || 0) / poolAmt : 0;
+        rawBy[c] = over * share * (rates[c] || 0);
+      });
+    });
+    var raw = 0;
+    Object.keys(rawBy).forEach(function (c) {
+      raw += rawBy[c];
+    });
+    var baseRow = (yr.base_limit || []).filter(function (r) {
+      return r.income_max === null || income <= r.income_max;
+    })[0];
+    var baseLimit = baseRow ? baseRow.by_children[Math.min(children || 0, baseRow.by_children.length - 1)] : 0;
+    var extraRow = (yr.extra_limit || []).filter(function (r) {
+      return r.income_max === null || income <= r.income_max;
+    })[0];
+    var extraLimit = extraRow ? extraRow.amount : 0;
+    var rawPref = 0;
+    ((extraRow && extraRow.classes) || []).forEach(function (c) {
+      rawPref += rawBy[c] || 0;
+    });
+    var baseF = Math.min(raw, baseLimit);
+    var extraF = Math.min(Math.max(0, raw - baseLimit), rawPref, extraLimit);
+    var total = Math.floor(baseF + extraF + 1e-9);
+    var base = Math.floor(baseF + 1e-9);
+    return {
+      threshold: threshold,
+      threshold_fill: fill,
+      raw_by_class: rawBy,
+      deduction: { base: base, extra: total - base, total: total },
+      limits: { base_limit: baseLimit, base_hit: raw > baseLimit, extra_limit: extraLimit, extra_hit: raw - baseLimit > 0 && Math.min(raw - baseLimit, rawPref) > extraLimit }
+    };
+  }
+
+  function calcYearEndTax(customer, ctx) {
+    try {
+      ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
+      var ty = taxYear(ctx);
+      if (!ty.rules) return err("RULE_UNSUPPORTED", { year: ty.year, file: "TAX_RULES" });
+      var yr = ty.rules;
+      var income = customer.profile.annual_income;
+      var children = customer.profile.children || 0;
+      var usage = emptyUsage();
+      var pending = { count: 0, amount: 0 };
+      addTaxUsage(usage, pending, normalize(customer, ctx).txns, ty.year, ctx, income, yr);
+      var r = taxCompute(usage, income, children, yr);
+      var b = [basis("TAX_THRESHOLD", r.threshold, "confirmed", { income: income, rate: yr.threshold_rate })];
+      Object.keys(r.raw_by_class).forEach(function (c) {
+        if (usage[c]) b.push(basis("TAX_CLASS_SUM", Math.floor(r.raw_by_class[c] + 1e-9), "confirmed", { class: c, amount: usage[c], rate: yr.rates[c] }));
+      });
+      b.push(basis("TAX_LIMIT", r.deduction.total, "confirmed", { limit: r.limits.base_limit, hit: r.limits.base_hit }));
+      return {
+        ok: true, feature: "tax", persona_id: customer.persona_id, year: ty.year, asof: ctx.asof,
+        income: income, children: children,
+        threshold: r.threshold,
+        usage: usage,
+        threshold_fill: r.threshold_fill,
+        deduction: r.deduction,
+        limits: r.limits,
+        pending: pending,
+        rules_status: yr.status || null,
+        assumptions_used: [],
+        basis: b,
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { message: String(e && e.message) });
+    }
+  }
+
+  function taxScenarios(customer, ctx) {
+    try {
+      ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
+      var ty = taxYear(ctx);
+      if (!ty.rules) return err("RULE_UNSUPPORTED", { year: ty.year, file: "TAX_RULES" });
+      var yr = ty.rules;
+      var income = customer.profile.annual_income;
+      var children = customer.profile.children || 0;
+      var baseUsage = emptyUsage();
+      var basePending = { count: 0, amount: 0 };
+      addTaxUsage(baseUsage, basePending, normalize(customer, ctx).txns, ty.year, ctx, income, yr);
+      var baseR = taxCompute(baseUsage, income, children, yr);
+      var first = null;
+      var list = (customer.scenarios || []).map(function (s) {
+        var u = {};
+        Object.keys(baseUsage).forEach(function (k) {
+          u[k] = baseUsage[k];
+        });
+        var p = { count: basePending.count, amount: basePending.amount };
+        addTaxUsage(u, p, normalizeScenario(customer, s, ctx), ty.year, ctx, income, yr);
+        var r = taxCompute(u, income, children, yr);
+        if (first === null) first = r.deduction.total;
+        var added = {};
+        Object.keys(u).forEach(function (k) {
+          if (u[k] !== baseUsage[k]) added[k] = u[k] - baseUsage[k];
+        });
+        return {
+          scenario_id: s.scenario_id,
+          deduction_total: r.deduction.total,
+          deduction: r.deduction,
+          delta_vs_base: r.deduction.total - baseR.deduction.total,
+          delta_vs_first: r.deduction.total - first,
+          base_hit: r.limits.base_hit,
+          usage_added: added
+        };
+      });
+      return { ok: true, feature: "tax_scenarios", persona_id: customer.persona_id, year: ty.year, base_total: baseR.deduction.total, scenarios: list, basis: [], warnings: schemaWarnings(ctx) };
+    } catch (e) {
+      return err("CALC_ERROR", { message: String(e && e.message) });
+    }
+  }
+
   function notImpl(name) {
     return function () {
       throw new Error("NOT_IMPLEMENTED: " + name);
@@ -1028,8 +1211,8 @@
     compareAtCheckout: compareAtCheckout,
     simulateCard: notImpl("simulateCard"),
     recommendCards: notImpl("recommendCards"),
-    calcYearEndTax: notImpl("calcYearEndTax"),
-    taxScenarios: notImpl("taxScenarios"),
+    calcYearEndTax: calcYearEndTax,
+    taxScenarios: taxScenarios,
     _internal: { weakest: weakest, addMonths: addMonths, normalizeScenario: normalizeScenario }
   };
 
