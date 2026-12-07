@@ -1191,6 +1191,213 @@
     }
   }
 
+  // ====================================================================
+  // 5) simulateCard · recommendCards — iM 카드 추천 (interfaces 2-6)
+  //    "현재 카드 조건을 지난 6개월 소비에 적용한 가상 계산". 모든 기존 소비를 후보 카드 한 장으로 옮긴다고 가정.
+  //    연간 항목: 월 혜택(6개월 합 × 12/개월수) / 마일(마일 수 × 12/개월수 × 마일 가치, assumed)
+  //              / 바우처(연 1회) / 라운지(min(고객 횟수, 제공 횟수) × 1회 가치 × 실적 충족 월 비율) / 연회비(연 1회)
+  // ====================================================================
+  function pickBrand(rule, ctx, used) {
+    var brands = rule.brand || Object.keys(rule.annual_fee || {});
+    var policy = used.add(ctx, "card_brand_policy");
+    var visits = used.add(ctx, "lounge_visits_per_year") || 0;
+    var domestic = brands.indexOf("BC_DOMESTIC") >= 0 ? "BC_DOMESTIC" : brands[0];
+    var intl = brands.filter(function (b) {
+      return b !== "BC_DOMESTIC";
+    })[0] || domestic;
+    if (policy === "international") return intl;
+    if (policy === "domestic") return domestic;
+    return visits >= 1 ? intl : domestic;
+  }
+
+  function annualFee(rule, brand) {
+    var fee = rule.annual_fee;
+    if (typeof fee === "number") return fee;
+    if (!fee) return 0;
+    if (fee[brand] !== undefined) return fee[brand];
+    var ks = Object.keys(fee);
+    return ks.length ? fee[ks[0]] : 0;
+  }
+
+  function simulateCard(productCode, txns, months, ctx) {
+    try {
+      var rule = ruleOf(ctx, productCode);
+      if (!rule) return err("NO_RULE_FOR_PRODUCT", { product_code: productCode });
+      var used = new Used();
+      var simId = "SIM:" + productCode;
+      var first = months[0];
+      var last = months[months.length - 1];
+      var prep = addMonths(first, -1);
+      var notT = { count: 0, amount: 0, refs: [] };
+      // 교통 기능 없는 카드: cards.js에 transit_payable: false가 있으면 후불교통은 옮기지 않는다 (questions.md Q13)
+      var noTransit = rule.transit_payable === false;
+      var sim = [];
+      txns.forEach(function (t) {
+        if (t.is_scenario || !observable(t, ctx)) return;
+        if (t.month < prep || t.month > last) return;
+        if (noTransit && t.flags.NO_APPROVAL && t.category.code === "TRANSIT") {
+          if (t.month >= first) {
+            notT.count += 1;
+            notT.amount += t.amount;
+            notT.refs.push(t.approval_id);
+          }
+          return;
+        }
+        var c = {};
+        Object.keys(t).forEach(function (k) {
+          c[k] = t[k];
+        });
+        c.card_id = simId;
+        c.pay_type = rule.type;
+        sim.push(c);
+      });
+      sim.sort(byDtime);
+
+      var monthly = [];
+      var benefitSum = amt(), milesSum = 0, recSum = 0, metMonths = 0;
+      var lounge = rule.lounge || null;
+      var unmodeled = (rule.unmodeled || []).slice();
+      months.forEach(function (m) {
+        var prev = perfCore(rule, simId, sim, addMonths(m, -1), ctx).recognized;
+        var core = benefitCore(rule, simId, sim, m, prev, ctx, used);
+        var cur = perfCore(rule, simId, sim, m, ctx);
+        recSum += amtTotal(cur.recognized);
+        var nonMile = amtSub(core.total, core.mile_amt);
+        benefitSum = amtAdd(benefitSum, nonMile);
+        milesSum += core.miles;
+        if (lounge && amtTotal(prev) >= (lounge.min_prev_month || 0)) metMonths += 1;
+        core.unmodeled.forEach(function (u) {
+          if (unmodeled.indexOf(u) < 0) unmodeled.push(u);
+        });
+        var hits = [];
+        Object.keys(core.by_benefit).forEach(function (k) {
+          if (core.by_benefit[k].cap_hit) hits.push(k);
+        });
+        Object.keys(core.by_group).forEach(function (k) {
+          if (core.by_group[k].cap_hit) hits.push(k);
+        });
+        if (core.card_hit) hits.push("CARD");
+        monthly.push({
+          month: m, tier_id: core.tier_id, tier_certainty: core.tier_certainty,
+          prev_month_recognized: prev, recognized: cur.recognized,
+          benefit: nonMile, miles: core.miles, mileage: core.mile_amt,
+          pending: core.pending, cap_hits: hits
+        });
+      });
+
+      var factor = 12 / months.length;
+      var items = {};
+      items.monthly_benefit = { confirmed: Math.floor(benefitSum.confirmed * factor + 1e-9), assumed: Math.floor(benefitSum.assumed * factor + 1e-9) };
+      var mileValue = 0;
+      if (milesSum || (rule.benefits || []).some(function (b) { return b.benefit_type === "mileage"; })) mileValue = used.add(ctx, "mile_value_krw") || 0;
+      items.mileage = amt(0, Math.floor(milesSum * factor * mileValue + 1e-9));
+      // 바우처 (별도 모듈: annual_benefits)
+      var voucher = 0;
+      (rule.annual_benefits || []).forEach(function (ab) {
+        if (ab.type !== "voucher") {
+          if (unmodeled.indexOf(ab.id) < 0) unmodeled.push(ab.id);
+          return;
+        }
+        var include = used.add(ctx, ab.include_key);
+        if (include === false || include === "N") return;
+        var yearV = ab.condition && ab.condition.year_key ? used.add(ctx, ab.condition.year_key) : 1;
+        if (yearV !== 1) {
+          if (unmodeled.indexOf(ab.id) < 0) unmodeled.push(ab.id);
+          return;
+        }
+        var min = (ab.condition && ab.condition.cumulative_min) || 0;
+        if (recSum >= min) voucher += used.add(ctx, ab.value_key) || 0;
+      });
+      items.voucher = amt(0, voucher);
+      var brand = pickBrand(rule, ctx, used);
+      var loungeV = 0;
+      if (lounge && (!lounge.brands || lounge.brands.indexOf(brand) >= 0)) {
+        var visits = used.add(ctx, "lounge_visits_per_year") || 0;
+        var per = used.add(ctx, "lounge_value_krw_per_visit") || 0;
+        loungeV = Math.floor(Math.min(visits, lounge.visits_per_year || 0) * per * (metMonths / months.length) + 1e-9);
+      }
+      items.lounge = amt(0, loungeV);
+      var fee = annualFee(rule, brand);
+      items.annual_fee = -fee;
+      var gross = amtAdd(amtAdd(items.monthly_benefit, items.mileage), amtAdd(items.voucher, items.lounge));
+      var net = { confirmed: gross.confirmed - fee, assumed: gross.assumed };
+      var ratio = amtTotal(gross) > 0 ? gross.assumed / amtTotal(gross) : 0;
+      var hi = used.add(ctx, "high_assumption_ratio");
+      var b = [
+        basis("ANNUAL_ITEM", amtTotal(items.monthly_benefit), items.monthly_benefit.assumed ? "assumed" : "confirmed", { item: "monthly_benefit", value: amtTotal(items.monthly_benefit), months: months.length }),
+        basis("ANNUAL_ITEM", items.mileage.assumed, "assumed", { item: "mileage", value: items.mileage.assumed, miles: milesSum, mile_value_krw: mileValue }),
+        basis("ANNUAL_ITEM", voucher, "assumed", { item: "voucher", value: voucher }),
+        basis("ANNUAL_ITEM", loungeV, "assumed", { item: "lounge", value: loungeV }),
+        basis("ANNUAL_ITEM", -fee, "confirmed", { item: "annual_fee", value: -fee, brand: brand })
+      ];
+      if (notT.count) b.push(basis("NOT_TRANSFERRED", notT.amount, "confirmed", { reason_code: "NO_TRANSIT_FUNCTION", count: notT.count }, notT.refs));
+      used.list.forEach(function (u) {
+        b.push(basis("ASSUMPTION_USED", u.value, "assumed", { key: u.key, value: u.value, source: u.source }));
+      });
+      return {
+        ok: true, feature: "simulation",
+        product_code: productCode, name: rule.name || null, type: rule.type,
+        period: { from: first, to: last, prep_month: prep },
+        brand_used: brand,
+        annual_net: net,
+        items: items,
+        assumption_ratio: Math.round(ratio * 100) / 100,
+        high_assumption: ratio >= hi,
+        monthly: monthly,
+        not_transferred: { count: notT.count, amount: notT.amount, reason_code: notT.count ? "NO_TRANSIT_FUNCTION" : null },
+        service_start: rule.service_start || null,
+        unmodeled: unmodeled,
+        assumptions_used: used.list,
+        basis: b,
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { product_code: productCode, message: String(e && e.message) });
+    }
+  }
+
+  function recommendCards(customer, ctx) {
+    try {
+      ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
+      var txns = normalize(customer, ctx).txns;
+      var n = aval(ctx, "simulation_basis_months") || 6;
+      var to = addMonths(monthOf(ctx.asof), -1);
+      var months = [];
+      for (var i = n - 1; i >= 0; i--) months.push(addMonths(to, -i));
+      var pool = aval(ctx, "recommend_pool") || [];
+      var ranking = pool.map(function (code) {
+        var r = simulateCard(code, txns, months, ctx);
+        if (!r.ok) return { product_code: code, rank: null, ok: false, error_code: r.error_code, params: r.params };
+        r.rank = null;
+        return r;
+      });
+      var okList = ranking.filter(function (r) {
+        return r.ok;
+      }).sort(function (a, b) {
+        var d = amtTotal(b.annual_net) - amtTotal(a.annual_net);
+        return d !== 0 ? d : b.annual_net.confirmed - a.annual_net.confirmed;
+      });
+      okList.forEach(function (r, idx) {
+        r.rank = idx + 1;
+      });
+      var failed = ranking.filter(function (r) {
+        return !r.ok;
+      });
+      return {
+        ok: true, feature: "recommend", persona_id: customer.persona_id,
+        period: { from: months[0], to: to, prep_month: addMonths(months[0], -1) },
+        ranking: okList.concat(failed),
+        excluded_products: failed.map(function (r) {
+          return { product_code: r.product_code, error_code: r.error_code };
+        }),
+        basis: [],
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { message: String(e && e.message) });
+    }
+  }
+
   function notImpl(name) {
     return function () {
       throw new Error("NOT_IMPLEMENTED: " + name);
@@ -1209,8 +1416,8 @@
     calcBenefit: calcBenefit,
     calcNetGain: calcNetGain,
     compareAtCheckout: compareAtCheckout,
-    simulateCard: notImpl("simulateCard"),
-    recommendCards: notImpl("recommendCards"),
+    simulateCard: simulateCard,
+    recommendCards: recommendCards,
     calcYearEndTax: calcYearEndTax,
     taxScenarios: taxScenarios,
     _internal: { weakest: weakest, addMonths: addMonths, normalizeScenario: normalizeScenario }
