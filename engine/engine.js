@@ -498,10 +498,11 @@
   // ====================================================================
   var SUPPORTED_TYPES = { discount: 1, cashback: 1, point: 1, mileage: 1, flat: 1, per_liter: 1 };
 
-  // 업종·가맹점이 지정된 혜택을 먼저 보고, 업종·가맹점이 비어 있는 혜택(전 가맹점 적립)은 마지막에 본다 (questions.md Q8)
-  function matchBenefit(rule, t) {
+  // 업종·가맹점이 지정된 혜택(첫 일치 1개)과 업종·가맹점이 비어 있는 혜택(전 가맹점 적립)을 찾는다 (questions.md Q8)
+  // 둘 다 맞으면 함께 적용하되, 같은 종류(예: 특별 마일과 기본 마일)는 중복하지 않고 지정 혜택만 적용한다.
+  function matchBenefits(rule, t) {
     var list = rule.benefits || [];
-    var generic = null;
+    var specific = null, generic = null;
     for (var i = 0; i < list.length; i++) {
       var b = list[i];
       var anyCat = !b.category;
@@ -509,14 +510,14 @@
       if (!anyCat && b.category !== t.category.code) continue;
       if (!anyMer && !b.merchants.some(function (m) { return contains(t.merchant_name, m); })) continue;
       if ((b.merchant_excludes || []).some(function (m) { return contains(t.merchant_name, m); })) continue;
-      if (b.overflow_only) continue;
       if (anyCat && anyMer) {
         if (!generic) generic = b;
-        continue;
+      } else if (!specific) {
+        specific = b;
       }
-      return b;
     }
-    return generic;
+    if (specific && generic) return specific.benefit_type === generic.benefit_type ? [specific] : [specific, generic];
+    return specific ? [specific] : generic ? [generic] : [];
   }
 
   function hm(dtime) {
@@ -578,7 +579,10 @@
       if (!res.by_benefit[b.id]) res.by_benefit[b.id] = { benefit_id: b.id, amount: amt(), cap: capOf(b.cap, tierId), cap_hit: false, count_used: 0, miles: null, points: null };
       return res.by_benefit[b.id];
     }
+    var pended = {};
     function pend(t, why) {
+      if (pended[t.approval_id]) return;
+      pended[t.approval_id] = true;
       res.pending.count += 1;
       res.pending.amount += t.amount;
       res.trace.push({ approval_id: t.approval_id, benefit_id: null, base_amt: t.amount, raw_amount: 0, applied_amount: 0, certainty: "unknown", reason_code: "PENDING_EXISTS", pending_reason: why });
@@ -600,8 +604,8 @@
         pend(t, "category");
         return;
       }
-      var b = matchBenefit(rule, t);
-      if (!b) {
+      var cands = matchBenefits(rule, t);
+      if (!cands.length) {
         if (t.flags.EASY_PAY_PG && exList.indexOf("EASY_PAY_PG") >= 0) {
           res.trace.push({ approval_id: t.approval_id, benefit_id: null, base_amt: t.amount, raw_amount: 0, applied_amount: 0, certainty: t.flags.EASY_PAY_PG, reason_code: "BENEFIT_EASY_PAY_EXCLUDED" });
           note("BENEFIT_EASY_PAY_EXCLUDED", null, t.amount, "confirmed", {}, t.approval_id);
@@ -609,6 +613,12 @@
         return;
       }
       if (!tier) return;
+      cands.forEach(function (b) {
+        applyOne(t, b);
+      });
+    });
+
+    function applyOne(t, b) {
       function fail(code, params, cert) {
         res.trace.push({ approval_id: t.approval_id, benefit_id: b.id, base_amt: t.amount, raw_amount: 0, applied_amount: 0, certainty: cert || "confirmed", reason_code: code });
         note(code, b.id, t.amount, cert || "confirmed", params, t.approval_id);
@@ -769,7 +779,7 @@
       if (applied > 0) note("BENEFIT_APPLIED", b.id, applied, cert, { benefit_id: b.id, rate: b.rate_by_tier ? rateOf(b, tierId) : b.rate || null, base_amt: 0 }, t.approval_id);
       if (applied > 0) agg["BENEFIT_APPLIED|" + b.id].params.base_amt += base;
       res.trace.push({ approval_id: t.approval_id, benefit_id: b.id, base_amt: base, raw_amount: raw, applied_amount: applied, certainty: cert, reason_code: reason });
-    });
+    }
 
     // 가정분이 있어야만 구간에 닿으면 이번 달 혜택 전체를 assumed로 (interfaces 2-4)
     if (tier && ts.certainty === "assumed") {
