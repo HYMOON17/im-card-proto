@@ -271,8 +271,8 @@
 
 | # | 항목 | 담당 | 상태 | 비고 |
 |---|---|---|---|---|
-| 1 | design.md를 11종·최신 규격으로 갱신 (cards.js 형식, assumptions.js, tax_categories.js, 3단 상태, S2-3 가정 바꾸기) | Claude Code 0단계 | ☐ | 이 문서 + cards_rules_spec 3-1 기준 |
-| 2 | 엔진 입출력 JSON 규격 확정 (상태 3단계, 확정·가정 금액 분리 포함) | Claude Code 0단계 | ☐ | |
+| 1 | design.md를 11종·최신 규격으로 갱신 (cards.js 형식, assumptions.js, tax_categories.js, 3단 상태, S2-3 가정 바꾸기) | Claude Code 0단계 | ☑ | 이 문서 + cards_rules_spec 3-1 기준 |
+| 2 | 엔진 입출력 JSON 규격 확정 (상태 3단계, 확정·가정 금액 분리 포함) | Claude Code 0단계 | ☑ | `docs/interfaces.md` |
 | 3 | 실질 이득 계산식 확정 | — | ☑ | 3-2 |
 | 4 | 연간·월간 혜택 계산 분리 | — | ☑ | 3-3 |
 | 5 | 김실적 목표 수치 수정을 데이터 지침에 반영 | Claude Code 1단계 | ☐ | 4장 |
@@ -280,7 +280,7 @@
 | 7 | 최저사용금액 차감 순서·추가공제 계산식을 시행령 제121조의2로 확인 | 형석 (자료조사) | ☐ | 박연말 결과에는 영향 없음 |
 | 8 | 공제 제외 항목 목록을 시행령으로 확인 → tax_categories.js | 형석 (자료조사) | ☐ | |
 | 9 | 전통시장 가상 가맹점 분류표 작성 | Claude Code 1단계 | ☐ | 박연말 데이터와 함께 |
-| 10 | decisions.md 생성, 이 문서의 결정 사항 옮기기 | Claude Code 0단계 | ☐ | 8-4 |
+| 10 | decisions.md 생성, 이 문서의 결정 사항 옮기기 | Claude Code 0단계 | ☑ | 8-4 |
 
 **공식 출처 (자료조사용)**
 - 조세특례제한법 제126조의2 (공제율·계산식·한도): https://www.law.go.kr/법령/조세특례제한법/제126조의2
