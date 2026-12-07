@@ -2,6 +2,11 @@
 
 작성일: 2026-12-07 · 근거: iM뱅크 상품안내장 PDF 11종(형석 제공)
 
+### v2.1 변경 사항 (2026-12-07, 0단계에서 넘긴 불일치 정리 · 근거 `exception_handling_plan.md`, `docs/decisions.md`)
+- **1-2:** 판단 상태 3단계(`confirmed / assumed / unknown`) 반영. 채널을 추정할 수 없으면 "충족 간주" → **assumed(가정)로 충족**. 할부 무이자 여부, 업종 신뢰도 낮음 행 추가
+- **1-3 (체크리스트 #6):** `channel_unknown_policy` 값을 "assumed로 충족"으로 수정. 가정값 3개 추가 — `installment_default`(유이자), `category_confidence_min`(0.7), `next_month_forecast_method`(최근 3개월 평균). 0단계 JSON 규격(`docs/interfaces.md` 1-5)에서 정한 `card_brand_policy`, `high_assumption_ratio`, `demo_asof`도 목록에 함께 올림
+- **1-5:** `TRADITIONAL_MARKET`을 카드 업종 코드에서 삭제(소득공제 분류 `tax_categories.js`에서만 다룸). 실적 제외 행 이름을 "실적 제외"로 바꾸고, 무이자할부·취소·간편결제 승인은 업종이 아니라 거래 플래그라는 점 명시
+
 ### v2 변경 사항
 - K-패스 체크카드, ZENITH 상품안내장 반영 → **11종 모두 📄 PDF 확인 완료**
 - ZENITH 웹 기사 내용 정정: 생활 할인 실적 구간은 **50만 / 100만**(기사는 100만만 언급), 바우처 조건은 월 실적이 아니라 **1년차 누적 50만 원**
@@ -47,15 +52,23 @@
 
 ## 1-2. 데이터로 판단할 수 없는 조건의 처리
 
-마이데이터 승인내역에는 결제 채널, 자동납부 여부, 간편결제 여부가 없다. 처리 방식 자체도 가정값(1-3)으로 두어 나중에 바꿀 수 있게 한다.
+마이데이터 승인내역에는 결제 채널, 자동납부 여부, 간편결제 여부, 무이자할부 여부가 없다. 처리 방식 자체도 가정값(1-3)으로 두어 나중에 바꿀 수 있게 한다.
 
-| 조건 | 기본 처리 (임시 규칙) | 근거 표시 예 |
-|---|---|---|
-| 온라인/오프라인 | 가맹점명으로 추정 (`GS25 동성로점` → 오프라인, `쿠팡` → 온라인). 추정 불가면 **조건 충족으로 간주** | "채널 조건 가정: 공식 앱 결제로 간주" |
-| 자동납부 | 통신·관리비·가스·전기 거래 중 status가 무승인 매입이면 자동납부로 간주 | "자동납부로 간주(무승인 매입)" |
-| 간편결제 | 가맹점명이 `assumptions.easy_pay_merchant_names`에 있으면 간편결제로 판단 → A 체크·K-패스·그린·ZENITH 등은 제외, UntacT는 간편결제 영역 적용 | "간편결제 가맹점으로 분류되어 할인 제외" |
-| 임대매장 | 가맹점명에 `백화점`, `이마트점` 등이 붙으면 제외 | "입점 매장으로 판단되어 제외" |
-| 판단 불가 | "미확정"으로 두고 합계와 분리 표시 | "판단 정보 부족: 미확정" |
+엔진은 조건마다 판단 상태(`certainty`)를 남긴다 (v2.1, `exception_handling_plan.md` 2장).
+- `confirmed`: 데이터로 확인됨 → 계산에 포함
+- `assumed`: 확인할 수 없어 가정값으로 충족 처리 → 계산에 포함하되 **가정분을 따로 합산**, 화면에 "가정 포함"
+- `unknown`: 판단 불가, 가정도 두지 않음 → **계산에서 제외**, "판단 보류 ○건, ○원"으로 별도 표시
+
+| 조건 | 기본 처리 (임시 규칙) | 상태 | 근거 표시 예 |
+|---|---|---|---|
+| 온라인/오프라인 | 가맹점명으로 추정 (`GS25 동성로점` → 오프라인, `쿠팡` → 온라인). 추정 불가면 **가정으로 충족** (`channel_unknown_policy`, 기획자가 unknown으로 바꾸면 제외) | 추정 성공 confirmed / 추정 불가 assumed | "채널 조건 가정: 공식 앱 결제로 가정" |
+| 자동납부 | 통신·관리비·가스·전기 거래 중 status가 무승인 매입이면 자동납부로 가정 (`autopay_inference`) | assumed | "자동납부로 가정(무승인 매입)" |
+| 간편결제 | 가맹점명이 `assumptions.easy_pay_merchant_names`에 있으면 간편결제로 판단 → A 체크·K-패스·그린·ZENITH 등은 제외, UntacT는 간편결제 영역 적용 | confirmed (가맹점명 기준) | "간편결제 가맹점으로 분류되어 할인 제외" |
+| 간편결제의 실제 구매처 | 판단하지 않음 (업종 미분류) | unknown | "판단 정보 부족: 실제 구매처 모름" |
+| 임대매장 | 가맹점명에 `백화점`, `이마트점` 등이 붙으면 제외 | confirmed | "입점 매장으로 판단되어 제외" |
+| 할부 무이자 여부 (v2.1) | 할부 개월 수만으로는 알 수 없음 → **유이자로 가정**해 실적·할인 포함 (`installment_default`) | assumed | "할부: 유이자로 가정" |
+| 업종 신뢰도 낮음 (v2.1) | AI 신뢰도가 `category_confidence_min`(0.7) 미만이면 미분류 → 할인·적립 제외. 실적에는 가정으로 인정 | 할인 unknown / 실적 assumed | "업종 판단 정보 부족" |
+| 판단 불가 | "미확정"으로 두고 합계와 분리 표시 | unknown | "판단 정보 부족: 미확정" |
 
 ## 1-3. 가정값 체계 (`rules/assumptions.js`)
 
@@ -99,11 +112,17 @@
 | `kpass_refund_include` | 모두의카드(구 K-패스) 정부 환급 반영 | 미반영 | 기획자 | 카드 혜택과 별개, 반영 여부 미정 |
 | `recommend_pool` | 카드 추천 후보 | 개인 카드 11종 전체 | 기획자 | 3-3 참고 |
 | `simulation_basis_months` | 추천 시뮬레이션 기간 | 6개월 → ×2 연환산 | 기획자 | 설계서 계산식 |
-| `channel_unknown_policy` | 채널 판단 불가 시 | 충족 간주 | 기획자 | 1-2 |
-| `autopay_inference` | 자동납부 판단 | 무승인 매입이면 자동납부 | 기획자 | 1-2 |
+| `channel_unknown_policy` | 채널 판단 불가 시 | **assumed로 충족** (`"assumed"`). `"unknown"`으로 바꾸면 계산 제외(보수적 계산) | 기획자 | 1-2. v2.1 수정: 기존 "충족 간주"는 과대평가 위험 |
+| `autopay_inference` | 자동납부 판단 | 무승인 매입이면 자동납부(assumed) | 기획자 | 1-2 |
 | `easy_pay_merchant_names` | 간편결제 가맹점명 목록 | 네이버페이, 카카오페이, 삼성페이, 쿠페이, 스마일페이, 페이코, SSG페이, 토스페이 | 기획자 | 1-2 |
 | `rounding` | 할인 원 단위 처리 | 버림 | 기획자 | 상품안내장에 명시 없음 |
 | `zenith_voucher_year` | 바우처 조건을 몇 년차로 볼지 | 1년차(누적 50만) | 기획자 | 신규 추천이므로 첫해 기준 |
+| `installment_default` (v2.1) | 할부 거래의 무이자 여부 | 유이자 (`"interest"`) → 실적·할인 포함(assumed). `"free"` / `"unknown"` 선택 가능 | 기획자 | 할부 개월 수만으로 무이자 판단 불가 |
+| `category_confidence_min` (v2.1) | AI 업종 분류 최소 신뢰도 | 0.7 | 기획자 | 미만이면 미분류: 할인 제외, 실적은 assumed로 인정 |
+| `next_month_forecast_method` (v2.1) | 익월(1월) 카드·업종별 예상 소비 | 최근 3개월 같은 카드·업종 평균 (`"avg_3m"`). AI 결과가 있으면 `"ai"` | 기획자 | 결제 전 비교의 익월 효과 계산용 |
+| `card_brand_policy` (v2.1) | 추천 후보 카드의 연회비·라운지 기준 브랜드 | BC 국내전용. 고객이 라운지 이용 횟수를 1회 이상 입력하면 해외겸용(VISA/Mastercard) | 기획자 | 연회비와 라운지가 서로 다른 브랜드를 가정하지 않도록 (`interfaces.md` 1-5) |
+| `high_assumption_ratio` (v2.1) | "가정 비중 높음" 표시 기준 | 0.3 (순혜택 중 가정분 비중) | 기획자 | `interfaces.md` 1-5 |
+| `demo_asof` (v2.1) | 시연 기준일 | 2026-12-15T23:59:59 | 기획자 | 엔진이 현재 시각을 쓰지 않도록 (`interfaces.md` 1-5) |
 
 ## 1-4. cards.js 형식 (예시: iM A 체크카드)
 
@@ -159,8 +178,13 @@
 | 교통 | TRANSIT, INTERCITY, TAXI, TOLL, EV_CHARGING, SHARED_MOBILITY, FUEL |
 | 여행 | TRAVEL_PLATFORM, DUTY_FREE, AIRLINE |
 | 결제수단 | EASY_PAY_PG |
-| 실적·공제 제외 | TAX, FEE, SOCIAL_INS, TUITION, GIFT_CARD, PREPAID, TRADITIONAL_MARKET |
+| 실적 제외 | TAX, FEE, SOCIAL_INS, TUITION, GIFT_CARD, PREPAID |
 | 기타 | ETC, UNCLASSIFIED |
+
+- **전통시장 (v2.1):** `TRADITIONAL_MARKET`은 카드 업종 코드에서 뺐다. 전통시장 여부는 소득공제에만 쓰이므로 `rules/tax_categories.js`의 소득공제 분류(전통시장)와 검증된 가상 가맹점 분류표(`tax_merchant_table`)에서만 다룬다. 시장 안 점포는 카드 업종으로는 실제 업종(RESTAURANT, MART, ETC 등)으로 분류한다.
+- 이 목록은 **카드 혜택·실적용**이다. 소득공제 제외 여부는 `tax_categories.js`가 따로 정한다(예: TELECOM은 카드 혜택 대상이지만 소득공제 제외).
+- `UNCLASSIFIED`: AI·키워드로 분류하지 못했거나 신뢰도가 `category_confidence_min` 미만인 거래. 할인·적립은 unknown(제외), 실적은 assumed(인정).
+- 무이자할부(`INSTALLMENT_FREE`), 매출취소(`CANCELLED`) 등은 업종이 아니라 거래 플래그다. `discount_excluded`에는 업종 코드와 거래 플래그를 함께 쓸 수 있다(`docs/interfaces.md` 2-2).
 
 ---
 

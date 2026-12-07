@@ -275,8 +275,8 @@
 | 2 | 엔진 입출력 JSON 규격 확정 (상태 3단계, 확정·가정 금액 분리 포함) | Claude Code 0단계 | ☑ | `docs/interfaces.md` |
 | 3 | 실질 이득 계산식 확정 | — | ☑ | 3-2 |
 | 4 | 연간·월간 혜택 계산 분리 | — | ☑ | 3-3 |
-| 5 | 김실적 목표 수치 수정을 데이터 지침에 반영 | Claude Code 1단계 | ☐ | 4장 |
-| 6 | 가정값 목록에 신규 3개 추가 (`installment_default`, `category_confidence_min`, `next_month_forecast_method`), `channel_unknown_policy` 수정 | Claude Code 1단계 | ☐ | 2장, 3장 |
+| 5 | 김실적 목표 수치 수정을 데이터 지침에 반영 | Claude Code 1단계 | ☑ | 4장 → 데이터 지침 v3.1 1-4 |
+| 6 | 가정값 목록에 신규 3개 추가 (`installment_default`, `category_confidence_min`, `next_month_forecast_method`), `channel_unknown_policy` 수정 | Claude Code 1단계 | ☑ | 2장, 3장 → cards_rules_spec v2.1 1-3 |
 | 7 | 최저사용금액 차감 순서·추가공제 계산식을 시행령 제121조의2로 확인 | 형석 (자료조사) | ☐ | 박연말 결과에는 영향 없음 |
 | 8 | 공제 제외 항목 목록을 시행령으로 확인 → tax_categories.js | 형석 (자료조사) | ☐ | |
 | 9 | 전통시장 가상 가맹점 분류표 작성 | Claude Code 1단계 | ☐ | 박연말 데이터와 함께 |
