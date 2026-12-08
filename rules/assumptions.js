@@ -96,6 +96,19 @@ window.ASSUMPTIONS = {
       "note": "assumed: 가정으로 충족(가정분 따로 합산). unknown: 계산 제외(보수적)"
     },
     {
+      "key": "channel_inference", "label": "결제 채널 추정 방법",
+      "value": {
+        "method": "merchant_name",
+        "certainty": "confirmed",
+        "online_merchants": ["쿠팡", "컬리", "무신사", "오늘의집", "배달의민족", "요기요", "넷플릭스", "유튜브 프리미엄", "티빙", "디즈니플러스", "디즈니+", "웨이브", "밀리의서재", "멜론", "FLO", "지니뮤직", "G마켓", "11번가", "네이버쇼핑", "NOL", "여기어때"],
+        "offline_suffixes": ["점"]
+      },
+      "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "json" },
+      "note": "cards_rules_spec 1-2. 공식 앱·홈페이지로만 결제되는 가맹점명이면 온라인(공식), '○○ 동성로점'처럼 지점명으로 끝나면 오프라인. 둘 다 아니면 추정 불가 → channel_unknown_policy. method를 \"none\"으로 바꾸면 추정하지 않음(모든 채널 조건이 가정). 12-08 추가 (questions Q3)"
+    },
+    {
       "key": "autopay_inference", "label": "자동납부 판단 방법",
       "value": { "categories": ["TELECOM", "APT_MGMT", "UTILITY"], "when_status": "no_approval" },
       "unit": "", "status": "temporary",
@@ -152,6 +165,20 @@ window.ASSUMPTIONS = {
       "editable_by": ["planner"],
       "ui": { "screen": "planner", "control": "number", "min": 0, "max": 1, "step": 0.05 },
       "note": "순혜택(연회비 제외) 중 가정분 비중이 이 값 이상이면 표시"
+    },
+    {
+      "key": "checkout_suggest_exclude_categories", "label": "결제 전 비교 가맹점 추천에서 뺄 업종",
+      "value": ["TRANSIT", "UTILITY", "TELECOM", "APT_MGMT", "INSURANCE", "TAX", "FEE", "SOCIAL_INS"], "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "json" },
+      "note": "후불교통·공과금·자동납부처럼 결제 시점에 카드를 고르지 않는 업종은 S1-3 추천 칩에서 뺀다 (12-08 화면 다듬기)"
+    },
+    {
+      "key": "checkout_suggest_count", "label": "결제 전 비교 가맹점 추천 개수",
+      "value": 5, "unit": "개", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 10 },
+      "note": "S1-3 자주 쓴 가맹점 칩 개수"
     },
     {
       "key": "demo_asof", "label": "시연 기준일",

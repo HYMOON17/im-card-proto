@@ -55,8 +55,10 @@ KIM = {
     "kpass_skt": 45000,            # 매월 21일 자동납부 (생활비 계획에 포함)
     "kpass_gas": (20000, 34000),   # 도시가스 자동납부 (매월 3일)
     # A 체크 월 예산(원). 월마다 0.92~1.12배 변동
-    "acheck_budget": {"ONLINE": 108000, "DELIVERY": 74000, "CAFE": 30000, "CVS": 24000,
-                      "RESTAURANT": 32000, "ETC": 34000},
+    # 2단계(12/08): 10/29 승인·11/2 취소(무신사 4.5만)가 11월 실적에서 빠져도 11월 30만 이상이 되도록 상향
+    #   (기존 CAFE 30000, CVS 24000, RESTAURANT 32000 → 11월 28.2만으로 12월 A 체크 구간 상실)
+    "acheck_budget": {"ONLINE": 108000, "DELIVERY": 74000, "CAFE": 40000, "CVS": 32000,
+                      "RESTAURANT": 57000, "ETC": 34000},
     "acheck_subs": [("넷플릭스", 13500, 3), ("유튜브 프리미엄", 14900, 8)],
     # 12/1~15 (시연 기준일까지)
     "dec_kpass_life": 133000,       # 대중교통·상품권·공과금을 뺀 생활비 결제
@@ -558,8 +560,8 @@ def gen_park():
         if m == 7:  # 지방세(자동차세 등) 7월
             tax = 40000
         gas = total - tel - ins - tax
-        if gas < 0:
-            ins += gas
+        if gas < 0:  # 모자라는 만큼 지방세에서 뺀다 (월 합계 유지, 음수 승인액 방지 — questions Q12)
+            tax += gas
             gas = 0
         add(pid, cr, dt.datetime(y, m, 22, 6, 0, 0), "KT 통신요금", tel, "TELECOM", status="no_approval", tags={"tax:excluded", "autopay"})
         add(pid, cr, dt.datetime(y, m, 10, 6, 0, 0), "삼성화재 자동차보험", ins, "INSURANCE", status="no_approval", tags={"tax:excluded", "autopay"})
