@@ -185,3 +185,4 @@
 - 12/08 | 첫 화면(탭 목록) 하단에 공개 안내 한 줄(copy app.public_notice) | 카톡·GitHub Pages 공유 시 실제 서비스로 오인 방지 | 확정
 - 12/08 | 클릭 확인 스크립트를 tools/check_dist.js로 옮기고 CLAUDE.md Node 규칙 수정 (validate.js + check_dist.js, 패키지 설치 없음, Playwright 없으면 건너뜀) | 공유본마다 같은 확인 반복 | 확정
 - 12/08 | 공유본은 share/에 (index.html: Pages용, im-card-prototype_MMDD.html: 카톡 첨부). Pages는 비공개 예정인 작업 저장소가 아니라 별도 공개 저장소 HYMOON17/im-card-demo에서 | 형석 결정 | 확정
+2026-12-08 | 전달본 <main> 안에 스크립트 미실행 시 안내 문구를 직접 둠(copy.js 예외). 공유 링크는 im-card-proto Pages의 /share/ | 휴대폰 파일 미리보기(카톡 등)는 JS를 실행하지 않아 빈 화면이 됨. 저장소가 이미 공개라 별도 데모 저장소 불필요 | 임시(저장소를 비공개로 바꾸면 데모 저장소로 옮김)

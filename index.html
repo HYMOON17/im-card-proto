@@ -250,7 +250,14 @@ details[open] .chev.down svg { transform: rotate(-90deg); }
 <div class="phone" id="phone">
   <div id="top"></div>
   <div id="banners"></div>
-  <main id="main"></main>
+  <main id="main"><!-- 스크립트가 실행되지 않는 환경(휴대폰 파일 미리보기 등)에서만 보인다. 화면이 그려지면 render()가 덮어쓴다. copy.js를 읽을 수 없는 상황이라 예외로 여기에 둔다. -->
+    <div style="padding:40px 24px;font-size:15px;line-height:1.6;color:#22352E;word-break:keep-all">
+      <b>화면이 열리지 않았나요?</b><br>
+      휴대폰의 파일 미리보기는 이 프로토타입을 실행하지 못합니다.<br>
+      휴대폰에서는 함께 보내 드린 <b>링크</b>로 열어 주세요.<br>
+      PC에서는 파일을 저장한 뒤 크롬이나 엣지로 열어 주세요.
+    </div>
+  </main>
   <div id="cta"></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="menu" id="menu"></div>
