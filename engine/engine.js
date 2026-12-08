@@ -500,7 +500,7 @@
           return o;
         }) },
         pending: core.pending,
-        tier: { current_id: cur ? cur.id : null, next_id: next ? next.id : null, next_min: next ? next.min_prev_month : null, shortfall: next ? Math.max(0, next.min_prev_month - total) : 0 },
+        tier: { current_id: cur ? cur.id : null, current_min: cur ? cur.min_prev_month : null, next_id: next ? next.id : null, next_min: next ? next.min_prev_month : null, shortfall: next ? Math.max(0, next.min_prev_month - total) : 0 },
         forecast: forecast ? { month_end_recognized: forecast.month_end_recognized, method: forecast.method, certainty: forecast.certainty } : null,
         state: state,
         basis: b,
@@ -1047,7 +1047,7 @@
         options: options,
         best_card_id: best ? best.card_id : null,
         simple_estimate: true,
-        basis: best ? best.basis.concat([basis("FORECAST_METHOD", null, "assumed", { method: "avg_3m", days_left: null })]) : [],
+        basis: best ? best.basis.concat([basis("FORECAST_NEXT_MONTH", null, "assumed", { method: "avg_3m" })]) : [],
         warnings: schemaWarnings(ctx)
       };
     } catch (e) {
@@ -1116,12 +1116,14 @@
     var remaining = threshold;
     var fill = [];
     var rawBy = {};
+    var eligible = 0; // 공제 대상 사용액 합계 (문턱 게이지용)
     (yr.threshold_order || []).forEach(function (poolKey) {
       var classes = TAX_POOLS[poolKey] || [poolKey];
       var poolAmt = 0;
       classes.forEach(function (c) {
         poolAmt += usage[c] || 0;
       });
+      eligible += poolAmt;
       var usedTh = Math.min(remaining, poolAmt);
       remaining -= usedTh;
       fill.push({ class: poolKey, used: usedTh });
@@ -1154,6 +1156,7 @@
     return {
       threshold: threshold,
       threshold_fill: fill,
+      usage_eligible: eligible,
       raw_by_class: rawBy,
       deduction: { base: base, extra: total - base, total: total },
       limits: { base_limit: baseLimit, base_hit: raw > baseLimit, extra_limit: extraLimit, extra_hit: raw - baseLimit > 0 && Math.min(raw - baseLimit, rawPref) > extraLimit }
@@ -1182,6 +1185,7 @@
         income: income, children: children,
         threshold: r.threshold,
         usage: usage,
+        usage_eligible: r.usage_eligible,
         threshold_fill: r.threshold_fill,
         deduction: r.deduction,
         limits: r.limits,

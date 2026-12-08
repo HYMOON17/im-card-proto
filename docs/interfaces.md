@@ -360,7 +360,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
   "recognized": { "confirmed": 127000, "assumed": 3000 },
   "excluded": { "amount": 165000, "by_reason": [ { "code": "CATEGORY", "category": "TRANSIT", "amount": 35000, "count": 11 } ] },
   "pending": { "count": 0, "amount": 0 },
-  "tier": { "current_id": null, "next_id": "T30", "next_min": 300000, "shortfall": 170000 },
+  "tier": { "current_id": null, "current_min": null, "next_id": "T30", "next_min": 300000, "shortfall": 170000 },
   "forecast": { "month_end_recognized": 260000, "method": "daily_avg", "certainty": "assumed" },
   "state": "short_expected",
   "basis": [],
@@ -371,6 +371,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 - 미분류 거래는 실적에 **인정하되 `assumed`**로 넣는다(decisions.md).
 - `state`: `met`(충족) / `on_track`(월말 예상 충족) / `short_expected`(월말 예상 미달) / `no_requirement`(구간 없음).
 - `tier.shortfall` = `next_min − (confirmed + assumed)`, 0 미만이면 0.
+- `tier.current_min`(12-08): 지금 구간의 최소 실적. 게이지 목표는 `next_min`이 있으면 그것, 없으면(최상위 구간) `current_min`.
 
 ### 2-4. 혜택 (`BenefitResult`)
 
@@ -465,6 +466,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
   "threshold": 12000000,
   "usage": { "credit": 12350000, "check": 215000, "cash_receipt": 0, "culture": 0, "market": 150000, "transit": 805000,
              "excluded": 530000, "undetermined": 0 },
+  "usage_eligible": 13505000,
   "threshold_fill": [ { "class": "credit", "used": 12000000 } ],
   "deduction": { "base": 499000, "extra": 0, "total": 499000 },
   "limits": { "base_limit": 3000000, "base_hit": false, "extra_limit": 3000000, "extra_hit": false },
@@ -473,6 +475,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 }
 ```
 
+- `usage_eligible`(12-08, 3단계 문턱 게이지용): 공제 대상 사용액 합계(제외·미확정 빼고). 화면이 더하지 않도록 엔진이 준다.
 - 공제 분류 우선순위: `EXCLUDED`·`UNDETERMINED` → `MARKET`·`TRANSIT`·`CULTURE` → 결제수단(신용/체크)별 일반.
 - `TaxScenarioResult`: `{ ok, feature: "tax_scenarios", base_total, scenarios: [ { scenario_id, deduction_total, delta_vs_base, delta_vs_first } ] }`. 시나리오 소비는 `Customer.scenarios`에서만 가져온다.
 
@@ -496,6 +499,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 | `PERF_UNCLASSIFIED_ASSUMED` | count | 실적 |
 | `PERF_CANCEL_MOVED` | from_month, to_month | 실적 |
 | `FORECAST_METHOD` | method, days_left | 실적 |
+| `FORECAST_NEXT_MONTH` | method | 결제 전 비교 (다음 달 예상 방식, 12-08 추가) |
 | `TIER_SELECTED` | tier_id, prev_month | 혜택 |
 | `BENEFIT_APPLIED` | benefit_id, rate, base_amt | 혜택 (discount·cashback) |
 | `BENEFIT_FLAT_APPLIED` | benefit_id, amount, count | 혜택 (flat, 12-08) |
