@@ -209,6 +209,7 @@ window.COPY = {
     "common.certainty_unknown": { "text": "판단 보류", "where": "근거 보기 단계별 표시" },
     "common.assumptions_title": { "text": "이 계산에 쓴 가정", "where": "근거 보기 창 아래" },
     "common.back": { "text": "← 뒤로", "where": "S1-2~S1-4 상단" },
+    "app.public_notice": { "text": "iM뱅크 내일일경험 팀 프로젝트 프로토타입 · 가상 데이터 · 실제 서비스가 아닙니다", "where": "모든 첫 화면(탭 목록 화면) 맨 아래 한 줄, 공개 공유용" },
     "app.greeting": { "text": "{name}님", "where": "머리 왼쪽 (ui_guide 5장)" },
     "app.persona_switch": { "text": "시연 고객", "where": "머리 오른쪽 위 드롭다운" },
     "common.assumption_hint_plain": { "text": "{label} 가정 (바꿀 수 있음)", "where": "근거 보기, 값을 한 줄로 보여 주기 어려운 가정" },

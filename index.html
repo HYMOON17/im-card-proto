@@ -35,6 +35,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--im-bg); color: var(--im-text); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-regular); }
 button { font: inherit; color: inherit; }
+body { word-break: keep-all; overflow-wrap: anywhere; } /* 한국어는 어절 단위로 줄바꿈 */
 .phone { position: relative; width: 100%; max-width: 430px; min-width: 360px; height: 100vh; height: 100dvh; margin: 0 auto; background: var(--im-surface); display: flex; flex-direction: column; overflow: hidden; }
 @media (min-width: 700px) { body { padding: var(--sp3) 0; } .phone { height: 844px; border-radius: var(--radius); box-shadow: 0 8px 40px rgba(34,53,46,.18); } }
 .num { font-variant-numeric: tabular-nums; }
@@ -240,6 +241,7 @@ details[open] .chev.down svg { transform: rotate(-90deg); }
 .mrow-body { padding: 0 0 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; animation: fade var(--t-mid) ease-out; }
 .toast { position: absolute; left: var(--sp2); right: var(--sp2); bottom: 136px; background: var(--im-text); color: var(--im-white); border-radius: var(--radius); padding: 12px var(--sp2); font-size: var(--fs-caption); line-height: var(--lh-caption); opacity: 0; transform: translateY(8px); transition: opacity var(--t-mid) ease-out, transform var(--t-mid) ease-out; pointer-events: none; z-index: 35; }
 .toast.show { opacity: 1; transform: none; }
+.public-note { text-align: center; margin-top: var(--sp4); padding: 0 var(--sp1); }
 .link { background: none; border: 0; color: var(--im-primary); font-size: var(--fs-caption); text-decoration: underline; cursor: pointer; padding: 0 2px; }
 @keyframes rise { from { height: 0; } }
 </style>
@@ -472,7 +474,9 @@ details[open] .chev.down svg { transform: rotate(-90deg); }
     cta.innerHTML = view.cta || "";
     cta.className = view.cta ? "cta" : "";
     var main = document.getElementById("main");
-    main.innerHTML = '<div class="screen ' + (state.nav || "") + '">' + view.html + "</div>";
+    // 공개 공유용 안내 한 줄: 상세가 아닌 첫 화면(탭 목록)마다 맨 아래
+    var foot = view.title === undefined ? '<div class="public-note t-caption">' + esc(t("app.public_notice")) + "</div>" : "";
+    main.innerHTML = '<div class="screen ' + (state.nav || "") + '">' + view.html + foot + "</div>";
     loadFaceImages(main);
     state.nav = null;
     var m = document.getElementById("mock");

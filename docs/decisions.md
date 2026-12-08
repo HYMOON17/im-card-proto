@@ -182,3 +182,6 @@
 - 12/08 | S1-2 "남은 결제는 ○○카드가 유리해요"는 충족된 카드에서, 같은 고객의 다른 iM 카드 중 state가 short_expected인 카드가 있을 때만 그 카드 이름으로 표시 | 엔진 상태 코드만 읽는 표시 규칙. 금액 비교는 S1-4가 함 | 임시 · 형석 확인 필요
 - 12/08 | S1-4 "옮기기" 후 S1-1은 compareAtCheckout의 perf_after(월말 예상 인정 실적·상태)로 해당 카드를 "충족 예상"으로 보여 줌(시연, 실제 결제 아님). 고객 전환 시 초기화 | 시나리오 D 시연 | 확정
 - 12/08 | S1-2 결제 내역 탭: 판단 보류 = 실적 trace의 certainty가 confirmed가 아닌 거래(업종 미분류, 실적엔 가정 인정) | 인정 탭과 중복 표시하지 않음 | 확정
+- 12/08 | 첫 화면(탭 목록) 하단에 공개 안내 한 줄(copy app.public_notice) | 카톡·GitHub Pages 공유 시 실제 서비스로 오인 방지 | 확정
+- 12/08 | 클릭 확인 스크립트를 tools/check_dist.js로 옮기고 CLAUDE.md Node 규칙 수정 (validate.js + check_dist.js, 패키지 설치 없음, Playwright 없으면 건너뜀) | 공유본마다 같은 확인 반복 | 확정
+- 12/08 | 공유본은 share/에 (index.html: Pages용, im-card-prototype_MMDD.html: 카톡 첨부). Pages는 비공개 예정인 작업 저장소가 아니라 별도 공개 저장소 HYMOON17/im-card-demo에서 | 형석 결정 | 확정

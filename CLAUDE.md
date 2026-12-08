@@ -53,8 +53,10 @@ im-card-proto/
 ├─ tools/
 │  ├─ generate_data.py     가상 데이터 생성 + 규칙 무관 검증 → validation_report.md
 │  ├─ validate.js          실제 engine.js로 규칙 의존 검증 (node로 실행)
-│  └─ build.py             단일 HTML 빌드
+│  ├─ build.py             단일 HTML 빌드
+│  └─ check_dist.js        전달본 클릭 확인 + 휴대폰 너비 스크린샷 (Playwright 있을 때)
 ├─ dist/                   멘토 전달본
+├─ share/                  공유용 사본 (index.html = Pages용, im-card-prototype_MMDD.html = 카톡 첨부용, kakao_message.txt)
 └─ docs/                   설계 문서, decisions.md, source/ PDF
 ```
 
@@ -94,7 +96,7 @@ im-card-proto/
 - **엔진은 순수 함수다.** DOM·`window`·`localStorage`에 접근하지 않고, 입력 객체를 변경하지 않으며, `Date.now()`·`Math.random()`을 쓰지 않는다(기준일은 인자로 받는다). 규칙·가정값도 전역에서 읽지 말고 인자로 받는다. 브라우저 `<script>`와 `node tools/validate.js` 양쪽에서 로드될 수 있게 작성한다.
 - **화면은 계산하지 않는다.** 엔진 결과를 표시만 한다. 문구는 `copy.js`에만 둔다. 모양(글자·간격·색·구조)은 `docs/ui_guide.md`를 따른다.
 - **생성기는 카드 규칙을 구현하지 않는다.** `generate_data.py`는 "어떤 가맹점에 얼마를 언제 쓰는가"만 안다. 인정 실적·할인 같은 규칙 의존 검증은 2단계에서 `node tools/validate.js`(실제 engine.js)로 한다. 목표 미달이면 생성기 상단 설정값만 고쳐 재생성한다. 인정 실적·할인금액을 직접 조작하지 않는다.
-- **React·npm 금지.** 프레임워크, 번들러, 패키지 매니저, 서버, CDN, 외부 폰트 없이 순수 HTML/CSS/JS(브라우저 전역 스크립트). Node는 `validate.js` 실행용 런타임으로만 쓰고 패키지를 설치하지 않는다. Python 도구도 표준 라이브러리만 쓴다.
+- **React·npm 금지.** 프레임워크, 번들러, 패키지 매니저, 서버, CDN, 외부 폰트 없이 순수 HTML/CSS/JS(브라우저 전역 스크립트). Node는 `tools/` 검증 스크립트 실행용 런타임으로만 쓰고 패키지를 설치하지 않는다: `validate.js`(엔진 검증, Node만 있으면 됨)와 `check_dist.js`(전달본 클릭 확인, 이미 설치된 Playwright가 있을 때만 — 없으면 건너뛰고 브라우저로 직접 확인). Python 도구도 표준 라이브러리만 쓴다.
 - **금액은 원 단위 정수.** 할인 계산 끝에 `assumptions.rounding`(기본 버림)을 적용해 정수로 만든다. 마일리지는 카드 규칙대로(소수점 첫째 자리 반올림) 마일을 구한 뒤 원화 환산 후 정수화. 소수 금액을 저장·전달하지 않는다.
 - **임시 규칙은 코드에 쓰지 않는다.** 애매한 값·정책은 `rules/assumptions.js`에, 공제율·한도는 `rules/tax.js`에. 엔진 코드에 숫자 하드코딩 금지.
 - **카드별 if-else 금지.** 모든 카드는 공통 6단계 파이프라인(정규화 → 전월 실적·구간 → 거래별 조건·확실성 → 할인·적립 → 한도: 횟수→영역→그룹→카드 전체, 승인일시 순 → 결과·basis)을 탄다. ZENITH 바우처와 마일 특별 적립 한도 초과 처리만 별도 모듈.
@@ -136,5 +138,9 @@ node tools/validate.js
 ```powershell
 python tools/build.py
 ```
+```powershell
+node tools/check_dist.js --shots docs/screens/share
+```
+빌드 뒤 클릭 확인(콘솔 오류·외부 요청·글자 넘침 0이어야 함). 공유본을 바꿀 때는 `share/`의 두 HTML도 새 dist로 바꾸고 CHANGELOG.md에 한 줄 남긴다.
 
 테스트 페이지는 `tests/tests.html`을 브라우저로 직접 연다.

@@ -1,0 +1,148 @@
+/*
+ * tools/check_dist.js — 전달본 클릭 확인 (빌드 후 실행)
+ *
+ *   node tools/check_dist.js                         # dist/에서 가장 최근 im-card-prototype_*.html
+ *   node tools/check_dist.js dist/im-card-prototype_1208.html --shots docs/screens/share
+ *
+ * 하는 일
+ *   - 파일을 file://로 열어 고객 3명 × 탭 3개, 각 화면의 ⓘ 바텀시트, 목록 → 상세, 결제 전 비교 → 옮기기,
+ *     연말정산 슬라이더, 계산 기준 시트를 차례로 누른다.
+ *   - 콘솔 오류·경고, 페이지 오류, 파일 자신 밖으로 나가는 요청, 화면에 남은 {이름}·NaN·undefined, "목업" 표시를 센다.
+ *   - --shots 폴더를 주면 휴대폰 너비 360px·390px에서 첫 화면 스크린샷을 남기고, 가로로 넘치는 글자가 있는지 본다.
+ *   - 하나라도 있으면 종료 코드 1.
+ *
+ * 필요한 것: Playwright(require('playwright'))가 이미 있는 환경. 이 저장소는 npm을 쓰지 않으므로 설치하지 않는다
+ * (Claude 클라우드 세션에는 미리 설치되어 있음). 없으면 이 확인만 건너뛰고 브라우저로 직접 눌러 본다.
+ */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+let chromium;
+try {
+  chromium = require("playwright").chromium;
+} catch (e) {
+  console.log("[건너뜀] Playwright가 없어 클릭 확인을 할 수 없습니다. dist 파일을 브라우저로 직접 열어 확인하세요.");
+  process.exit(0);
+}
+
+const ROOT = path.resolve(__dirname, "..");
+const args = process.argv.slice(2);
+const shotsIdx = args.indexOf("--shots");
+const shotsDir = shotsIdx >= 0 ? path.resolve(ROOT, args[shotsIdx + 1]) : null;
+let file = args.filter((a, i) => !a.startsWith("--") && i !== shotsIdx + 1 || (shotsIdx < 0 && !a.startsWith("--")))[0];
+if (!file) {
+  const dist = path.join(ROOT, "dist");
+  const list = fs.readdirSync(dist).filter((f) => /^im-card-prototype_\d{4}\.html$/.test(f))
+    .map((f) => ({ f, t: fs.statSync(path.join(dist, f)).mtimeMs })).sort((a, b) => b.t - a.t);
+  if (!list.length) { console.log("dist에 전달본이 없습니다. python tools/build.py 먼저"); process.exit(1); }
+  file = path.join(dist, list[0].f);
+}
+file = path.resolve(ROOT, file);
+const url = "file://" + file;
+
+(async () => {
+  const browser = await chromium.launch();
+  const errs = [], reqs = [];
+  let clicks = 0;
+
+  async function newPage(width, scale) {
+    const pg = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor: scale || 1 });
+    pg.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errs.push(m.type() + ": " + m.text()); });
+    pg.on("pageerror", (e) => errs.push("pageerror: " + e));
+    pg.on("request", (r) => reqs.push(r.url()));
+    return pg;
+  }
+
+  // ---------------------------------------------------------------- 클릭 확인
+  const pg = await newPage(390);
+  const click = async (sel) => { await pg.click(sel); clicks++; await pg.waitForTimeout(120); };
+  const check = async (label) => {
+    const t = await pg.innerText("#phone");
+    const bad = t.match(/\{\w+\}|NaN|undefined/g);
+    if (bad) errs.push("표시 이상 [" + label + "]: " + bad.join(","));
+    if (await pg.isVisible("#mock")) errs.push("목업 표시 [" + label + "]");
+  };
+  const closeSheet = async () => { await pg.click("#sheetBg", { position: { x: 10, y: 10 } }); await pg.waitForTimeout(300); };
+
+  await pg.goto(url);
+  for (const pid of ["p1", "p2", "p3"]) {
+    await click("button[data-menu]");
+    await click('#menu button[data-pid="' + pid + '"]');
+    for (const tab of ["my", "rec", "tax"]) {
+      await click('button[data-tab="' + tab + '"]');
+      await check(pid + "/" + tab);
+      const info = await pg.$("#main button[data-basis]");
+      if (info) { await info.click(); clicks++; await pg.waitForTimeout(300); await check(pid + "/" + tab + " 근거"); await closeSheet(); }
+      const row = await pg.$("#main button[data-detail], #main button[data-s2], #main button[data-s3]");
+      if (row) {
+        await row.click(); clicks++; await pg.waitForTimeout(300);
+        await check(pid + "/" + tab + " 상세");
+        const info2 = await pg.$("#main button[data-basis]");
+        if (info2) { await info2.click(); clicks++; await pg.waitForTimeout(300); await closeSheet(); }
+        await click("button[data-back]");
+      }
+    }
+  }
+  // 김실적: 결제 전 비교 → 옮기기
+  await click("button[data-menu]"); await click('#menu button[data-pid="p1"]'); await click('button[data-tab="my"]');
+  await click('#cta button[data-go="compare"]');
+  await click(".chips button[data-merchant]");
+  await click('button[data-add="10000"]');
+  await click('#cta button[data-go="submit"]');
+  await check("S1-4");
+  const move = await pg.$('button[data-choose="move"]');
+  if (move) { await move.click(); clicks++; await pg.waitForTimeout(300); } else errs.push("옮기기 버튼 없음 (S1-4)");
+  await check("S1-1 옮긴 뒤");
+  // 이소비: 가정 바꾸기
+  await click("button[data-menu]"); await click('#menu button[data-pid="p2"]'); await click('button[data-tab="rec"]');
+  await click('button[data-sheet="mile"]'); await click('button[data-mile="30"]'); await closeSheet(); await check("S2-2 마일 30");
+  // 박연말: 슬라이더 + 계산 기준
+  await click("button[data-menu]"); await click('#menu button[data-pid="p3"]'); await click('button[data-tab="tax"]');
+  await click('button[data-s3="scenario"]');
+  await pg.$eval("#s3slider", (el) => { el.value = 1500000; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await pg.waitForTimeout(200); clicks++;
+  await check("S3-2 슬라이더");
+  await click("button[data-back]");
+  await click('button[data-sheet="taxbasis"]'); await check("S3-3"); await closeSheet();
+  const pend = await pg.$('button[data-sheet="taxpending"]');
+  if (pend) { await pend.click(); clicks++; await pg.waitForTimeout(300); await check("S3-1 판단 보류"); await closeSheet(); }
+  await pg.close();
+
+  // ---------------------------------------------------------------- 휴대폰 너비 스크린샷·넘침 확인
+  const overflow = [];
+  if (shotsDir) {
+    fs.mkdirSync(shotsDir, { recursive: true });
+    for (const w of [360, 390]) {
+      const p = await newPage(w, 2);
+      for (const [q, name] of [["?p=p1&tab=my", "S1-1"], ["?p=p2&tab=rec", "S2-2"], ["?p=p3&tab=tax", "S3-1"]]) {
+        await p.goto(url + q);
+        await p.waitForTimeout(450);
+        // 가로로 넘치는 요소(글자 잘림 후보): 자기 상자보다 내용이 넓은데 말줄임(ellipsis)이 아닌 것
+        const over = await p.evaluate(() => {
+          const out = [];
+          document.querySelectorAll("#phone *").forEach((el) => {
+            const cs = getComputedStyle(el);
+            if (el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible" && cs.textOverflow !== "ellipsis" && el.tagName !== "MAIN" && el.tagName !== "svg" && !el.closest("svg")) out.push(el.className + ": " + (el.innerText || "").slice(0, 30));
+          });
+          const phone = document.getElementById("phone");
+          if (document.documentElement.scrollWidth > window.innerWidth + 1) out.push("페이지 가로 스크롤 생김");
+          return out;
+        });
+        over.forEach((o) => overflow.push(w + "px " + name + " · " + o));
+        await p.screenshot({ path: path.join(shotsDir, name + "_" + w + "px.png") });
+      }
+      await p.close();
+    }
+  }
+
+  await browser.close();
+  const ext = reqs.filter((u) => u !== url && !u.startsWith(url + "?") && !u.startsWith("data:"));
+  console.log("파일: " + path.relative(ROOT, file));
+  console.log("클릭 " + clicks + "회 | 요청 " + reqs.length + "건 | 외부·추가 요청 " + ext.length + "건 | 콘솔 오류·경고 " + errs.length + "건" + (shotsDir ? " | 가로 넘침 " + overflow.length + "건" : ""));
+  ext.forEach((u) => console.log("  [외부 요청] " + u));
+  errs.forEach((e) => console.log("  [오류] " + e));
+  overflow.forEach((o) => console.log("  [넘침] " + o));
+  if (shotsDir) console.log("스크린샷: " + path.relative(ROOT, shotsDir));
+  process.exit(errs.length || ext.length || overflow.length ? 1 : 0);
+})();
