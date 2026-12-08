@@ -681,6 +681,51 @@
 
   // CSV에 없는 통합 확인 (시연 장면 성립 여부)
   var EXTRA_INTEGRATION = [
+    { id: "INT-COPY-COVERAGE", title: "화면 준비: 세 고객 전체 계산에서 나온 근거·상태 코드가 모두 copy.js에 있고, 문구의 {이름}이 params로 채워짐 (interfaces 2-9)", fn: function (t, cache) {
+      var copy = t.env.copy;
+      if (!copy) return t.skip("copy/copy.js 없음");
+      var seen = {};
+      function walk(o) {
+        if (!o || typeof o !== "object") return;
+        if (Array.isArray(o)) return o.forEach(walk);
+        if (typeof o.code === "string" && "params" in o) {
+          var e = seen[o.code] || (seen[o.code] = { params: {} });
+          Object.keys(o.params || {}).forEach(function (k) { e.params[k] = 1; });
+        }
+        ["reason_code", "error_code"].forEach(function (k) {
+          if (typeof o[k] === "string" && /^[A-Z_]+$/.test(o[k])) seen[o[k]] = seen[o[k]] || { params: null };
+        });
+        Object.keys(o).forEach(function (k) { walk(o[k]); });
+      }
+      var ctx = t.ctx({ ai: null });
+      var out = [];
+      ["p1", "p2", "p3"].forEach(function (pid) {
+        var c = custOf(t.env, cache, pid);
+        var txns = t.E.normalize(c, ctx).txns;
+        (c.cards || []).filter(function (k) { return k.product_code; }).forEach(function (card) {
+          ["2026-10", "2026-11", "2026-12"].forEach(function (m) {
+            out.push(t.E.calcPerformance(card, txns, m, ctx), t.E.calcBenefit(card, txns, m, ctx));
+          });
+          out.push(t.E.forecastMonthEnd(card, txns, ctx));
+        });
+        out.push(t.E.recommendCards(c, ctx), t.E.calcYearEndTax(c, ctx));
+      });
+      out.push(t.E.compareAtCheckout(custOf(t.env, cache, "p1"), { merchant_name: "배달의민족", amount: 36000, dtime: "2026-12-16T19:00:00", mode: "shift", baseline_card_id: "C001" }, ctx));
+      walk(out);
+      var missing = [], unresolved = [];
+      Object.keys(seen).sort().forEach(function (code) {
+        var e = (copy.basis && copy.basis[code]) || (copy.state && copy.state[code]);
+        if (!e) return missing.push(code);
+        if (!seen[code].params) return;
+        (e.text.match(/\{(\w+)\}/g) || []).forEach(function (ph) {
+          var k = ph.slice(1, -1);
+          if (k !== "value" && !seen[code].params[k]) unresolved.push(code + "." + k);
+        });
+      });
+      t.eq("copy.js에 없는 코드", missing.join(", "), "");
+      t.eq("채워지지 않는 {이름}", unresolved.join(", "), "");
+      t.ok("확인한 코드 수 ≥ 15", Object.keys(seen).length >= 15, Object.keys(seen).length);
+    } },
     { id: "INT-P1-CHECKOUT", title: "김실적 결제 전 비교가 보유 iM 카드 2장 모두 결과를 냄", fn: function (t, cache) {
       var c = custOf(t.env, cache, "p1");
       var r = t.E.compareAtCheckout(c, { merchant_name: "배달의민족", amount: 36000, dtime: "2026-12-16T19:00:00", mode: "shift", baseline_card_id: "C001" }, t.ctx({ ai: null }));

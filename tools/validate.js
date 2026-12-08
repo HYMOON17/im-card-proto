@@ -151,6 +151,7 @@ const env = {
   },
   ai: fakeWindow.AI_OUTPUTS || null,
   personas: fakeWindow.PERSONAS,
+  copy: fakeWindow.COPY,
   expected: expected.rows,
   skip: (fakeWindow.TEST_SKIPS && fakeWindow.TEST_SKIPS.skip) || {}
 };

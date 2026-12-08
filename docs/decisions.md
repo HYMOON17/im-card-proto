@@ -161,3 +161,6 @@
 - 12/08 | 마일은 카드·혜택별 월 결제금액 합계로 한 번 반올림 (Q19) | 스카이패스·ZENITH 원문 산식 | 확정(원문)
 - 12/08 | 이소비 추천(마일 15원): 트래블 269,150 > UntacT 234,060 > LIVING 215,460. 30원이면 스카이패스가 3위 | validate.js --write로 기록 | 엔진 결과
 - 12/08 | 검수 전 초안 픽스처·--with-draft-cards 삭제 (Q17 종료) | 8종이 cards.js에 들어감 | —
+- 12/08 | 혜택 적용 근거 코드를 형태별로 나눔(BENEFIT_FLAT_APPLIED·BENEFIT_PER_LITER_APPLIED·POINT_APPLIED·MILEAGE_APPLIED) + copy.js 문구, NO_TRANSIT_FUNCTION 상태 문구 | 정액·리터당·포인트·마일이 "× rate" 문장으로 나오던 문제. 화면 근거 보기 준비 | 확정
+- 12/08 | 통합 테스트 INT-COPY-COVERAGE 추가 (근거·상태 코드와 {이름} 누락 자동 검사) | 3단계 화면이 코드 이름을 그대로 보여주는 일 방지 | 확정
+- 12/08 | interfaces.md 보완(transit_payable, ctx.inputs, 혜택 매칭·한도 단위, 마일 월 합계, 근거 코드), schema_version 1.0 유지 (Q22) | 선택 필드만 추가, 하위 호환 | 임시 · 형석 확인 필요

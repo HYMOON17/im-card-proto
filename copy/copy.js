@@ -14,6 +14,7 @@ window.COPY = {
     "HIGH_ASSUMPTION": { "text": "가정 비중 높음", "where": "S2-2 추천 카드 배지" },
     "SIMPLE_ESTIMATE": { "text": "단순 추정", "where": "예측값 옆 배지" },
     "PLANNER_MODIFIED": { "text": "기획자 수정값 적용 중", "where": "상단 배너 (기획자 모드)" },
+    "NO_TRANSIT_FUNCTION": { "text": "교통 기능이 없는 카드라 후불교통 결제는 이 카드로 옮기지 않았어요", "where": "S2-3 카드 상세 (not_transferred)" },
     "PENDING_EXISTS": { "text": "판단 정보 부족 {count}건, {amount}원", "where": "금액 아래 보조 문구" }
   },
 
@@ -40,11 +41,16 @@ window.COPY = {
     "CAP_CARD": { "text": "카드 전체 월 한도 {cap}원에 도달", "where": "근거 보기" },
     "CAP_CARD_DAILY_COUNT": { "text": "같은 날 이미 할인받은 건이 있어 제외 ({per}당 {max}회)", "where": "근거 보기" },
     "CAP_COUNT": { "text": "{per}당 {max}회 한도를 넘어 제외", "where": "근거 보기" },
-    "MILEAGE_OVERFLOW": { "text": "특별 적립 한도를 넘은 {miles}마일은 기본 적립으로 전환", "where": "근거 보기" },
+    "MILEAGE_OVERFLOW": { "text": "특별 적립 월 한도를 넘은 결제금액 {base_amt}원은 기본 적립으로 계산", "where": "근거 보기" },
+    "MILEAGE_APPLIED": { "text": "{benefit_id}: 결제금액 합계 {base_amt}원 ÷ {per_amount}원 × {miles_per_unit}마일 = {miles}마일(반올림) × 1마일 {mile_value}원 가정 = {value}원", "where": "근거 보기" },
+    "MILEAGE_ACCRUED": { "text": "{benefit_id} 마일 적립 대상 (마일은 월 결제금액 합계로 계산)", "where": "근거 보기 거래별 표" },
+    "BENEFIT_FLAT_APPLIED": { "text": "{benefit_id}: 건당 {amount}원 × {count}건 = {value}원 예상 할인", "where": "근거 보기" },
+    "BENEFIT_PER_LITER_APPLIED": { "text": "{benefit_id}: 주유 {base_amt}원 ÷ 휘발유 {fuel_price}원/ℓ 가정 × ℓ당 {per_liter}원 = {value}원 예상 할인", "where": "근거 보기" },
+    "POINT_APPLIED": { "text": "{benefit_id}: {base_amt}원 × {rate} 적립, 1포인트 {point_value}원 가정 = {value}원", "where": "근거 보기" },
     "ASSUMPTION_USED": { "text": "가정: {key} = {value} ({source})", "where": "근거 보기" },
     "NET_GAIN_PARTS": { "text": "이번 달 {this_month}원 + 다음 달 예상 {next_month}원 − 추가 소비 {extra}원", "where": "S1-4 근거 보기" },
     "ANNUAL_ITEM": { "text": "{item}: 연 {value}원", "where": "S2-3 근거 보기" },
-    "NOT_TRANSFERRED": { "text": "{reason_code} 거래는 이 카드로 옮기지 않은 것으로 계산", "where": "S2-3 근거 보기" },
+    "NOT_TRANSFERRED": { "text": "교통 기능이 없는 카드라 후불교통 {count}건은 이 카드로 옮기지 않은 것으로 계산", "where": "S2-3 근거 보기" },
     "TAX_THRESHOLD": { "text": "총급여 {income}원 × {rate} = 공제 문턱 {value}원", "where": "S3-3 근거" },
     "TAX_CLASS_SUM": { "text": "{class} 사용액 {amount}원 × {rate} = {value}원", "where": "S3-3 근거" },
     "TAX_LIMIT": { "text": "공제 한도 {limit}원 (도달 여부: {hit})", "where": "S3-3 근거" }

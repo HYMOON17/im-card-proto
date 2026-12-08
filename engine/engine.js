@@ -497,6 +497,7 @@
   // 2) calcBenefit — 파이프라인 3~6단계 (interfaces 2-4)
   // ====================================================================
   var SUPPORTED_TYPES = { discount: 1, cashback: 1, point: 1, mileage: 1, flat: 1, per_liter: 1 };
+  var APPLIED_CODE = { discount: "BENEFIT_APPLIED", cashback: "BENEFIT_APPLIED", flat: "BENEFIT_FLAT_APPLIED", per_liter: "BENEFIT_PER_LITER_APPLIED", point: "POINT_APPLIED" };
 
   // 업종·가맹점이 지정된 혜택(첫 일치 1개)과 업종·가맹점이 비어 있는 혜택(전 가맹점 적립)을 찾는다 (questions.md Q8)
   // 둘 다 맞으면 함께 적용하되, 같은 종류(예: 특별 마일과 기본 마일)는 중복하지 않고 지정 혜택만 적용한다.
@@ -644,7 +645,7 @@
         res.miles += miles;
         res.mile_amt = amtAdd(res.mile_amt, a);
         res.total = amtAdd(res.total, a);
-        res.basis.push({ code: "BENEFIT_APPLIED", value: applied, cert: m.cert, params: { benefit_id: b.id, rate: null, base_amt: m.base, miles: miles, per_amount: b.per_amount, miles_per_unit: b.miles }, refs: m.refs, count: m.count });
+        res.basis.push({ code: "MILEAGE_APPLIED", value: applied, cert: m.cert, params: { benefit_id: b.id, base_amt: m.base, per_amount: b.per_amount, miles_per_unit: b.miles, miles: miles, mile_value: aval(ctx, b.point_value_key || "mile_value_krw") || 0 }, refs: m.refs, count: m.count });
       });
     }
 
@@ -791,8 +792,19 @@
         res.by_group[g.id] = res.by_group[g.id] || { group_id: g.id, amount: amt(), cap: gCap, cap_hit: false };
         res.by_group[g.id].amount = amtAdd(res.by_group[g.id].amount, a);
       }
-      if (applied > 0) note("BENEFIT_APPLIED", b.id, applied, cert, { benefit_id: b.id, rate: b.rate_by_tier ? rateOf(b, tierId) : b.rate || null, base_amt: 0 }, t.approval_id);
-      if (applied > 0) agg["BENEFIT_APPLIED|" + b.id].params.base_amt += base;
+      if (applied > 0) {
+        // 근거 코드는 혜택 형태별로 (문장은 copy.js)
+        var ac = APPLIED_CODE[b.benefit_type] || "BENEFIT_APPLIED";
+        var ap = { benefit_id: b.id, base_amt: 0 };
+        if (ac === "BENEFIT_FLAT_APPLIED") ap = { benefit_id: b.id, amount: b.amount || 0, count: 0 };
+        else if (ac === "BENEFIT_PER_LITER_APPLIED") ap = { benefit_id: b.id, base_amt: 0, fuel_price: aval(ctx, "fuel_price_krw_per_liter") || 0, per_liter: b.per_liter || 0 };
+        else if (ac === "POINT_APPLIED") ap = { benefit_id: b.id, base_amt: 0, rate: rateOf(b, tierId), point_value: aval(ctx, b.point_value_key) || 0 };
+        else ap.rate = rateOf(b, tierId);
+        note(ac, b.id, applied, cert, ap, t.approval_id);
+        var ag = agg[ac + "|" + b.id].params;
+        if (ac === "BENEFIT_FLAT_APPLIED") ag.count += 1;
+        else ag.base_amt += base;
+      }
       res.trace.push({ approval_id: t.approval_id, benefit_id: b.id, base_amt: base, raw_amount: raw, applied_amount: applied, certainty: cert, reason_code: reason });
     }
 

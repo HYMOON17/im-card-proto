@@ -1,6 +1,6 @@
 # 모듈 간 JSON 규격 (엔진 입출력)
 
-작성일: 2026-12-07 · schema_version `1.0` · 체크리스트 #2 산출물
+작성일: 2026-12-07 · 보완 2026-12-08(2단계 엔진·11종 cards.js 반영, 선택 필드만 추가라 schema_version `1.0` 유지 — questions Q22) · 체크리스트 #2 산출물
 근거: `exception_handling_plan.md`(EX), `cards_rules_spec.md`(SP), `Synthetic_Data_Generation_Guidelines_v3.md`(V3), `design.md`(DS), `docs/decisions.md`
 
 > **이 문서가 모듈 간 규격의 유일한 기준이다.** 다른 문서의 JSON 예시와 다르면 이 문서를 따른다. 필드를 바꾸면 `schema_version`을 올리고 `decisions.md`에 기록한다.
@@ -25,7 +25,7 @@
 | `copy/copy.js` | `COPY` | 상태·근거 코드 → 문장 | 사람 |
 | `engine/engine.js` | `Engine` | 계산 함수 (2장) | 코드 |
 
-`engine.js`는 브라우저에서는 `window.Engine`으로, Node에서는 `module.exports`로 같은 객체를 내보낸다. DOM·`window`의 다른 값·`localStorage`를 읽지 않는다.
+`engine.js`는 브라우저에서는 `window.Engine`(같은 객체를 `window.ENGINE`으로도 노출, questions Q2)으로, Node에서는 `module.exports`로 같은 객체를 내보낸다. DOM·`window`의 다른 값·`localStorage`를 읽지 않는다.
 
 ### 0-2. 기본 타입
 
@@ -153,12 +153,13 @@ V3 0-4·0-8의 CSV 헤더를 그대로 키로 쓴다(마이데이터 필드명, 
 | `performance.excluded_categories` | CategoryCode[] | |
 | `performance.excluded_flags` | 거래 플래그[] (2-2) | **보완.** 무이자할부 등 업종이 아닌 제외 사유 |
 | `tiers[]` | `{ id, min_prev_month: Money, total_cap: Money\|null }` | 구간 없음(Z 체크)은 `min_prev_month: 0` |
-| `cap_groups[]` | `{ id, cap: { "<tier_id>": Money }, count_limit? }` | |
+| `cap_groups[]` | `{ id, cap: { "<tier_id>": Money }, count_limit?: { per, max } }` | `count_limit`은 그룹 안 혜택끼리 공유하는 횟수 (그린 아침커피·점심 통합 월 2회) |
 | `card_count_limit` | `{ per: "day"\|"month", max, applies_to: benefit_id[] }` \| `null` | 통합 횟수. 없으면 `null` |
 | `benefits[]` | 아래 표 | |
 | `discount_excluded` | CategoryCode 또는 거래 플래그의 배열 | 둘 다 허용 |
 | `annual_benefits[]` | `{ id, type: "voucher", value_key, include_key, condition: { cumulative_min: Money, year_key } }` | ZENITH 바우처 |
 | `lounge` | `{ visits_per_year, min_prev_month, brands: [...] }` \| 없음 | 가정값으로만 계산 |
+| `transit_payable` | bool (선택, 기본 true) | **보완(12-08).** `false`면 교통 기능 없는 카드(똑디 체크). 추천 시 후불교통을 이 카드로 옮기지 않고 `not_transferred`로 표시 (questions Q13) |
 | `uses_assumptions` | 가정값 key[] | |
 | `unmodeled` | 문자열[] | 화면 "계산 제외 혜택"에 그대로 표시 (규칙 데이터이므로 문장 허용) |
 | `source` | `{ doc, approval, page, approval_page? }` | |
@@ -170,7 +171,7 @@ V3 0-4·0-8의 CSV 헤더를 그대로 키로 쓴다(마이데이터 필드명, 
 
 | 필드 | 형식 | 비고 |
 |---|---|---|
-| `id`, `category` | 문자열, CategoryCode | **거래 업종이 `category`와 같고** 가맹점명이 `merchants` 중 하나를 포함해야 대상 (예: `쿠팡이츠`는 DELIVERY라 ONLINE_SHOPPING의 `쿠팡`에 걸리지 않음) |
+| `id`, `category` | 문자열, CategoryCode | **거래 업종이 `category`와 같고** 가맹점명이 `merchants` 중 하나를 포함해야 대상 (예: `쿠팡이츠`는 DELIVERY라 ONLINE_SHOPPING의 `쿠팡`에 걸리지 않음). `category`만 있고 `merchants`가 비면 그 업종 전체. **둘 다 없으면 전 가맹점 혜택**(Z 체크 0.2%, 기본 마일) — 제외 업종은 `discount_excluded`로 거른다 (Q8) |
 | `merchants` | 문자열[] | 가맹점명 **포함 일치**(공백 무시) |
 | `merchant_excludes` | 문자열[] | 임대매장 등 제외 패턴 (`백화점`, `이마트점`) |
 | `benefit_type` | `"discount"` \| `"cashback"` \| `"point"` \| `"mileage"` \| `"flat"` \| `"per_liter"` | |
@@ -185,10 +186,14 @@ V3 0-4·0-8의 CSV 헤더를 그대로 키로 쓴다(마이데이터 필드명, 
 | `time_window` | `{ "from": "08:00", "to": "10:00" }` | `from` 포함, `to` 미포함 |
 | `cap` / `cap_group` | `{ "<tier_id>": Money }` / cap_group id | 둘 중 하나 또는 둘 다 |
 | `count_limit` | `{ per, scope: "benefit"\|"group"\|"card", max }` | |
-| `special` | `{ cap_miles_per_month, overflow_to: benefit_id }` | 마일 특별 적립. 한도 초과분은 `overflow_to`(기본 적립)로 |
+| `special` | `{ cap_miles_per_month, overflow_to: benefit_id }` | 마일 특별 적립. 한도는 혜택(대상)별. 한도에 해당하는 결제금액을 넘는 몫은 `overflow_to`(기본 적립)로 |
 | `source`, `note` | `{ page, section }`, 문자열 (선택) | PDF 쪽수·조건 원문 요약. 엔진은 읽지 않음 |
 
 브랜드 코드: `BC_DOMESTIC`(BC 국내전용), `BC_GLOBAL`, `VISA`, `MASTERCARD`.
+
+**혜택 매칭 (12-08 보완):** 거래마다 ① 업종·가맹점이 지정된 혜택 중 **목록 순서상 첫 번째** 일치 1개와 ② 전 가맹점 혜택 1개를 찾는다. 둘 다 있으면 함께 적용하되, 같은 `benefit_type`이면(특별 마일 + 기본 마일) 지정 혜택만 적용한다 (Q15). 따라서 같은 거래에 걸릴 수 있는 혜택은 더 좁은 것을 앞에 둔다.
+
+**한도 단위:** `cap`·`cap_groups[].cap`·`total_cap`은 모두 **원화 환산액** 기준이다. 포인트 한도(그린 에코머니 "1만P")는 `eco_point_value_krw` = 1원일 때만 원화와 같다 (Q16).
 
 ### 1-4. 업종 (`CATEGORIES`)
 
@@ -295,9 +300,12 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
              "tax": "TAX_RULES", "tax_categories": "TAX_CATEGORIES" },
   "ai": "AI_OUTPUTS 또는 null",
   "asof": "2026-12-15T23:59:59",
-  "planner_modified": false
+  "planner_modified": false,
+  "inputs": { "mile_value_krw": 20 }
 }
 ```
+
+`inputs`(선택, 12-08 보완): 고객 입력 가정값. 값 선택 순서는 `ctx.inputs` → `ASSUMPTIONS`. `compareAtCheckout`·`recommendCards`·`calcYearEndTax`·`taxScenarios`는 `Customer.profile.inputs`를 스스로 `ctx.inputs`로 옮기므로, 화면은 `calcBenefit`·`simulateCard`를 직접 부를 때만 넣으면 된다. 쓴 값은 `assumptions_used[].source = "customer"` (Q7).
 
 | 함수 | 반환 | 결과물 |
 |---|---|---|
@@ -386,7 +394,9 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 
 - 전월 구간은 `prev_month_recognized`의 `confirmed + assumed`로 정한다. 가정분이 있어야만 구간에 닿으면 이번 달 혜택 전체를 `assumed`로 표시한다.
 - 한도는 승인일시 순으로 횟수 → 영역 → 그룹 → 카드 전체 순서로 적용한다. 한도 때문에 깎인 금액은 `raw_amount − applied_amount`.
-- 원 단위 처리: 거래별 `raw_amount`에 `rounding`(기본 버림)을 적용한 정수. 마일은 소수점 첫째 자리 반올림한 마일 수 × 마일 가치를 버림.
+- 원 단위 처리: 거래별 `raw_amount`에 `rounding`(기본 버림)을 적용한 정수.
+- **마일 (12-08 보완, Q19):** 상품안내장 산식대로 혜택별 **월 결제금액 합계** ÷ 단위금액 × 마일을 한 번 반올림하고 × 마일 가치를 버림. 그래서 마일 거래의 `txn_trace`는 `reason_code: "MILEAGE_ACCRUED"`, `raw_amount`·`applied_amount` 0이고, 금액은 `by_benefit[].miles`·`amount`와 근거 `MILEAGE_APPLIED`에 있다.
+- 판단 보류 거래의 `txn_trace`는 `reason_code: "PENDING_EXISTS"` + `pending_reason`(`category` / `channel` / `flag:<플래그>`).
 
 ### 2-5. 결제 전 비교·실질 이득 (`CheckoutResult`)
 
@@ -472,6 +482,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 | performance | `met`, `on_track`, `short_expected`, `no_requirement` |
 | 공통 오류 | `RULE_UNSUPPORTED`, `CALC_ERROR`, `NO_RULE_FOR_PRODUCT`, `SCHEMA_MISMATCH` |
 | 공통 표시 | `HIGH_ASSUMPTION`, `SIMPLE_ESTIMATE`(AI 대체), `PLANNER_MODIFIED`, `PENDING_EXISTS` |
+| recommend | `NO_TRANSIT_FUNCTION` (`not_transferred.reason_code`, 12-08) |
 
 ### 2-9. 근거 코드 (초기 목록, `COPY.basis[...]`)
 
@@ -485,23 +496,32 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 | `PERF_CANCEL_MOVED` | from_month, to_month | 실적 |
 | `FORECAST_METHOD` | method, days_left | 실적 |
 | `TIER_SELECTED` | tier_id, prev_month | 혜택 |
-| `BENEFIT_APPLIED` | benefit_id, rate, base_amt | 혜택 |
+| `BENEFIT_APPLIED` | benefit_id, rate, base_amt | 혜택 (discount·cashback) |
+| `BENEFIT_FLAT_APPLIED` | benefit_id, amount, count | 혜택 (flat, 12-08) |
+| `BENEFIT_PER_LITER_APPLIED` | benefit_id, base_amt, fuel_price, per_liter | 혜택 (per_liter, 12-08) |
+| `POINT_APPLIED` | benefit_id, base_amt, rate, point_value | 혜택 (point, 12-08) |
+| `MILEAGE_APPLIED` | benefit_id, base_amt, per_amount, miles_per_unit, miles, mile_value | 혜택 (mileage 월 합계, 12-08) |
+| `MILEAGE_ACCRUED` | benefit_id | 혜택 `txn_trace` reason_code 전용 (12-08) |
+| `BENEFIT_EXCLUDED_CATEGORY` | benefit_id, category | 혜택 (12-08, Q10) |
+| `BENEFIT_EXCLUDED_FLAG` | benefit_id, flag | 혜택 (12-08, Q10) |
+| `BENEFIT_AUTOPAY_REQUIRED` | benefit_id | 혜택 (12-08, Q10) |
+| `BENEFIT_CHANNEL_FAIL` | benefit_id, channel | 혜택 (12-08, Q10) |
 | `BENEFIT_MIN_TXN_FAIL` | benefit_id, min_txn | 혜택 |
 | `BENEFIT_CHANNEL_ASSUMED` | benefit_id, channel | 혜택 |
 | `BENEFIT_TIME_WINDOW_FAIL` | benefit_id, from, to | 혜택 |
 | `BENEFIT_EASY_PAY_EXCLUDED` | — | 혜택 |
 | `CAP_BENEFIT` / `CAP_GROUP` / `CAP_CARD` | cap | 혜택 |
 | `CAP_CARD_DAILY_COUNT` / `CAP_COUNT` | per, max | 혜택 |
-| `MILEAGE_OVERFLOW` | from, to, miles | 혜택 |
+| `MILEAGE_OVERFLOW` | from, to, base_amt | 혜택 (12-08: 마일 수 대신 기본 적립으로 넘어간 결제금액) |
 | `ASSUMPTION_USED` | key, value, source | 공통 |
 | `NET_GAIN_PARTS` | this_month, next_month, extra | ① |
 | `ANNUAL_ITEM` | item, value | ② |
-| `NOT_TRANSFERRED` | reason_code | ② |
+| `NOT_TRANSFERRED` | reason_code, count | ② |
 | `TAX_THRESHOLD` | income, rate | ③ |
 | `TAX_CLASS_SUM` | class, amount, rate | ③ |
 | `TAX_LIMIT` | limit, hit | ③ |
 
-코드를 추가하면 `COPY.basis`에 같은 키를 함께 추가한다. copy에 없는 코드는 화면이 코드 이름을 그대로 보여준다(누락이 눈에 띄도록).
+코드를 추가하면 `COPY.basis`에 같은 키를 함께 추가한다. 통합 테스트 `INT-COPY-COVERAGE`가 세 고객 전체 계산에서 나온 코드·`{이름}`이 copy.js에 모두 있는지 확인한다. copy에 없는 코드는 화면이 코드 이름을 그대로 보여준다(누락이 눈에 띄도록).
 
 ---
 
