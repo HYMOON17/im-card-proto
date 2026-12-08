@@ -10,7 +10,6 @@
  *     · data/generated/summary_monthly.csv 의 recognized_perf 칸 (iM 카드 인정 실적)
  *   사람이 손으로 고치는 것이 아니라 엔진 결과를 기계적으로 기록한다 (decisions.md).
  * - --json <파일>: 결과를 JSON으로 저장 (morning_report 작성용)
- * - --with-draft-cards: tests/fixtures/cards_p1p2_draft.js(검수 전 8종 초안)를 cards.js 뒤에 붙여 돌린다.
  *   엔진이 8종 규칙 형식을 처리하는지 보는 확인용. --write와 같이 쓰지 않는다. (questions.md Q1)
  * 실패가 하나라도 있으면 종료 코드 1.
  */
@@ -23,7 +22,6 @@ const ROOT = path.resolve(__dirname, "..");
 const args = process.argv.slice(2);
 const WRITE = args.includes("--write");
 const QUIET = args.includes("--quiet");
-const DRAFT = args.includes("--with-draft-cards");
 const jsonIdx = args.indexOf("--json");
 const JSON_OUT = jsonIdx >= 0 ? args[jsonIdx + 1] : null;
 
@@ -141,16 +139,6 @@ function writeExpectedJs() {
 }
 
 // ---------------------------------------------------------------- 실행
-if (DRAFT) {
-  if (WRITE) {
-    console.error("--with-draft-cards와 --write는 같이 쓸 수 없음 (검수 전 초안 결과를 CSV에 기록하지 않음)");
-    process.exit(2);
-  }
-  const d = loadWindowFile("tests/fixtures/cards_p1p2_draft.js");
-  const have = new Set(fakeWindow.CARD_RULES.cards.map((c) => c.product_code));
-  fakeWindow.CARD_RULES = { schema_version: fakeWindow.CARD_RULES.schema_version, cards: fakeWindow.CARD_RULES.cards.concat(d.value.cards.filter((c) => !have.has(c.product_code))) };
-  console.log("※ 검수 전 8종 초안(tests/fixtures/cards_p1p2_draft.js)을 붙여 실행 — 확인용, 결과를 기록하지 않음");
-}
 const env = {
   Engine: fakeWindow.Engine,
   Adapter: fakeWindow.Adapter,

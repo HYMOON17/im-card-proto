@@ -561,6 +561,7 @@
       trace: [], basis: [], unmodeled: [], miles: 0, mile_amt: amt(), points: 0
     };
     var counts = {}; // 횟수 사용량
+    var mileAcc = {}; // 마일 혜택별 결제금액 합계 (finishMileage)
     var capUsed = { benefit: {}, group: {}, special_miles: {} };
     var agg = {}; // basis 집계: code|benefit → {count, value, refs}
 
@@ -617,6 +618,35 @@
         applyOne(t, b);
       });
     });
+    finishMileage();
+
+    // 마일: 상품안내장 "결제금액 합계(적립 제외 항목 제외) ÷ 단위금액, 소수점 첫째 자리 반올림" → 혜택별 월 합계로 한 번만 반올림
+    function finishMileage() {
+      Object.keys(mileAcc).forEach(function (bid) {
+        var m = mileAcc[bid];
+        var b = m.benefit;
+        var miles = Math.round((m.base / b.per_amount) * b.miles);
+        var krw = roundWith(rounding, miles * (aval(ctx, b.point_value_key || "mile_value_krw") || 0));
+        var applied = krw;
+        var cCap = tier.total_cap === undefined ? null : tier.total_cap;
+        if (applied > 0 && cCap !== null && res.card_used + applied > cCap) {
+          applied = Math.max(0, cCap - res.card_used);
+          res.card_hit = true;
+          note("CAP_CARD", null, 0, "confirmed", { cap: cCap }, null);
+        }
+        if (applied < krw && krw > 0) miles = Math.floor((miles * applied) / krw);
+        res.card_used += applied;
+        var a = amtOf(applied, m.cert);
+        var pb = bb(b);
+        pb.miles = (pb.miles || 0) + miles;
+        pb.amount = amtAdd(pb.amount, a);
+        if (applied > 0) pb.count_used += m.count;
+        res.miles += miles;
+        res.mile_amt = amtAdd(res.mile_amt, a);
+        res.total = amtAdd(res.total, a);
+        res.basis.push({ code: "BENEFIT_APPLIED", value: applied, cert: m.cert, params: { benefit_id: b.id, rate: null, base_amt: m.base, miles: miles, per_amount: b.per_amount, miles_per_unit: b.miles }, refs: m.refs, count: m.count });
+      });
+    }
 
     function applyOne(t, b) {
       function fail(code, params, cert) {
@@ -661,18 +691,25 @@
       }
       // 4단계: 할인·적립액
       var base = b.max_txn_base ? Math.min(t.amount, b.max_txn_base) : t.amount;
-      var parts = mileageParts(rule, b, base, capUsed, ctx);
-      var raw = 0, miles = 0, points = 0;
-      parts.forEach(function (p) {
-        raw += p.krw;
-        miles += p.miles || 0;
-      });
+      if (b.benefit_type === "mileage") {
+        // 마일은 거래마다 반올림하지 않고 혜택별 결제금액을 모아 월말에 한 번 계산 (finishMileage)
+        used.add(ctx, b.point_value_key || "mile_value_krw");
+        cert = weakest(cert, "assumed");
+        mileageParts(rule, b, base, capUsed).forEach(function (p) {
+          var acc = mileAcc[p.benefit.id] || (mileAcc[p.benefit.id] = { benefit: p.benefit, base: 0, cert: cert, refs: [], count: 0 });
+          acc.base += p.base;
+          acc.cert = weakest(acc.cert, cert);
+          acc.refs.push(t.approval_id);
+          acc.count += 1;
+          if (p.benefit !== b) note("MILEAGE_OVERFLOW", b.id, p.base, "assumed", { from: b.id, to: p.benefit.id, base_amt: p.base }, t.approval_id);
+          res.trace.push({ approval_id: t.approval_id, benefit_id: p.benefit.id, base_amt: p.base, raw_amount: 0, applied_amount: 0, certainty: cert, reason_code: "MILEAGE_ACCRUED" });
+        });
+        return;
+      }
+      var raw = 0, points = 0;
       if (b.benefit_type === "point") {
         points = base * rateOf(b, tierId);
         raw = roundWith(rounding, points * (used.add(ctx, b.point_value_key) || 0));
-        cert = weakest(cert, "assumed");
-      } else if (b.benefit_type === "mileage") {
-        used.add(ctx, b.point_value_key || "mile_value_krw");
         cert = weakest(cert, "assumed");
       } else if (b.benefit_type === "flat") {
         raw = b.amount || 0;
@@ -748,30 +785,8 @@
       res.total = amtAdd(res.total, a);
       var target = bb(b);
       if (applied > 0) target.count_used += 1;
-      if (b.benefit_type === "mileage" && raw > 0) {
-        var share = applied / raw;
-        parts.forEach(function (p) {
-          var pb = bb(p.benefit);
-          var pm = Math.round(p.miles * share);
-          pb.miles = (pb.miles || 0) + pm;
-          res.miles += pm;
-          if (p.benefit !== b) {
-            note("MILEAGE_OVERFLOW", b.id, p.miles, "assumed", { from: b.id, to: p.benefit.id, miles: p.miles }, t.approval_id);
-          }
-        });
-        res.mile_amt = amtAdd(res.mile_amt, a);
-        // 마일 원화 환산액은 특별 적립분과 기본 적립분 각각에 나눠 넣는다
-        var assigned = 0;
-        parts.forEach(function (p, idx) {
-          var v = idx === parts.length - 1 ? applied - assigned : Math.floor(p.krw * share);
-          assigned += v;
-          var pb = bb(p.benefit);
-          pb.amount = amtAdd(pb.amount, amtOf(v, cert));
-        });
-      } else {
-        target.amount = amtAdd(target.amount, a);
-        if (b.benefit_type === "point") target.points = (target.points || 0) + Math.round(points * (raw ? applied / raw : 0));
-      }
+      target.amount = amtAdd(target.amount, a);
+      if (b.benefit_type === "point") target.points = (target.points || 0) + Math.round(points * (raw ? applied / raw : 0));
       if (g) {
         res.by_group[g.id] = res.by_group[g.id] || { group_id: g.id, amount: amt(), cap: gCap, cap_hit: false };
         res.by_group[g.id].amount = amtAdd(res.by_group[g.id].amount, a);
@@ -795,31 +810,22 @@
     return res;
   }
 
-  // 마일 특별 적립: 월 한도(cap_miles_per_month)를 넘는 몫은 overflow_to(기본 적립)로 (별도 모듈)
-  function mileageParts(rule, b, base, capUsed, ctx) {
-    if (b.benefit_type !== "mileage") return [];
-    var value = aval(ctx, b.point_value_key || "mile_value_krw") || 0;
-    var rounding = aval(ctx, "rounding");
-    function krw(m) {
-      return roundWith(rounding, m * value);
+  // 마일 특별 적립: 월 한도(cap_miles_per_month)를 넘는 결제금액은 overflow_to(기본 적립)로 (별도 모듈)
+  // 반환: [{benefit, base}] — 결제금액을 특별·기본 적립 대상으로 나눈 것. 마일 계산·반올림은 finishMileage에서 월 합계로
+  function mileageParts(rule, b, base, capUsed) {
+    if (!b.special || !b.special.cap_miles_per_month) return [{ benefit: b, base: base }];
+    var capBase = (b.special.cap_miles_per_month / b.miles) * b.per_amount; // 특별 한도에 해당하는 결제금액
+    var usedB = capUsed.special_miles[b.id] || 0;
+    var room = Math.max(0, capBase - usedB);
+    if (base <= room) {
+      capUsed.special_miles[b.id] = usedB + base;
+      return [{ benefit: b, base: base }];
     }
-    var miles = Math.round((base / b.per_amount) * b.miles);
-    if (!b.special || !b.special.cap_miles_per_month) return [{ benefit: b, miles: miles, krw: krw(miles) }];
-    var usedM = capUsed.special_miles[b.id] || 0;
-    var room = Math.max(0, b.special.cap_miles_per_month - usedM);
-    if (miles <= room) {
-      capUsed.special_miles[b.id] = usedM + miles;
-      return [{ benefit: b, miles: miles, krw: krw(miles) }];
-    }
-    var ob = find(rule.benefits, "id", b.special.overflow_to);
-    var specialBase = room > 0 ? (room / b.miles) * b.per_amount : 0;
-    capUsed.special_miles[b.id] = usedM + room;
+    capUsed.special_miles[b.id] = usedB + room;
     var out = [];
-    if (room > 0) out.push({ benefit: b, miles: room, krw: krw(room) });
-    if (ob) {
-      var om = Math.round(((base - specialBase) / ob.per_amount) * ob.miles);
-      out.push({ benefit: ob, miles: om, krw: krw(om) });
-    }
+    if (room > 0) out.push({ benefit: b, base: room });
+    var ob = find(rule.benefits, "id", b.special.overflow_to);
+    if (ob) out.push({ benefit: ob, base: base - room });
     return out;
   }
 
