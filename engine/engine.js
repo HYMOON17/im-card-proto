@@ -237,11 +237,30 @@
       install_cnt: a.install_cnt || null,
       category: cat,
       flags: flags,
-      // 결제 채널은 마이데이터 승인내역에 없고, 추정 패턴도 규칙 파일에 없다 → 항상 null (questions.md Q3)
-      channel: { value: null, certainty: "unknown" },
+      // 결제 채널은 마이데이터 승인내역에 없다 → 가정값 channel_inference(가맹점명 패턴)로 추정, 못 하면 null (cards_rules_spec 1-2, questions.md Q3)
+      channel: channelOf(a.merchant_name, ctx),
       perf_events: events,
       is_scenario: !!isScenario
     };
+  }
+
+  // 가맹점명으로 결제 채널 추정 (cards_rules_spec 1-2: "GS25 동성로점" → 오프라인, "쿠팡" → 온라인)
+  function channelOf(name, ctx) {
+    var cfg = aval(ctx, "channel_inference");
+    var none = { value: null, certainty: "unknown" };
+    if (!name || !cfg || cfg.method !== "merchant_name") return none;
+    var cert = cfg.certainty || "confirmed";
+    var on = cfg.online_merchants || [];
+    for (var i = 0; i < on.length; i++) {
+      if (contains(name, on[i])) return { value: "online", certainty: cert };
+    }
+    var trimmed = String(name).replace(/\s+$/, "");
+    var off = cfg.offline_suffixes || [];
+    for (var j = 0; j < off.length; j++) {
+      var suf = off[j];
+      if (trimmed.length > suf.length && trimmed.slice(-suf.length) === suf && /\s/.test(trimmed)) return { value: "offline", certainty: cert };
+    }
+    return none;
   }
 
   function cardTypes(customer) {

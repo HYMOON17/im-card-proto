@@ -215,6 +215,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 | key | 기본값 | 값 범위 | 비고 |
 |---|---|---|---|
 | `channel_unknown_policy` | `"assumed"` | `"assumed"` \| `"unknown"` | 기존 "충족 간주"에서 변경 |
+| `channel_inference` | `{ method: "merchant_name", certainty: "confirmed", online_merchants: [...], offline_suffixes: ["점"] }` | `method`: `"merchant_name"` \| `"none"` | 신규(12-08, spec 1-2). 공식 앱·홈페이지 전용 가맹점명 → `online`, 지점명(`○○ 동성로점`)으로 끝나면 `offline`, 그 밖은 추정 불가 → `channel_unknown_policy`. `Txn.channel`에 `{ value, certainty }`로 들어감 (Q3) |
 | `installment_default` | `"interest"` | `"interest"` \| `"free"` \| `"unknown"` | 신규 |
 | `category_confidence_min` | `0.7` | 0~1 | 신규 |
 | `next_month_forecast_method` | `"avg_3m"` | `"avg_3m"` \| `"ai"` | 신규. `"ai"`인데 결과가 없으면 avg_3m |

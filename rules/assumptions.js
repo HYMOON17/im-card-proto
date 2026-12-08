@@ -96,6 +96,19 @@ window.ASSUMPTIONS = {
       "note": "assumed: 가정으로 충족(가정분 따로 합산). unknown: 계산 제외(보수적)"
     },
     {
+      "key": "channel_inference", "label": "결제 채널 추정 방법",
+      "value": {
+        "method": "merchant_name",
+        "certainty": "confirmed",
+        "online_merchants": ["쿠팡", "컬리", "무신사", "오늘의집", "배달의민족", "요기요", "넷플릭스", "유튜브 프리미엄", "티빙", "디즈니플러스", "디즈니+", "웨이브", "밀리의서재", "멜론", "FLO", "지니뮤직", "G마켓", "11번가", "네이버쇼핑", "NOL", "여기어때"],
+        "offline_suffixes": ["점"]
+      },
+      "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "json" },
+      "note": "cards_rules_spec 1-2. 공식 앱·홈페이지로만 결제되는 가맹점명이면 온라인(공식), '○○ 동성로점'처럼 지점명으로 끝나면 오프라인. 둘 다 아니면 추정 불가 → channel_unknown_policy. method를 \"none\"으로 바꾸면 추정하지 않음(모든 채널 조건이 가정). 12-08 추가 (questions Q3)"
+    },
+    {
       "key": "autopay_inference", "label": "자동납부 판단 방법",
       "value": { "categories": ["TELECOM", "APT_MGMT", "UTILITY"], "when_status": "no_approval" },
       "unit": "", "status": "temporary",

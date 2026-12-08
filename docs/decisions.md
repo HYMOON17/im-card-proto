@@ -164,3 +164,4 @@
 - 12/08 | 혜택 적용 근거 코드를 형태별로 나눔(BENEFIT_FLAT_APPLIED·BENEFIT_PER_LITER_APPLIED·POINT_APPLIED·MILEAGE_APPLIED) + copy.js 문구, NO_TRANSIT_FUNCTION 상태 문구 | 정액·리터당·포인트·마일이 "× rate" 문장으로 나오던 문제. 화면 근거 보기 준비 | 확정
 - 12/08 | 통합 테스트 INT-COPY-COVERAGE 추가 (근거·상태 코드와 {이름} 누락 자동 검사) | 3단계 화면이 코드 이름을 그대로 보여주는 일 방지 | 확정
 - 12/08 | interfaces.md 보완(transit_payable, ctx.inputs, 혜택 매칭·한도 단위, 마일 월 합계, 근거 코드), schema_version 1.0 유지 (Q22) | 선택 필드만 추가, 하위 호환 | 임시 · 형석 확인 필요
+- 12/08 | 결제 채널을 가맹점명으로 추정 (가정값 channel_inference, 온라인 전용 가맹점명 → 온라인, "○○점" → 오프라인, 그 밖은 가정) (Q3 변경) | spec 1-2 원래 규칙. 모두 가정으로 표시되면 "확정 ○원 + 가정 ○원" 장면이 확정 0원이 됨. 끌 수 있음 | 임시 · 형석 확인 필요

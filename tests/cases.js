@@ -345,7 +345,8 @@
       ["C3", "2026-12-02T19:00:00", 30000, "배달의민족"],
       ["C3", "2026-12-03T00:00:00", 15000, "후불교통(버스)", { status: "no_approval" }]
     ]);
-    var r = t.benefit(c, "C3", "2026-12");
+    // 채널 추정을 끈 상태(전제: 채널 미상 → 가정)로 검사. 추정이 켜지면 배달의민족은 온라인(확정) — G11 참고
+    var r = t.benefit(c, "C3", "2026-12", t.withA(t.ctx(), "channel_inference", { method: "none" }));
     t.eq("구간", r.tier_id, "T20");
     t.eq("DELIVERY", byId(r.by_benefit, "benefit_id", "DELIVERY").amount, { confirmed: 0, assumed: 600 });
     t.eq("TRANSIT", byId(r.by_benefit, "benefit_id", "TRANSIT").amount, { confirmed: 1500, assumed: 0 });
@@ -437,11 +438,13 @@
       NOV_T30_A,
       ["C1", "2026-12-03T10:00:00", 15000, "스타벅스 동성로점"]
     ]);
-    var ctx = t.withA(t.ctx(), "channel_unknown_policy", "unknown");
+    // 채널 미상 정책을 보는 테스트라 채널 추정은 끈다 (추정이 켜지면 "스타벅스 동성로점"은 오프라인 확정 — G11)
+    var noInf = t.withA(t.ctx(), "channel_inference", { method: "none" });
+    var ctx = t.withA(noInf, "channel_unknown_policy", "unknown");
     var r = t.benefit(c, "C1", "2026-12", ctx);
     t.eq("혜택", sum(r.total), 0);
     t.eq("판단 보류", r.pending, { count: 1, amount: 15000 });
-    var r2 = t.benefit(c, "C1", "2026-12");
+    var r2 = t.benefit(c, "C1", "2026-12", noInf);
     t.eq("기본 정책(assumed) → 가정분 1,500", r2.total, { confirmed: 0, assumed: 1500 });
   });
 
@@ -496,12 +499,26 @@
       NOV_T30_A,
       ["C2", "2026-11-10T12:00:00", 100000, "한식당 범어점"]
     ]);
-    var r = t.E.compareAtCheckout(c, { merchant_name: "배달의민족", amount: 36000, dtime: "2026-12-16T19:00:00", mode: "shift", baseline_card_id: "C1" }, t.ctx());
+    var r = t.E.compareAtCheckout(c, { merchant_name: "배달의민족", amount: 36000, dtime: "2026-12-16T19:00:00", mode: "shift", baseline_card_id: "C1" }, t.withA(t.ctx(), "channel_inference", { method: "none" }));
     var o2 = byId(r.options, "card_id", "C2");
     var o1 = byId(r.options, "card_id", "C1");
     t.eq("K-패스 당월 변화", o2 && o2.this_month_delta, { confirmed: 0, assumed: -1800 });
     t.eq("추가 소비 0 (기존 소비 이동)", o2 && o2.extra_spend, 0);
     t.eq("기준 카드 당월 변화 0", o1 && sum(o1.this_month_delta), 0);
+  });
+
+  test("rule", "공통", "G11", "채널 추정(channel_inference, spec 1-2): 'GS25 동성로점' 오프라인 확정, '쿠팡' 온라인 확정, 지점명 없는 '스타벅스'는 추정 불가 → 가정", function (t) {
+    t.needRule("IM_A_CHECK");
+    var c = t.cust([t.card("C1", "IM_A_CHECK", "check")], [
+      NOV_T30_A,
+      ["C1", "2026-12-03T10:00:00", 12000, "GS25 동성로점"],
+      ["C1", "2026-12-04T21:00:00", 20000, "쿠팡"],
+      ["C1", "2026-12-05T10:00:00", 15000, "스타벅스"]
+    ]);
+    var r = t.benefit(c, "C1", "2026-12");
+    t.eq("편의점 12,000×5% = 600 (오프라인 확정)", byId(r.by_benefit, "benefit_id", "CVS").amount, { confirmed: 600, assumed: 0 });
+    t.eq("온라인 20,000×5% = 1,000 (온라인 확정)", byId(r.by_benefit, "benefit_id", "ONLINE").amount, { confirmed: 1000, assumed: 0 });
+    t.eq("커피 15,000×10% = 1,500 (채널 가정)", byId(r.by_benefit, "benefit_id", "COFFEE").amount, { confirmed: 0, assumed: 1500 });
   });
 
   // ======================================================================
