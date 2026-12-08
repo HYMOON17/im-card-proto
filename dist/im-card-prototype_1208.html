@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-08 · 9ef4fa4 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-08 · d5bb451 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iM뱅크 카드 서비스 프로토타입 (러프)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iM뱅크 카드 서비스 프로토타입</title>
 <style>
-/* ===== 색상: 이 블록 한 곳에서만 바꾼다 (기획안 v02 표지·본문) ===== */
+/* ===== 디자인 기준: 이 블록 한 곳에서만 바꾼다 (docs/ui_guide.md) ===== */
 :root {
+  /* 색 (기획안 v02 표지·본문) */
   --im-primary: #076B54;
   --im-accent: #55C888;
   --im-soft: #C9DCD5;
@@ -18,82 +19,247 @@
   --im-muted: #5C6B66;
   --im-line: #D5DDDA;
   --im-white: #FFFFFF;
+  --im-warning: #D9822B;
+  /* 글자 4단계 · 굵기 2개 */
+  --fs-amount: 28px; --lh-amount: 36px;
+  --fs-title: 18px;  --lh-title: 26px;
+  --fs-body: 15px;   --lh-body: 22px;
+  --fs-caption: 13px; --lh-caption: 18px;
+  --fw-regular: 400; --fw-bold: 700;
+  /* 간격 8px 단위 · 모서리 한 가지 */
+  --sp1: 8px; --sp2: 16px; --sp3: 24px; --sp4: 32px; --sp5: 40px;
+  --radius: 16px;
+  /* 움직임 */
+  --t-fast: 150ms; --t-mid: 250ms; --t-slow: 300ms;
 }
 /* =================================================================== */
-* { box-sizing: border-box; }
-html, body { margin: 0; background: var(--im-bg); color: var(--im-text); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-.phone { position: relative; width: 100%; max-width: 430px; min-width: 360px; min-height: 100vh; margin: 0 auto; background: var(--im-surface); display: flex; flex-direction: column; box-shadow: 0 0 24px rgba(0,0,0,.08); }
-@media (min-width: 700px) { body { padding: 24px 0; } .phone { min-height: 860px; border-radius: 28px; overflow: hidden; border: 8px solid var(--im-text); } }
-header { background: var(--im-primary); color: var(--im-white); padding: 14px 16px 10px; }
-.brand { font-weight: 800; font-size: 18px; letter-spacing: -.3px; }
-.personas { display: flex; gap: 6px; margin-top: 10px; }
-.personas button { flex: 1; border: 1px solid rgba(255,255,255,.5); background: transparent; color: var(--im-white); border-radius: 16px; padding: 6px 0; font-size: 13px; cursor: pointer; }
-.personas button.on { background: var(--im-white); color: var(--im-primary); font-weight: 700; }
-.demo { font-size: 11px; opacity: .8; margin-top: 6px; }
-.banner { background: #FFF4CC; color: #6B5300; font-size: 12px; padding: 6px 16px; }
-main { flex: 1; overflow-y: auto; padding: 14px 14px 90px; }
-h2 { font-size: 18px; margin: 4px 2px 12px; }
-.card { background: var(--im-white); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-.card.soft { background: var(--im-soft); }
-.card.accent { background: var(--im-accent); }
-.card .title { font-weight: 700; font-size: 15px; }
-.muted { color: var(--im-muted); font-size: 13px; }
-.big { font-size: 24px; font-weight: 800; color: var(--im-primary); margin: 6px 0; }
-.big.neg { color: var(--im-negative); }
-.big.pos { color: var(--im-primary); }
-.card.accent .big { color: var(--im-text); }
-.gauge { position: relative; height: 12px; background: var(--im-soft); border-radius: 6px; margin: 10px 0 4px; }
-.gauge .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--im-primary); border-radius: 6px; }
-.gauge .fc { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--im-accent); }
-.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 14px; }
-.row .v { font-weight: 700; text-align: right; }
-.box { background: var(--im-surface); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
-.btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 700; background: var(--im-primary); color: var(--im-white); cursor: pointer; margin-top: 10px; }
-.btn.light { background: var(--im-soft); color: var(--im-text); }
-.btns { display: flex; gap: 8px; } .btns .btn { flex: 1; }
-.link { background: none; border: 0; color: var(--im-primary); font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0 2px; }
-.badge { display: inline-block; font-size: 11px; border-radius: 8px; padding: 1px 6px; margin-left: 4px; vertical-align: middle; background: var(--im-soft); color: var(--im-primary); font-weight: 600; }
-.badge.warn { background: #FFE9C7; color: #8A5300; }
-.badge.best { background: var(--im-primary); color: var(--im-white); }
-.amt-sub { font-size: 12px; color: var(--im-muted); }
-.pending { font-size: 12px; color: #8A5300; margin-top: 2px; }
-.neg { color: var(--im-negative); }
-input, select { width: 100%; padding: 10px; border: 1px solid var(--im-line); border-radius: 10px; font-size: 15px; margin: 4px 0 10px; background: var(--im-white); }
-label.opt { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0; }
-label.opt input { width: auto; margin: 0; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-.chips button { border: 1px solid var(--im-line); background: var(--im-white); border-radius: 14px; padding: 5px 10px; font-size: 13px; cursor: pointer; }
-.chips button.on { border-color: var(--im-primary); color: var(--im-primary); font-weight: 700; }
-nav.tabs { position: absolute; left: 0; right: 0; bottom: 0; display: flex; background: var(--im-white); border-top: 1px solid var(--im-line); }
-nav.tabs button { flex: 1; border: 0; background: none; padding: 14px 0 18px; font-size: 13px; color: var(--im-muted); cursor: pointer; }
-nav.tabs button.on { color: var(--im-primary); font-weight: 800; }
-.mock { position: absolute; top: 8px; right: 10px; background: var(--im-negative); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 8px; z-index: 5; }
-.sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 10; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 75%; overflow-y: auto; background: var(--im-white); border-radius: 20px 20px 0 0; padding: 16px; z-index: 11; transform: translateY(100%); transition: transform .2s; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--im-bg); color: var(--im-text); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-regular); }
+button { font: inherit; color: inherit; }
+.phone { position: relative; width: 100%; max-width: 430px; min-width: 360px; height: 100vh; height: 100dvh; margin: 0 auto; background: var(--im-surface); display: flex; flex-direction: column; overflow: hidden; }
+@media (min-width: 700px) { body { padding: var(--sp3) 0; } .phone { height: 844px; border-radius: var(--radius); box-shadow: 0 8px 40px rgba(34,53,46,.18); } }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 머리 (목록 화면) */
+.hdr { padding: var(--sp2) var(--sp2) var(--sp1); background: var(--im-surface); }
+.hdr-top { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.hdr-brand { color: var(--im-primary); font-weight: var(--fw-bold); font-size: var(--fs-body); }
+.persona-btn { border: 1px solid var(--im-line); background: var(--im-white); border-radius: var(--radius); padding: 4px var(--sp2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--im-muted); cursor: pointer; }
+.hdr-greet { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--fw-bold); margin-top: var(--sp1); }
+.hdr-note { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--im-muted); }
+.menu { position: absolute; top: 52px; right: var(--sp2); background: var(--im-white); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(34,53,46,.16); padding: var(--sp1) 0; z-index: 20; display: none; min-width: 160px; }
+.menu.open { display: block; animation: fade var(--t-mid) ease-out; }
+.menu button { display: flex; justify-content: space-between; width: 100%; border: 0; background: none; padding: 12px var(--sp2); text-align: left; cursor: pointer; }
+.menu button.on { color: var(--im-primary); font-weight: var(--fw-bold); }
+
+/* 상단 바 (상세 화면) */
+.appbar { display: flex; align-items: center; gap: var(--sp1); min-height: 56px; padding: 0 var(--sp1); background: var(--im-surface); border-bottom: 1px solid var(--im-line); }
+.appbar-title { font-size: var(--fs-body); font-weight: var(--fw-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn { width: 48px; height: 48px; border: 0; background: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius); cursor: pointer; color: var(--im-text); }
+.icon-btn svg, .tabs svg { width: 24px; height: 24px; }
+
+.banner { background: color-mix(in srgb, var(--im-warning) 14%, var(--im-white)); color: var(--im-text); font-size: var(--fs-caption); line-height: var(--lh-caption); padding: var(--sp1) var(--sp2); }
+main { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.screen { padding: var(--sp1) var(--sp2) var(--sp3); }
+.screen.push { animation: push var(--t-mid) ease-out; }
+.screen.pop { animation: pop var(--t-mid) ease-out; }
+
+/* 글자 단계 */
+.t-amount { font-size: var(--fs-amount); line-height: var(--lh-amount); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.t-title { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--fw-bold); }
+.t-body { font-size: var(--fs-body); line-height: var(--lh-body); }
+.t-caption { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--im-muted); }
+.b { font-weight: var(--fw-bold); }
+.c-neg { color: var(--im-negative); }
+.c-primary { color: var(--im-primary); }
+
+.page-title { margin: var(--sp1) 0 0; }
+.section-title { margin: var(--sp3) 0 var(--sp1); display: flex; align-items: center; justify-content: space-between; }
+.panel { background: var(--im-white); border-radius: var(--radius); padding: var(--sp3); margin-top: var(--sp2); }
+.panel.flush { padding: 0 var(--sp3); }
+
+/* 목록 행 */
+.li { display: flex; align-items: center; gap: var(--sp2); width: 100%; min-height: 72px; padding: var(--sp2) 0; border: 0; background: none; text-align: left; cursor: pointer; border-bottom: 1px solid var(--im-line); }
+.li:last-child { border-bottom: 0; }
+.li-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.li-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li-num { display: flex; align-items: center; gap: var(--sp1); flex-wrap: wrap; }
+.chev { color: var(--im-muted); flex: 0 0 auto; display: inline-flex; }
+.chev svg { width: 20px; height: 20px; }
+.action-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp2); width: 100%; min-height: 56px; padding: var(--sp2) var(--sp3); border: 0; background: var(--im-white); border-radius: var(--radius); margin-top: var(--sp2); text-align: left; cursor: pointer; }
+.action-row .right { display: inline-flex; align-items: center; gap: 4px; color: var(--im-muted); font-size: var(--fs-caption); }
+
+/* 배지: 세 가지뿐 */
+.badge { display: inline-flex; align-items: center; font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-bold); padding: 2px var(--sp1); border-radius: var(--radius); white-space: nowrap; vertical-align: middle; }
+.badge.ok { color: var(--im-primary); background: color-mix(in srgb, var(--im-primary) 14%, var(--im-white)); }
+.badge.warn { color: color-mix(in srgb, var(--im-warning) 80%, var(--im-text)); background: color-mix(in srgb, var(--im-warning) 14%, var(--im-white)); }
+.badge.info { color: var(--im-muted); background: color-mix(in srgb, var(--im-muted) 14%, var(--im-white)); }
+.badges { display: flex; gap: var(--sp1); flex-wrap: wrap; justify-content: center; margin-top: var(--sp1); }
+
+/* ⓘ */
+.info-btn { border: 0; background: none; padding: 0; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; color: var(--im-muted); cursor: pointer; vertical-align: middle; border-radius: var(--radius); }
+.info-btn svg { width: 18px; height: 18px; }
+.assumed-line { display: flex; align-items: center; gap: 4px; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--im-muted); }
+
+/* 막대(확정·가정) */
+.bar { display: flex; height: 8px; border-radius: var(--radius); background: var(--im-soft); overflow: hidden; margin: var(--sp2) 0 var(--sp1); }
+.bar-c { background: var(--im-primary); animation: grow var(--t-slow) ease-out; }
+.bar-a { background: repeating-linear-gradient(135deg, var(--im-accent) 0 4px, color-mix(in srgb, var(--im-accent) 55%, var(--im-white)) 4px 8px); animation: grow var(--t-slow) ease-out; }
+.legend { display: flex; gap: var(--sp2); flex-wrap: wrap; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: var(--radius); margin-right: 4px; vertical-align: middle; }
+
+/* 표 행 */
+.kv { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp2); padding: 12px 0; border-bottom: 1px solid var(--im-line); }
+.kv:last-child { border-bottom: 0; }
+.kv .r { text-align: right; font-variant-numeric: tabular-nums; }
+.kv.total { border-top: 2px solid var(--im-text); border-bottom: 0; margin-top: 4px; }
+.bullets { margin: 0; padding-left: 18px; }
+.bullets li { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--im-muted); margin: 4px 0; }
+
+/* 버튼 */
+.btn-primary { display: block; width: 100%; min-height: 52px; border: 0; border-radius: var(--radius); background: var(--im-primary); color: var(--im-white); font-weight: var(--fw-bold); cursor: pointer; }
+.btn-primary:disabled { background: var(--im-soft); color: var(--im-muted); cursor: default; }
+.cta { padding: var(--sp1) var(--sp2) var(--sp2); background: var(--im-surface); border-top: 1px solid var(--im-line); text-align: center; }
+.cta .t-caption { margin-top: var(--sp1); }
+.seg { display: flex; gap: var(--sp1); margin: var(--sp2) 0; }
+.seg button { flex: 1; min-height: 48px; border: 1px solid var(--im-line); background: var(--im-white); border-radius: var(--radius); cursor: pointer; font-variant-numeric: tabular-nums; }
+.seg button.on { border-color: var(--im-primary); color: var(--im-primary); font-weight: var(--fw-bold); background: color-mix(in srgb, var(--im-primary) 8%, var(--im-white)); }
+
+/* 하단 탭 */
+nav.tabs { display: flex; background: var(--im-white); border-top: 1px solid var(--im-line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; min-height: 56px; border: 0; background: none; padding: var(--sp1) 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--im-muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+nav.tabs button.on { color: var(--im-primary); font-weight: var(--fw-bold); }
+
+/* 카드 앞면 (1.586:1) */
+.face { position: relative; display: inline-block; flex: 0 0 auto; aspect-ratio: 1.586 / 1; border-radius: var(--radius); overflow: hidden; color: var(--im-white); box-shadow: 0 2px 8px rgba(34,53,46,.18); }
+.face.dark { color: var(--im-text); }
+.face.sm { width: 64px; border-radius: 6px; font-size: 6px; }
+.face.lg { width: 280px; font-size: 14px; }
+.face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,0) 45%); }
+.face-brand { position: absolute; left: 8%; top: 9%; font-weight: var(--fw-bold); font-size: 1.6em; letter-spacing: -.02em; }
+.face-type { position: absolute; right: 8%; top: 10%; font-size: .85em; font-weight: var(--fw-bold); opacity: .9; }
+.face-name { position: absolute; left: 8%; bottom: 10%; font-size: 1em; font-weight: var(--fw-bold); letter-spacing: .06em; }
+.chip { position: absolute; left: 8%; top: 40%; width: 15%; aspect-ratio: 1.3 / 1; border-radius: 18%; background: linear-gradient(135deg, #E9D9A6, #B89B52); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.face.sm .face-type, .face.sm .face-name { display: none; }
+.face.sm .chip { top: 56%; }
+.face-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+.detail-hero { text-align: center; padding-top: var(--sp3); }
+.detail-hero .t-title { margin-top: var(--sp2); }
+
+/* 바텀시트 */
+.sheet-bg { position: absolute; inset: 0; background: rgba(34,53,46,.4); opacity: 0; pointer-events: none; transition: opacity var(--t-mid) ease-out; z-index: 30; }
+.sheet-bg.open { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 80%; overflow-y: auto; background: var(--im-white); border-radius: var(--radius) var(--radius) 0 0; padding: var(--sp1) var(--sp3) var(--sp3); z-index: 31; transform: translateY(100%); transition: transform var(--t-mid) ease-out; }
 .sheet.open { transform: translateY(0); }
-.step { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--im-line); font-size: 13px; }
-.step .n { flex: 0 0 22px; height: 22px; border-radius: 11px; background: var(--im-soft); color: var(--im-primary); font-size: 12px; font-weight: 700; text-align: center; line-height: 22px; }
-.step .c { font-size: 11px; font-weight: 700; margin-left: 4px; }
-.c-confirmed { color: var(--im-primary); } .c-assumed { color: #8A5300; } .c-unknown { color: var(--im-negative); }
-table.mini { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.mini td, table.mini th { padding: 6px 4px; border-bottom: 1px solid var(--im-line); text-align: right; }
-table.mini td:first-child, table.mini th:first-child { text-align: left; }
-.sid { font-size: 10px; color: var(--im-muted); float: right; }
+.sheet-handle { width: 40px; height: 4px; border-radius: var(--radius); background: var(--im-line); margin: 0 auto var(--sp2); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp1); }
+.step { display: flex; gap: var(--sp2); padding: 12px 0; border-bottom: 1px solid var(--im-line); }
+.step:last-child { border-bottom: 0; }
+.step .n { flex: 0 0 24px; height: 24px; border-radius: var(--radius); background: var(--im-soft); color: var(--im-primary); font-size: var(--fs-caption); font-weight: var(--fw-bold); text-align: center; line-height: 24px; }
+.step .txt { flex: 1; }
+
+/* 눌림 피드백 */
+.li, .action-row, .btn-primary, .btn-light, .seg button, nav.tabs button, .icon-btn, .persona-btn, .menu button, .info-btn, .chips button, .notice-action, .link-ic { transition: transform var(--t-fast) ease-out, opacity var(--t-fast) ease-out; }
+.li:not(.static):active, .action-row:active, .btn-primary:active:not(:disabled), .btn-light:active, .seg button:active, nav.tabs button:active, .icon-btn:active, .persona-btn:active, .menu button:active, .info-btn:active, .chips button:active, .notice-action:active, .link-ic:active { transform: scale(.98); opacity: .8; }
+
+@keyframes push { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pop { from { transform: translateX(-32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes grow { from { width: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.mock { position: absolute; top: var(--sp1); left: 50%; transform: translateX(-50%); background: var(--im-negative); color: var(--im-white); font-size: var(--fs-caption); padding: 2px var(--sp1); border-radius: var(--radius); z-index: 40; }
+
+/* ---- S1·S3 패턴 (ui_guide 9장) ---- */
+.c-muted { color: var(--im-muted); }
+.row-ic { display: flex; align-items: center; gap: 4px; }
+.notice { background: color-mix(in srgb, var(--im-primary) 8%, var(--im-white)); border-radius: var(--radius); padding: var(--sp2) var(--sp3); margin-top: var(--sp2); }
+.notice.warn { background: color-mix(in srgb, var(--im-warning) 12%, var(--im-white)); }
+.notice-action { display: inline-flex; align-items: center; gap: 4px; margin-top: var(--sp1); border: 0; background: none; padding: 0; color: var(--im-primary); font-weight: var(--fw-bold); cursor: pointer; min-height: 32px; }
+.li-top { display: flex; align-items: center; justify-content: space-between; gap: 4px var(--sp1); flex-wrap: wrap; }
+.li-top .li-name { white-space: normal; }
+.li.static { cursor: default; }
+.li.pick .radio { width: 24px; height: 24px; border-radius: var(--radius); border: 2px solid var(--im-line); flex: 0 0 auto; }
+.li.pick.on .radio { border: 7px solid var(--im-primary); }
+.tgauge { position: relative; height: 6px; border-radius: var(--radius); background: var(--im-soft); margin: var(--sp1) 0 4px; }
+.tgauge.big { height: 10px; margin: var(--sp2) 0 var(--sp1); }
+.tgauge.labeled { margin-bottom: var(--sp3); }
+.tg-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius); background: var(--im-primary); animation: grow var(--t-slow) ease-out; }
+.tg-fill.hit { background: var(--im-warning); }
+.tg-target { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--im-text); transform: translateX(-1px); }
+.tg-fc { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--im-accent); transform: translateX(-1px); }
+.tg-label { position: absolute; top: 16px; transform: translateX(-50%); white-space: nowrap; }
+.dot.tick { width: 2px; height: 12px; border-radius: 0; background: var(--im-text); }
+.cap-row { padding: var(--sp1) 0; }
+.cap-top { display: flex; justify-content: space-between; align-items: center; gap: var(--sp1); }
+.bar.thin { height: 6px; margin: var(--sp1) 0 0; }
+.seg.tabs3 { margin: 0 0 var(--sp2); }
+.seg.tabs3 button { min-height: 40px; font-size: var(--fs-caption); }
+.tx-day { padding: var(--sp2) 0 4px; border-bottom: 1px solid var(--im-line); }
+.tx { display: flex; justify-content: space-between; align-items: center; gap: var(--sp2); padding: 12px 0; border-bottom: 1px solid var(--im-line); }
+.tx:last-child { border-bottom: 0; }
+.tx-main { display: flex; flex-direction: column; min-width: 0; }
+.tx-main .t-body { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; }
+.chips { display: flex; gap: var(--sp1); flex-wrap: wrap; margin: var(--sp2) 0; }
+.chips button { min-height: 40px; border: 1px solid var(--im-line); background: var(--im-white); border-radius: var(--radius); padding: 0 var(--sp2); font-size: var(--fs-caption); cursor: pointer; }
+.chips button.on { border-color: var(--im-primary); color: var(--im-primary); font-weight: var(--fw-bold); background: color-mix(in srgb, var(--im-primary) 8%, var(--im-white)); }
+.field { width: 100%; min-height: 48px; padding: 0 var(--sp2); border: 1px solid var(--im-line); border-radius: var(--radius); font: inherit; background: var(--im-white); }
+.field:focus, .amount-input:focus-within { outline: 2px solid var(--im-primary); outline-offset: -1px; }
+.amount-input { display: flex; align-items: baseline; gap: var(--sp1); border-bottom: 2px solid var(--im-text); padding: var(--sp1) 0; margin-top: var(--sp2); }
+.amount-input input { flex: 1; min-width: 0; border: 0; background: none; font-size: var(--fs-amount); line-height: var(--lh-amount); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; color: var(--im-text); outline: none; padding: 0; }
+.amount-input span { font-size: var(--fs-title); font-weight: var(--fw-bold); }
+.assumed-center .assumed-line { justify-content: center; }
+.receipt { background: var(--im-white); border-radius: var(--radius); padding: var(--sp3); margin-top: var(--sp3); }
+.rc-line { display: flex; justify-content: space-between; padding: var(--sp1) 0; border-bottom: 1px dashed var(--im-line); }
+.rc-total { display: flex; justify-content: space-between; padding-top: 12px; margin-top: 4px; border-top: 2px solid var(--im-text); font-weight: var(--fw-bold); }
+.btns { display: flex; gap: var(--sp1); }
+.btns > * { flex: 1; }
+.btn-light { display: block; width: 100%; min-height: 52px; border: 0; border-radius: var(--radius); background: var(--im-soft); color: var(--im-text); font-weight: var(--fw-bold); cursor: pointer; }
+.badges.left { justify-content: flex-start; }
+.stack { display: flex; height: 16px; border-radius: var(--radius); overflow: hidden; margin-bottom: var(--sp1); background: var(--im-soft); }
+.stack span { height: 100%; animation: grow var(--t-slow) ease-out; }
+.chip-rate { display: inline-block; font-size: var(--fs-caption); line-height: var(--lh-caption); padding: 0 var(--sp1); border-radius: var(--radius); border: 1px solid var(--im-line); color: var(--im-muted); margin-left: 4px; }
+.action-row.tall { min-height: 72px; }
+.footnote { display: flex; align-items: center; justify-content: space-between; gap: var(--sp1); margin-top: var(--sp3); }
+.link-ic { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--im-primary); font-size: var(--fs-caption); font-weight: var(--fw-bold); cursor: pointer; white-space: nowrap; min-height: 32px; }
+.link-ic svg { width: 16px; height: 16px; }
+.headline { text-align: center; margin: var(--sp3) 0 var(--sp1); }
+.cols { display: flex; gap: var(--sp3); align-items: flex-end; justify-content: center; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--sp1); text-align: center; }
+.col-bar { position: relative; width: 56px; height: 160px; display: flex; align-items: flex-end; }
+.col-bar span { display: block; width: 100%; background: var(--im-soft); border-radius: var(--radius) var(--radius) 0 0; transition: height var(--t-slow) ease-out; animation: rise var(--t-slow) ease-out; }
+.col.hi .col-bar span { background: var(--im-primary); }
+.slider { width: 100%; margin: var(--sp2) 0 var(--sp1); accent-color: var(--im-primary); height: 32px; }
+details.mrow { border-bottom: 1px solid var(--im-line); }
+details.mrow:last-child { border-bottom: 0; }
+details.mrow summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 48px; cursor: pointer; }
+details.mrow summary::-webkit-details-marker { display: none; }
+.mrow-r { display: inline-flex; align-items: center; gap: var(--sp1); }
+.chev.down svg { transform: rotate(90deg); transition: transform var(--t-mid) ease-out; }
+details[open] .chev.down svg { transform: rotate(-90deg); }
+.mrow-body { padding: 0 0 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; animation: fade var(--t-mid) ease-out; }
+.toast { position: absolute; left: var(--sp2); right: var(--sp2); bottom: 136px; background: var(--im-text); color: var(--im-white); border-radius: var(--radius); padding: 12px var(--sp2); font-size: var(--fs-caption); line-height: var(--lh-caption); opacity: 0; transform: translateY(8px); transition: opacity var(--t-mid) ease-out, transform var(--t-mid) ease-out; pointer-events: none; z-index: 35; }
+.toast.show { opacity: 1; transform: none; }
+.link { background: none; border: 0; color: var(--im-primary); font-size: var(--fs-caption); text-decoration: underline; cursor: pointer; padding: 0 2px; }
+@keyframes rise { from { height: 0; } }
 </style>
+<script>/* assets/cards (build) */
+window.CARD_IMAGES = {};
+</script>
 </head>
 <body>
 <div class="phone" id="phone">
-  <header>
-    <div class="brand" id="brand"></div>
-    <div class="personas" id="personas"></div>
-    <div class="demo" id="demo"></div>
-  </header>
+  <div id="top"></div>
   <div id="banners"></div>
   <main id="main"></main>
+  <div id="cta"></div>
   <nav class="tabs" id="tabs"></nav>
+  <div class="menu" id="menu"></div>
   <div class="mock" id="mock" style="display:none"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="sheet-bg" id="sheetBg"></div>
-  <div class="sheet" id="sheet"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 </div>
 
 <script>/* rules/cards.js */
@@ -1780,6 +1946,20 @@ window.ASSUMPTIONS = {
       "editable_by": ["planner"],
       "ui": { "screen": "planner", "control": "number", "min": 0, "max": 1, "step": 0.05 },
       "note": "순혜택(연회비 제외) 중 가정분 비중이 이 값 이상이면 표시"
+    },
+    {
+      "key": "checkout_suggest_exclude_categories", "label": "결제 전 비교 가맹점 추천에서 뺄 업종",
+      "value": ["TRANSIT", "UTILITY", "TELECOM", "APT_MGMT", "INSURANCE", "TAX", "FEE", "SOCIAL_INS"], "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "json" },
+      "note": "후불교통·공과금·자동납부처럼 결제 시점에 카드를 고르지 않는 업종은 S1-3 추천 칩에서 뺀다 (12-08 화면 다듬기)"
+    },
+    {
+      "key": "checkout_suggest_count", "label": "결제 전 비교 가맹점 추천 개수",
+      "value": 5, "unit": "개", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 10 },
+      "note": "S1-3 자주 쓴 가맹점 칩 개수"
     },
     {
       "key": "demo_asof", "label": "시연 기준일",
@@ -29500,6 +29680,8 @@ window.COPY = {
     "short_expected": { "text": "이대로면 이번 달 실적이 {shortfall}원 부족할 것으로 예상돼요", "where": "S1-1 카드 게이지 상태" },
     "no_requirement": { "text": "전월 실적 조건이 없는 카드예요", "where": "S1-1, S2-3" },
     "RULE_UNSUPPORTED": { "text": "아직 계산하지 못하는 조건이 있어 일부 혜택을 계산에서 뺐어요", "where": "카드 단위 안내" },
+    "TAX_PAY_TYPE_UNKNOWN": { "text": "결제수단(신용·체크)을 알 수 없어 공제 분류를 보류했어요", "where": "S3-1 판단 보류 목록" },
+    "TAX_CLASS_UNDETERMINED": { "text": "공제 분류(전통시장 등)를 확인할 수 없어 보류했어요", "where": "S3-1 판단 보류 목록" },
     "CALC_ERROR": { "text": "이 카드는 지금 계산할 수 없어요. 다른 카드는 정상적으로 계산했어요", "where": "카드 단위 오류" },
     "NO_RULE_FOR_PRODUCT": { "text": "이 카드의 규칙이 아직 준비되지 않았어요", "where": "카드 단위 오류" },
     "SCHEMA_MISMATCH": { "text": "데이터 형식 버전이 맞지 않아 마지막으로 정상 확인된 데이터로 보여드려요 ({file})", "where": "상단 경고 배너" },
@@ -29547,6 +29729,23 @@ window.COPY = {
     "TAX_THRESHOLD": { "text": "총급여 {income}원 × {rate} = 공제 문턱 {value}원", "where": "S3-3 근거" },
     "TAX_CLASS_SUM": { "text": "{class} 사용액 {amount}원 × {rate} = {value}원", "where": "S3-3 근거" },
     "TAX_LIMIT": { "text": "공제 한도 {limit}원 (도달 여부: {hit})", "where": "S3-3 근거" }
+  },
+
+  "annual_item": {
+    "monthly_benefit": { "text": "카드 혜택 (연간 환산)", "where": "S2-3 연간 항목, ANNUAL_ITEM {item}" },
+    "mileage": { "text": "마일리지 (원화 환산)", "where": "S2-3 연간 항목" },
+    "voucher": { "text": "바우처", "where": "S2-3 연간 항목" },
+    "lounge": { "text": "공항 라운지", "where": "S2-3 연간 항목" },
+    "annual_fee": { "text": "연회비", "where": "S2-3 연간 항목" }
+  },
+
+  "assumption_value": {
+    "floor": { "text": "원 미만 버림", "where": "근거 보기 가정값 (rounding)" },
+    "round": { "text": "반올림", "where": "근거 보기 가정값 (rounding)" },
+    "ceil": { "text": "올림", "where": "근거 보기 가정값 (rounding)" },
+    "domestic_unless_lounge": { "text": "국내전용 (라운지를 쓰면 해외겸용)", "where": "근거 보기 가정값 (card_brand_policy)" },
+    "domestic": { "text": "국내전용", "where": "근거 보기 가정값 (card_brand_policy)" },
+    "international": { "text": "해외겸용", "where": "근거 보기 가정값 (card_brand_policy)" }
   },
 
   "assumption_source": {
@@ -29682,6 +29881,108 @@ window.COPY = {
     "common.certainty_unknown": { "text": "판단 보류", "where": "근거 보기 단계별 표시" },
     "common.assumptions_title": { "text": "이 계산에 쓴 가정", "where": "근거 보기 창 아래" },
     "common.back": { "text": "← 뒤로", "where": "S1-2~S1-4 상단" },
+    "app.greeting": { "text": "{name}님", "where": "머리 왼쪽 (ui_guide 5장)" },
+    "app.persona_switch": { "text": "시연 고객", "where": "머리 오른쪽 위 드롭다운" },
+    "common.assumption_hint_plain": { "text": "{label} 가정 (바꿀 수 있음)", "where": "근거 보기, 값을 한 줄로 보여 주기 어려운 가정" },
+    "common.assumed_included": { "text": "가정 {amount}원 포함", "where": "가정이 섞인 금액 아래 한 줄 + ⓘ (ui_guide 4장)" },
+    "common.back_label": { "text": "뒤로", "where": "상세 상단 바 뒤로 아이콘의 읽기용 이름" },
+    "card.type_credit": { "text": "신용", "where": "카드 앞면, 카드 상세" },
+    "card.type_check": { "text": "체크", "where": "카드 앞면, 카드 상세" },
+    "s2_2.list_title": { "text": "연간 예상 순혜택 순위", "where": "S2-2 목록 제목" },
+    "s2_2.assumption_row": { "text": "{label} {value}{unit}", "where": "S2-2·S2-3 가정 바꾸기 행의 현재값" },
+    "s2_3.summary_sub": { "text": "{type} · 연회비 {fee}원", "where": "S2-3 카드 이름 아래" },
+    "s2_3.breakdown_title": { "text": "어떻게 계산했나요", "where": "S2-3 연간 항목 표" },
+    "s2_3.legend_confirmed": { "text": "확정 {amount}원", "where": "S2-3 확정·가정 막대 범례" },
+    "s2_3.legend_assumed": { "text": "가정 {amount}원", "where": "S2-3 확정·가정 막대 범례" },
+    "s2_3.net_total": { "text": "연간 예상 순혜택", "where": "S2-3 연간 항목 표 합계 행" },
+    "s2_3.period": { "text": "{from} ~ {to} 소비 기준", "where": "S2-3 월별 시뮬레이션 제목 옆" },
+    "s2_3.month": { "text": "{month}월", "where": "S2-3 월별 표" },
+    "s2_3.tier": { "text": "전월 {min} 이상 구간", "where": "S2-3 월별 표 (구간 이름 대신)" },
+    "s2_3.tier_none": { "text": "실적 조건 없음", "where": "S2-3 월별 표 (구간 최소 0원)" },
+    "s2_3.assumptions_sheet_title": { "text": "가정 바꾸기", "where": "가정 바꾸기 바텀시트 제목" },
+    "common.weekdays": { "text": "일,월,화,수,목,금,토", "where": "거래내역 날짜 머리 (요일)" },
+    "common.date_head": { "text": "{month}월 {day}일 ({weekday})", "where": "거래내역 날짜 머리" },
+    "common.count": { "text": "{count}건", "where": "탭·목록 건수" },
+    "common.ok": { "text": "확인", "where": "단일 확인 버튼" },
+    "badge.met": { "text": "충족 완료", "where": "S1-1·S1-2 상태 배지 (state met)" },
+    "badge.on_track": { "text": "충족 예상", "where": "S1-1·S1-2 상태 배지 (state on_track, 옮긴 뒤 예상)" },
+    "badge.short_expected": { "text": "{amount} 부족 예상", "where": "S1-1·S1-2 상태 배지 (state short_expected, 만 원 표기)" },
+    "badge.no_requirement": { "text": "실적 조건 없음", "where": "S1-1 상태 배지" },
+    "badge.cap_hit": { "text": "한도 도달", "where": "S1-2 영역별 한도 막대" },
+    "s1_1.notice_short": { "text": "{card} 실적 {amount} 부족 예상", "where": "S1-1 맨 위 안내 카드 (가장 중요한 상태 한 줄)" },
+    "s1_1.notice_all_met": { "text": "이번 달 모든 카드 실적 충족 완료", "where": "S1-1 맨 위 안내 카드" },
+    "s1_1.notice_applied": { "text": "{card} 실적 충족 예상", "where": "S1-1 맨 위 안내 카드 (옮기기 후)" },
+    "s1_1.notice_applied_sub": { "text": "{merchant} {amount}원을 옮긴 경우의 예상이에요 (시연)", "where": "S1-1 맨 위 안내 카드 아래 줄" },
+    "s1_1.notice_short_sub": { "text": "결제 전에 어느 카드가 유리한지 비교해 보세요", "where": "S1-1 맨 위 안내 카드 아래 줄" },
+    "s1_1.row_progress": { "text": "{recognized} / {target}", "where": "S1-1 카드 줄 게이지 아래 (만 원 표기)" },
+    "s1_1.row_forecast": { "text": "평소처럼 쓰면 월말 {forecast}", "where": "S1-1 카드 줄 (충족 전 카드만, 만 원 표기)" },
+    "s1_1.row_applied": { "text": "{merchant} 옮긴 뒤 월말 {forecast}", "where": "S1-1 카드 줄 (옮기기 후, 만 원 표기)" },
+    "s1_2.recognized_line": { "text": "{month}월 인정 실적", "where": "S1-2 실적 요약 제목" },
+    "s1_2.legend_recognized": { "text": "인정 {amount}원", "where": "S1-2 게이지 범례" },
+    "s1_2.legend_target": { "text": "목표 {amount}원", "where": "S1-2 게이지 범례" },
+    "s1_2.legend_forecast": { "text": "월말 예상 {amount}원", "where": "S1-2 게이지 범례" },
+    "s1_2.caps_title": { "text": "혜택 영역별 한도", "where": "S1-2 영역별 한도 막대" },
+    "s1_2.cap_value": { "text": "{used} / {cap}원", "where": "S1-2 영역별 한도 막대 오른쪽" },
+    "s1_2.cap_none": { "text": "{used}원 · 한도 없음", "where": "S1-2 영역별 한도 막대 오른쪽" },
+    "s1_2.card_cap": { "text": "카드 전체 월 한도", "where": "S1-2 영역별 한도 맨 아래" },
+    "s1_2.group_cap": { "text": "{group} 통합 한도", "where": "S1-2 영역별 한도 (cap_group, 묶인 영역 이름)" },
+    "s1_2.group_more": { "text": "{first} 외 {count}", "where": "S1-2 통합 한도 이름이 길 때" },
+    "s1_2.cap_in_group": { "text": "{used}원 · 통합 한도 적용", "where": "S1-2 영역별 한도 (자기 한도 없이 묶음 한도만 있는 영역)" },
+    "s1_2.all_merchants": { "text": "전 가맹점", "where": "S1-2·S2-3 업종 없는 혜택 영역" },
+    "s1_2.tx_title": { "text": "{month}월 결제 내역", "where": "S1-2 거래내역 제목" },
+    "s1_2.tab_recognized": { "text": "인정", "where": "S1-2 거래내역 탭" },
+    "s1_2.tab_excluded": { "text": "제외", "where": "S1-2 거래내역 탭" },
+    "s1_2.tab_pending": { "text": "판단 보류", "where": "S1-2 거래내역 탭" },
+    "s1_2.tx_empty": { "text": "해당하는 결제가 없어요", "where": "S1-2 거래내역 빈 탭" },
+    "s1_2.pending_reason": { "text": "업종 미분류 · 실적에는 가정으로 인정", "where": "S1-2 판단 보류 탭 거래 아래 줄" },
+    "s1_3.where": { "text": "어디서 결제하나요?", "where": "S1-3 가맹점 입력 제목" },
+    "s1_3.merchant_placeholder": { "text": "가맹점 이름 직접 입력", "where": "S1-3 가맹점 입력칸" },
+    "s1_3.how_much": { "text": "얼마를 결제하나요?", "where": "S1-3 금액 입력 제목" },
+    "s1_3.quick_add": { "text": "+{amount}", "where": "S1-3 빠른 금액 버튼 (만 원 표기)" },
+    "s1_3.clear": { "text": "지우기", "where": "S1-3 금액 지우기" },
+    "s1_3.what_money": { "text": "어떤 돈인가요?", "where": "S1-3 모드 토글 제목" },
+    "s1_3.mode_shift_short": { "text": "원래 쓸 돈", "where": "S1-3 모드 토글" },
+    "s1_3.mode_extra_short": { "text": "실적 채우려고 더 쓰는 돈", "where": "S1-3 모드 토글" },
+    "s1_4.result_title": { "text": "비교 결과", "where": "S1-4 상단 바" },
+    "s1_4.purchase_line": { "text": "{merchant} {amount}원", "where": "S1-4 맨 위 결제 정보" },
+    "s1_4.best_is": { "text": "{card_name}가 가장 유리해요", "where": "S1-4 결론 (옮기기)" },
+    "s1_4.receipt_title": { "text": "왜 이 금액인가요", "where": "S1-4 영수증 제목" },
+    "s1_4.other_cards": { "text": "다른 보유 카드", "where": "S1-4 나머지 카드 줄" },
+    "s1_4.move_to": { "text": "{card_name}로 옮기기", "where": "S1-4 주 버튼" },
+    "s1_4.toast_moved": { "text": "{merchant} 결제를 {card_name}로 옮겼어요 (시연)", "where": "옮기기 토스트" },
+    "s1_4.toast_kept": { "text": "지금 카드 그대로 결제하기로 했어요 (시연)", "where": "그대로 토스트" },
+    "s1_4.recompare": { "text": "다시 비교하기", "where": "S1-4 더 쓰는 돈 모드 버튼" },
+    "s2_2.reason": { "text": "{categories}에서 가장 많이 받아요", "where": "S2-2 목록 줄 아래 한 줄 이유 (by_category 상위 2개)" },
+    "s2_3.by_category_title": { "text": "업종별 예상 혜택 (연간)", "where": "S2-3 업종별 막대" },
+    "s3_1.hero": { "text": "지금까지 예상 소득공제", "where": "S3-1 맨 위 큰 숫자 제목" },
+    "s3_1.passed": { "text": "공제 문턱 넘었어요", "where": "S3-1 배지 (threshold_passed)" },
+    "s3_1.not_passed": { "text": "아직 공제 문턱 전이에요", "where": "S3-1 배지" },
+    "s3_1.threshold_label": { "text": "문턱 {amount}", "where": "S3-1 게이지 문턱선 라벨 (만 원 표기)" },
+    "s3_1.by_method": { "text": "결제수단별 사용액", "where": "S3-1 가로 누적 막대" },
+    "s3_1.rate_chip": { "text": "공제율 {rate}", "where": "S3-1 범례 칩" },
+    "s3_1.pending_title": { "text": "판단 보류 결제", "where": "S3-1 판단 보류 바텀시트 제목" },
+    "s3_1.one_line": { "text": "{year}년 귀속 기준 예상액 · 실제 공제는 홈택스에서 확인", "where": "S3-1 아래 한 줄 (S3-3)" },
+    "s3_1.go_scenario_sub": { "text": "체크카드로 결제하면 {delta}", "where": "S3-1 → S3-2 진입 줄 (만 원 표기)" },
+    "s3_2.headline": { "text": "체크카드로 결제하면", "where": "S3-2 맨 위 결론 첫 줄 (아래 줄에 증감 큰 숫자)" },
+    "s3_2.slider_label": { "text": "남은 12월 예상 결제액", "where": "S3-2 슬라이더" },
+    "s3_2.app_title": { "text": "남은 12월 결제", "where": "S3-2 상단 바" },
+    "s3_3.basis_button": { "text": "계산 기준", "where": "S3-1 아래 계산 기준 ⓘ" },
+    "s3_3.title": { "text": "계산 기준", "where": "S3-3 바텀시트 제목" },
+    "s3_3.rates_title": { "text": "결제수단별 공제율", "where": "S3-3" },
+    "s3_3.limits_title": { "text": "공제 한도", "where": "S3-3" },
+    "s3_3.base_limit": { "text": "기본 한도 (총급여 {income} 이하, 자녀 {children}명)", "where": "S3-3 한도 표" },
+    "s3_3.base_limit_over": { "text": "기본 한도 (총급여 {income} 초과, 자녀 {children}명)", "where": "S3-3 한도 표" },
+    "s3_3.extra_limit": { "text": "추가 한도 (총급여 {income} 이하, {classes})", "where": "S3-3 한도 표" },
+    "s3_3.extra_limit_over": { "text": "추가 한도 (총급여 {income} 초과, {classes})", "where": "S3-3 한도 표" },
+    "s3_3.order_title": { "text": "문턱 계산 순서", "where": "S3-3" },
+    "s3_3.order_note": { "text": "총급여의 {rate}까지는 공제가 없고, 이 문턱은 아래 순서대로 먼저 채워요. 공제율이 낮은 결제부터 문턱을 채우므로 공제율이 높은 결제가 공제에 더 많이 반영돼요", "where": "S3-3" },
+    "s3_3.assumptions_title": { "text": "가정", "where": "S3-3" },
+    "s3_3.rules_temporary": { "text": "공제율·한도는 임시 설정값이에요 (rules/tax.js, 확인 전)", "where": "S3-3 맨 아래" },
+    "s3_3.pool_credit": { "text": "신용카드", "where": "S3-3 문턱 순서" },
+    "s3_3.pool_check_cash": { "text": "체크카드·현금영수증", "where": "S3-3 문턱 순서" },
+    "s3_3.pool_culture": { "text": "문화체육", "where": "S3-3 문턱 순서" },
+    "s3_3.pool_market_transit": { "text": "전통시장·대중교통", "where": "S3-3 문턱 순서" },
+    "s2_4.demo_note": { "text": "시연용이라 실제로 신청되지 않아요", "where": "S2-4 버튼 아래" },
     "s1_1.month_title": { "text": "{month}월 카드 실적", "where": "S1-1 카드 제목 (기획안 14쪽 ①)" },
     "s1_1.gauge_text": { "text": "{recognized}원 / {target}원", "where": "S1-1 게이지 위 큰 숫자" },
     "s1_1.forecast_text": { "text": "평소처럼 쓰면 월말 {forecast}원", "where": "S1-1 게이지 아래" },
@@ -29715,6 +30016,27 @@ window.COPY = {
     "s3_1.eligible": { "text": "공제 대상 사용액", "where": "S3-1 게이지" },
     "s3_1.deduction_now": { "text": "지금까지 예상 소득공제액", "where": "S3-1" },
     "s3_2.base_note": { "text": "남은 12월 {amount}원을 결제한다고 가정한 시나리오예요", "where": "S3-2 상단" }
+  }
+};
+
+</script>
+<script>/* ui/card_faces.js */
+window.CARD_FACES = {
+  "schema_version": "1.0",
+  "note": "화면 전용 카드 앞면 설정 (docs/ui_guide.md 6장). 실제 카드 디자인이 아니라 구분용 가상 색이다. from/to: 그라데이션 색, text: light|dark (글자색), short: 앞면 아래 짧은 이름, image: 개발 중 쓸 이미지 경로(없으면 null). 전달본에서는 assets/cards/<product_code>.png가 있으면 build.py가 자동으로 넣는다.",
+  "default": { "from": "#076B54", "to": "#55C888", "text": "light", "short": "iM CARD", "image": null },
+  "cards": {
+    "IM_A_CHECK":         { "from": "#1E8C77", "to": "#55C888", "text": "light", "short": "A CHECK", "image": null },
+    "IM_KPASS_CREDIT":    { "from": "#1F3A93", "to": "#3E7BD6", "text": "light", "short": "K-PASS", "image": null },
+    "IM_KPASS_CHECK":     { "from": "#3E7BD6", "to": "#86B8F0", "text": "light", "short": "K-PASS CHECK", "image": null },
+    "IM_TRAVEL":          { "from": "#0B4F6C", "to": "#20A4C9", "text": "light", "short": "TRAVEL", "image": null },
+    "IM_LIVING":          { "from": "#C8644A", "to": "#F2B880", "text": "light", "short": "LIVING", "image": null },
+    "IM_UNTACT":          { "from": "#3D2C8D", "to": "#8E7DBE", "text": "light", "short": "UntacT", "image": null },
+    "IM_DDOKDI_CHECK":    { "from": "#F4C95D", "to": "#F7E3A1", "text": "dark",  "short": "DDOKDI", "image": null },
+    "IM_Z_CHECK":         { "from": "#22352E", "to": "#4A5D56", "text": "light", "short": "Z CHECK", "image": null },
+    "IM_SKYPASS_V2_GOLD": { "from": "#8C6A2F", "to": "#D4AF6A", "text": "light", "short": "SKYPASS GOLD", "image": null },
+    "IM_MODU_GREEN":      { "from": "#2D6A4F", "to": "#74C69D", "text": "light", "short": "GREEN", "image": null },
+    "IM_ZENITH":          { "from": "#111614", "to": "#3A4440", "text": "light", "short": "ZENITH", "image": null }
   }
 };
 
@@ -31010,7 +31332,13 @@ window.COPY = {
     return { credit: 0, check: 0, cash_receipt: 0, culture: 0, market: 0, transit: 0, excluded: 0, undetermined: 0 };
   }
 
-  function addTaxUsage(usage, pending, txns, year, ctx, income, yr) {
+  // items(선택): 판단 보류 거래 목록을 모을 배열 (12-08 보완, calcYearEndTax.pending_items)
+  function addTaxUsage(usage, pending, txns, year, ctx, income, yr, items) {
+    function hold(t, reason) {
+      pending.count += 1;
+      pending.amount += t.amount;
+      if (items) items.push({ approval_id: t.approval_id, card_id: t.card_id, dtime: t.dtime, merchant_name: t.merchant_name || null, amount: t.amount, reason_code: reason });
+    }
     txns.forEach(function (t) {
       if (!t.dtime || t.dtime.slice(0, 4) !== year || t.amount <= 0 || !observable(t, ctx)) return;
       var cls = taxClassOf(t, ctx, income, yr);
@@ -31019,17 +31347,13 @@ window.COPY = {
         else if (t.pay_type === "check") usage.check += t.amount;
         else {
           usage.undetermined += t.amount;
-          pending.count += 1;
-          pending.amount += t.amount;
+          hold(t, "TAX_PAY_TYPE_UNKNOWN");
         }
         return;
       }
       var key = CLASS_KEY[cls] || "undetermined";
       usage[key] += t.amount;
-      if (key === "undetermined") {
-        pending.count += 1;
-        pending.amount += t.amount;
-      }
+      if (key === "undetermined") hold(t, "TAX_CLASS_UNDETERMINED");
     });
   }
 
@@ -31096,7 +31420,9 @@ window.COPY = {
       var children = customer.profile.children || 0;
       var usage = emptyUsage();
       var pending = { count: 0, amount: 0 };
-      addTaxUsage(usage, pending, normalize(customer, ctx).txns, ty.year, ctx, income, yr);
+      var pendingItems = [];
+      addTaxUsage(usage, pending, normalize(customer, ctx).txns, ty.year, ctx, income, yr, pendingItems);
+      pendingItems.sort(byDtime);
       var r = taxCompute(usage, income, children, yr);
       var b = [basis("TAX_THRESHOLD", r.threshold, "confirmed", { income: income, rate: yr.threshold_rate })];
       Object.keys(r.raw_by_class).forEach(function (c) {
@@ -31109,10 +31435,12 @@ window.COPY = {
         threshold: r.threshold,
         usage: usage,
         usage_eligible: r.usage_eligible,
+        threshold_passed: r.usage_eligible >= r.threshold,
         threshold_fill: r.threshold_fill,
         deduction: r.deduction,
         limits: r.limits,
         pending: pending,
+        pending_items: pendingItems,
         rules_status: yr.status || null,
         assumptions_used: [],
         basis: b,
@@ -31123,7 +31451,30 @@ window.COPY = {
     }
   }
 
-  function taxScenarios(customer, ctx) {
+  // opts.remaining_amount(선택, 12-08 보완): 각 시나리오 결제 합계를 이 금액으로 비례 조정 (가맹점 구성은 그대로).
+  // 거래별 금액은 버림하고 남는 원은 마지막 거래에 더해 합계를 정확히 맞춘다.
+  function scaleScenario(s, total) {
+    var list = s.approvals || [];
+    var sum = 0;
+    list.forEach(function (a) {
+      sum += a.approved_amt || 0;
+    });
+    var out = { scenario_id: s.scenario_id, approvals: [] };
+    if (!list.length || sum <= 0 || total <= 0) return out;
+    var given = 0;
+    list.forEach(function (a, i) {
+      var c = {};
+      Object.keys(a).forEach(function (k) {
+        c[k] = a[k];
+      });
+      c.approved_amt = i === list.length - 1 ? total - given : Math.floor(((a.approved_amt || 0) * total) / sum);
+      given += c.approved_amt;
+      if (c.approved_amt > 0) out.approvals.push(c);
+    });
+    return out;
+  }
+
+  function taxScenarios(customer, ctx, opts) {
     try {
       ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
       var ty = taxYear(ctx);
@@ -31136,7 +31487,9 @@ window.COPY = {
       addTaxUsage(baseUsage, basePending, normalize(customer, ctx).txns, ty.year, ctx, income, yr);
       var baseR = taxCompute(baseUsage, income, children, yr);
       var first = null;
-      var list = (customer.scenarios || []).map(function (s) {
+      var remaining = opts && typeof opts.remaining_amount === "number" ? Math.max(0, Math.floor(opts.remaining_amount)) : null;
+      var list = (customer.scenarios || []).map(function (s0) {
+        var s = remaining === null ? s0 : scaleScenario(s0, remaining);
         var u = {};
         Object.keys(baseUsage).forEach(function (k) {
           u[k] = baseUsage[k];
@@ -31159,7 +31512,7 @@ window.COPY = {
           usage_added: added
         };
       });
-      return { ok: true, feature: "tax_scenarios", persona_id: customer.persona_id, year: ty.year, base_total: baseR.deduction.total, scenarios: list, basis: [], warnings: schemaWarnings(ctx) };
+      return { ok: true, feature: "tax_scenarios", persona_id: customer.persona_id, year: ty.year, base_total: baseR.deduction.total, remaining_amount: remaining, scenarios: list, basis: [], warnings: schemaWarnings(ctx) };
     } catch (e) {
       return err("CALC_ERROR", { message: String(e && e.message) });
     }
@@ -31229,6 +31582,12 @@ window.COPY = {
 
       var monthly = [];
       var benefitSum = amt(), milesSum = 0, recSum = 0, metMonths = 0;
+      // 업종별 혜택 (12-08 보완): 혜택 영역(benefit)의 category로 묶음. 마일은 items.mileage로 따로
+      var catSum = {}, catOrder = [];
+      var benefitCat = {};
+      (rule.benefits || []).forEach(function (bn) {
+        if (bn.benefit_type !== "mileage") benefitCat[bn.id] = bn.category || "ALL";
+      });
       var lounge = rule.lounge || null;
       var unmodeled = (rule.unmodeled || []).slice();
       months.forEach(function (m) {
@@ -31246,6 +31605,13 @@ window.COPY = {
         var hits = [];
         Object.keys(core.by_benefit).forEach(function (k) {
           if (core.by_benefit[k].cap_hit) hits.push(k);
+          var cat = benefitCat[k];
+          if (!cat) return;
+          if (!catSum[cat]) {
+            catSum[cat] = amt();
+            catOrder.push(cat);
+          }
+          catSum[cat] = amtAdd(catSum[cat], core.by_benefit[k].amount);
         });
         Object.keys(core.by_group).forEach(function (k) {
           if (core.by_group[k].cap_hit) hits.push(k);
@@ -31262,6 +31628,13 @@ window.COPY = {
       var factor = 12 / months.length;
       var items = {};
       items.monthly_benefit = { confirmed: Math.floor(benefitSum.confirmed * factor + 1e-9), assumed: Math.floor(benefitSum.assumed * factor + 1e-9) };
+      var byCategory = catOrder.map(function (cat) {
+        return { category: cat, amount: { confirmed: Math.floor(catSum[cat].confirmed * factor + 1e-9), assumed: Math.floor(catSum[cat].assumed * factor + 1e-9) } };
+      }).filter(function (x) {
+        return amtTotal(x.amount) > 0;
+      }).sort(function (x, y) {
+        return amtTotal(y.amount) - amtTotal(x.amount) || (x.category < y.category ? -1 : 1);
+      });
       var mileValue = 0;
       if (milesSum || (rule.benefits || []).some(function (b) { return b.benefit_type === "mileage"; })) mileValue = used.add(ctx, "mile_value_krw") || 0;
       items.mileage = amt(0, Math.floor(milesSum * factor * mileValue + 1e-9));
@@ -31315,6 +31688,7 @@ window.COPY = {
         brand_used: brand,
         annual_net: net,
         items: items,
+        by_category: byCategory,
         assumption_ratio: Math.round(ratio * 100) / 100,
         high_assumption: ratio >= hi,
         monthly: monthly,
@@ -31381,6 +31755,42 @@ window.COPY = {
   // ====================================================================
   // 내보내기
   // ====================================================================
+  // ====================================================================
+  // 7) frequentMerchants — 결제 전 비교 입력의 가맹점 추천 칩 (12-08 보완)
+  //    기준일까지 관측된 승인 거래를 가맹점별로 세어 건수 → 금액 → 이름 순. 제외 업종·개수는 assumptions.
+  // ====================================================================
+  function frequentMerchants(customer, ctx) {
+    try {
+      ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
+      var exclude = aval(ctx, "checkout_suggest_exclude_categories") || [];
+      var limit = aval(ctx, "checkout_suggest_count") || 0;
+      var by = {}, order = [];
+      normalize(customer, ctx).txns.forEach(function (t) {
+        if (t.is_scenario || !observable(t, ctx) || !t.merchant_name || t.amount <= 0) return;
+        if (exclude.indexOf(t.category.code) >= 0) return;
+        if (!by[t.merchant_name]) {
+          by[t.merchant_name] = { merchant_name: t.merchant_name, category: t.category.code, count: 0, amount: 0, last_amount: 0, last_dtime: "" };
+          order.push(t.merchant_name);
+        }
+        var m = by[t.merchant_name];
+        m.count += 1;
+        m.amount += t.amount;
+        if (t.dtime >= m.last_dtime) {
+          m.last_dtime = t.dtime;
+          m.last_amount = t.amount;
+        }
+      });
+      var list = order.map(function (k) {
+        return by[k];
+      }).sort(function (x, y) {
+        return y.count - x.count || y.amount - x.amount || (x.merchant_name < y.merchant_name ? -1 : 1);
+      }).slice(0, limit);
+      return { ok: true, feature: "frequent_merchants", persona_id: customer.persona_id, merchants: list, warnings: schemaWarnings(ctx) };
+    } catch (e) {
+      return err("CALC_ERROR", { message: String(e && e.message) });
+    }
+  }
+
   var Engine = {
     schema_version: SCHEMA_VERSION,
     normalize: normalize,
@@ -31394,6 +31804,7 @@ window.COPY = {
     recommendCards: recommendCards,
     calcYearEndTax: calcYearEndTax,
     taxScenarios: taxScenarios,
+    frequentMerchants: frequentMerchants,
     _internal: { weakest: weakest, addMonths: addMonths, normalizeScenario: normalizeScenario }
   };
 
@@ -31409,10 +31820,12 @@ window.COPY = {
 (function () {
   "use strict";
   // 화면은 계산하지 않는다: 엔진 결과를 읽어 문구(copy.js)와 함께 표시만 한다.
-  // 예외는 아래 DISPLAY 구역의 표시 형식 함수뿐이다 (질문 Q23 결정: 확정+가정 합계, 게이지 폭 %).
+  // 예외는 아래 DISPLAY 구역의 표시 형식 함수뿐이다 (Q23 (a): 확정+가정 합계, 만 원 표기, 막대 폭 %).
+  // 모양 기준: docs/ui_guide.md
 
   var C = window.COPY;
   var E = window.Engine;
+  var FACES = window.CARD_FACES || { "default": { from: "#076B54", to: "#55C888", text: "light", short: "iM CARD" }, cards: {} };
   var DEMO = {
     asof: "2026-12-15T23:59:59",           // 시연 기준일 (assumptions demo_asof와 같음)
     checkout_dtime: "2026-12-16T12:00:00",  // 결제 전 비교의 '지금 결제' 시각
@@ -31422,7 +31835,23 @@ window.COPY = {
       { merchant_name: "이마트 칠곡점", amount: 40000 },
       { merchant_name: "스타벅스 동성로점", amount: 12000 }
     ],
-    mile_values: [0, 15, 30]
+    mile_values: [0, 15, 30],
+    rec_top: 3,
+    rec_reason_top: 2,        // S2-2 한 줄 이유에 쓰는 상위 업종 수
+    slider_max: 1500000,      // S3-2 남은 12월 예상 결제액 슬라이더 (입력 범위)
+    slider_step: 50000,
+    toast_ms: 2400
+  };
+
+  // ---------------------------------------------------------------- 아이콘 (인라인 SVG, ui_guide 7장)
+  function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; }
+  var ICON = {
+    card: svg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>'),
+    star: svg('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'),
+    receipt: svg('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+    info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/>'),
+    chevron: svg('<path d="M9 6l6 6-6 6"/>'),
+    back: svg('<path d="M15 5l-7 7 7 7"/>')
   };
 
   // ---------------------------------------------------------------- DISPLAY (표시 형식만)
@@ -31431,8 +31860,16 @@ window.COPY = {
   }
   function num(n) { return Number(n || 0).toLocaleString("ko-KR"); }
   function signed(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + num(Math.abs(n)); }
+  function won(n, sign) { return (sign ? signed(n) : (n < 0 ? "−" + num(-n) : num(n))) + "원"; }   // 상세·근거: 원 단위
+  function man(n) {                                                                                  // 목록: 만 원 단위
+    n = Number(n || 0);
+    var a = Math.abs(n), s = n < 0 ? "−" : "";
+    if (a < 10000) return s + num(a) + "원";
+    var v = Math.round(a / 1000) / 10;
+    return s + v.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "만 원";
+  }
   function amtTotal(a) { return a ? (a.confirmed || 0) + (a.assumed || 0) : 0; } // Q23: 표시용 합계
-  function pct(part, whole) { return whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0; } // 게이지 폭
+  function pct(part, whole) { return whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0; } // 막대 폭
   function t(key, params) {
     var e = C.ui[key] || C.state[key];
     var text = e ? e.text : key;
@@ -31444,6 +31881,7 @@ window.COPY = {
       return fmtParam(k, params[k]);
     });
   }
+  function assumptionDef(key) { return (window.ASSUMPTIONS.assumptions || []).filter(function (a) { return a.key === key; })[0] || null; }
   function fmtParam(k, v) {
     if (typeof v === "number") {
       if ((k === "rate" || k === "threshold_rate") && v < 1) return (Math.round(v * 1000) / 10) + "%";
@@ -31455,30 +31893,42 @@ window.COPY = {
     if (k === "flag" && C.flag[v]) return C.flag[v].text;
     if (k === "method" && C.forecast_method[v]) return C.forecast_method[v].text;
     if (k === "source" && C.assumption_source[v]) return C.assumption_source[v].text;
+    if (k === "item" && C.annual_item && C.annual_item[v]) return C.annual_item[v].text;
+    if (k === "key" && assumptionDef(v)) return assumptionDef(v).label;
     if (typeof v === "object") return JSON.stringify(v);
     return String(v);
   }
-  // 금액 묶음 → "확정 ○원 (+ 가정 시 최대 ○원)" + "가정 포함"
-  function amtHtml(a, opts) {
-    opts = opts || {};
-    var sign = opts.signed ? signed : num;
-    var total = amtTotal(a);
-    var cls = opts.signed ? (total < 0 ? "neg" : "pos") : "";
-    if (!a || !a.assumed) return '<span class="' + cls + '">' + sign(total) + "원</span>";
-    var main = '<span class="' + cls + '">' + sign(total) + "원</span>" + badge(t("common.assumed_badge"), "warn");
-    var sub = '<div class="amt-sub">' + esc(fill(C.ui["common.amount_split"].text, { confirmed: sign(a.confirmed), total: sign(total) }).replace(/(\d)원/g, "$1원")) + "</div>";
-    return main + sub;
+  function badge(text, kind) { return '<span class="badge ' + (kind || "info") + '">' + esc(text) + "</span>"; }
+  function infoBtn(id) { return '<button class="info-btn" data-basis="' + id + '" aria-label="' + esc(t("common.show_basis")) + '">' + ICON.info + "</button>"; }
+  // "가정 ○원 포함 ⓘ" (ui_guide 4장). 가정분이 없으면 빈 문자열
+  function assumedLine(a, basisId) {
+    if (!a || !a.assumed) return "";
+    return '<div class="assumed-line">' + esc(t("common.assumed_included", { amount: a.assumed })) + (basisId ? infoBtn(basisId) : "") + "</div>";
   }
-  function pendingHtml(p) {
-    if (!p || !p.count) return "";
-    return '<div class="pending">' + esc(t("PENDING_EXISTS", { count: p.count, amount: p.amount })) + "</div>";
+  // 카드 앞면 (ui_guide 6장)
+  function cardFace(code, type, size) {
+    var f = (FACES.cards || {})[code] || FACES["default"];
+    var img = (window.CARD_IMAGES || {})[code] || f.image || null;
+    var typeText = t(type === "check" ? "card.type_check" : "card.type_credit");
+    return '<span class="face ' + size + (f.text === "dark" ? " dark" : "") + '" style="background:linear-gradient(135deg,' + esc(f.from) + "," + esc(f.to) + ')" aria-hidden="true">' +
+      (img ? '<img class="face-img" data-img="' + esc(img) + '" alt="">' : "") +
+      '<span class="face-brand">iM</span><span class="face-type">' + esc(typeText) + '</span><span class="chip"></span><span class="face-name">' + esc(f.short) + "</span></span>";
   }
-  function badge(text, kind) { return '<span class="badge ' + (kind || "") + '">' + esc(text) + "</span>"; }
-  function basisLink(id) { return ' <button class="link" data-basis="' + id + '">' + esc(t("common.show_basis")) + "</button>"; }
-  function sid(id) { return '<span class="sid">' + id + "</span>"; }
+  function loadFaceImages(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("img[data-img]"), function (im) {
+      im.onerror = function () { im.remove(); };   // 파일이 없으면 CSS 앞면으로
+      im.src = im.getAttribute("data-img");
+    });
+  }
 
   // ---------------------------------------------------------------- 엔진 호출 (실패 시 목업)
-  var state = { pid: "p1", tab: "my", s1: { view: "list", card_id: null, form: null, result: null, chosen: null }, mile: null, mockUsed: false, warnings: [] };
+  var state = {
+    pid: "p1", tab: "my", nav: null, menu: false, sheet: null,
+    s1: { view: "list", card_id: null, form: null, txTab: "rec", applied: null, pending_apply: null },
+    s2: { view: "list", code: null },
+    s3: { view: "main", remaining: null },
+    mile: null, mockUsed: false, warnings: []
+  };
   var BASIS = {}; // 근거 창에 넘길 묶음
   var basisSeq = 0;
   function keepBasis(title, list, used) {
@@ -31525,26 +31975,52 @@ window.COPY = {
     var k = (c.cards || []).filter(function (x) { return x.card_id === id; })[0];
     return k ? k.card_name : id;
   }
+  function ruleOf(code) { return ((window.CARD_RULES || {}).cards || []).filter(function (r) { return r.product_code === code; })[0] || null; }
 
   // ---------------------------------------------------------------- 공통 틀
-  function renderFrame() {
-    document.getElementById("brand").textContent = t("app.brand");
-    document.getElementById("demo").textContent = t("app.demo_notice", { asof: DEMO.asof.replace("T", " ") });
-    document.getElementById("personas").innerHTML = DEMO.personas.map(function (p) {
+  function renderTop(detailTitle) {
+    var top = document.getElementById("top");
+    if (detailTitle !== null) {
+      top.innerHTML = '<div class="appbar"><button class="icon-btn" data-back="1" aria-label="' + esc(t("common.back_label")) + '">' + ICON.back + '</button><div class="appbar-title">' + esc(detailTitle) + "</div></div>";
+      return;
+    }
+    var c = customer(state.pid);
+    top.innerHTML = '<header class="hdr"><div class="hdr-top"><span class="hdr-brand">' + esc(t("app.brand")) + '</span>' +
+      '<button class="persona-btn" data-menu="1" aria-haspopup="true">' + esc(t("app.persona_switch")) + " ▾</button></div>" +
+      '<div class="hdr-greet">' + esc(t("app.greeting", { name: c ? c.name : state.pid })) + "</div>" +
+      '<div class="hdr-note">' + esc(t("app.demo_notice", { asof: DEMO.asof.slice(0, 10) })) + "</div></header>";
+  }
+  function renderMenu() {
+    var m = document.getElementById("menu");
+    m.innerHTML = DEMO.personas.map(function (p) {
       var c = customer(p);
-      return '<button data-pid="' + p + '" class="' + (p === state.pid ? "on" : "") + '">' + esc(c ? c.name : p) + "</button>";
+      return '<button data-pid="' + p + '" class="' + (p === state.pid ? "on" : "") + '"><span>' + esc(c ? c.name : p) + "</span>" + (p === state.pid ? "✓" : "") + "</button>";
     }).join("");
-    document.getElementById("tabs").innerHTML = [["my", "tab.my_cards"], ["rec", "tab.recommend"], ["tax", "tab.tax"]].map(function (x) {
-      return '<button data-tab="' + x[0] + '" class="' + (state.tab === x[0] ? "on" : "") + '">' + esc(t(x[1])) + "</button>";
+    m.className = "menu" + (state.menu ? " open" : "");
+  }
+  function renderTabs(hidden) {
+    var el = document.getElementById("tabs");
+    el.style.display = hidden ? "none" : "flex";
+    el.innerHTML = [["my", "tab.my_cards", "card"], ["rec", "tab.recommend", "star"], ["tax", "tab.tax", "receipt"]].map(function (x) {
+      return '<button data-tab="' + x[0] + '" class="' + (state.tab === x[0] ? "on" : "") + '"' + (state.tab === x[0] ? ' aria-current="page"' : "") + ">" + ICON[x[2]] + "<span>" + esc(t(x[1])) + "</span></button>";
     }).join("");
   }
   function render() {
     state.mockUsed = false;
     state.warnings = [];
     BASIS = {};
-    renderFrame();
-    var html = state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : renderTax();
-    document.getElementById("main").innerHTML = html;
+    var view = state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : renderTax();
+    if (typeof view === "string") view = { html: view };
+    renderTop(view.title !== undefined ? view.title : null);
+    renderTabs(view.title !== undefined && !view.keepTabs);
+    renderMenu();
+    var cta = document.getElementById("cta");
+    cta.innerHTML = view.cta || "";
+    cta.className = view.cta ? "cta" : "";
+    var main = document.getElementById("main");
+    main.innerHTML = '<div class="screen ' + (state.nav || "") + '">' + view.html + "</div>";
+    loadFaceImages(main);
+    state.nav = null;
     var m = document.getElementById("mock");
     m.style.display = state.mockUsed ? "block" : "none";
     m.textContent = t("common.mock_badge");
@@ -31554,13 +32030,24 @@ window.COPY = {
       if (seen[k]) return false;
       return (seen[k] = true);
     }).map(function (w) { return '<div class="banner">' + esc(t(w.code, w.params)) + "</div>"; }).join("");
+    if (state.sheet === "mile") openMileSheet();
+    var sl = document.getElementById("s3slider");
+    if (sl) sl.addEventListener("input", function () { onSlider(+sl.value); });
+  }
+  var toastTimer = null;
+  function showToast(text) {
+    var el = document.getElementById("toast");
+    el.textContent = text;
+    el.className = "toast show";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = "toast"; }, DEMO.toast_ms);
   }
 
-  // ---------------------------------------------------------------- ① 내 카드
+  // ---------------------------------------------------------------- ① 내 카드 (ui_guide v1 적용)
   function renderMy() {
     var c = customer(state.pid);
     var cards = imCards(c);
-    if (!cards.length) return '<h2>' + esc(t("s1_1.title")) + '</h2><div class="card muted">' + esc(t("NO_RULE_FOR_PRODUCT")) + "</div>";
+    if (!cards.length) return { html: '<div class="t-title page-title">' + esc(t("s1_1.title")) + '</div><div class="panel t-caption">' + esc(t("NO_RULE_FOR_PRODUCT")) + "</div>" };
     if (state.s1.view === "detail") return renderS12(c);
     if (state.s1.view === "compare") return renderS13(c);
     if (state.s1.view === "result") return renderS14(c);
@@ -31569,93 +32056,208 @@ window.COPY = {
   function perfOf(card) { return call("calcPerformance", [card, txns(state.pid), month(), ctx()], "performance"); }
   function benOf(card) { return call("calcBenefit", [card, txns(state.pid), month(), ctx()], "benefit"); }
   function targetOf(p) { return p.tier ? (p.tier.next_min !== null && p.tier.next_min !== undefined ? p.tier.next_min : p.tier.current_min) : null; }
+  function cardOf(c, id) { return imCards(c).filter(function (k) { return k.card_id === id; })[0] || null; }
+  function shortName(name) { return String(name || "").replace(/^iM\s*/, "").replace(/\s*카드$/, ""); }
+  function applied(cardId) { return state.s1.applied && state.s1.applied.card_id === cardId ? state.s1.applied : null; }
 
-  function gaugeHtml(p) {
-    var target = targetOf(p);
-    var rec = amtTotal(p.recognized);
-    var fc = p.forecast ? p.forecast.month_end_recognized : null;
-    if (!target) return '<div class="muted">' + esc(t("s1_1.no_target")) + "</div>";
-    return '<div class="big">' + esc(t("s1_1.gauge_text", { recognized: rec, target: target })) + "</div>" +
-      '<div class="gauge"><div class="fill" style="width:' + pct(rec, target) + '%"></div>' +
-      (fc ? '<div class="fc" style="left:' + pct(fc, target) + '%" title="' + esc(t("s1_1.gauge_forecast")) + '"></div>' : "") + "</div>" +
-      (fc ? '<div class="muted">' + esc(t("s1_1.forecast_text", { forecast: fc })) + (p.forecast.method !== "ai" ? badge(t("SIMPLE_ESTIMATE"), "warn") : "") + "</div>" : "");
+  // 상태 배지 1개 (충족=ok, 부족 예상=warn, 그 밖=info). 옮기기 후에는 엔진의 perf_after.state를 쓴다
+  function perfBadge(p, ap) {
+    var st = ap ? ap.perf_after.state : p.state;
+    if (ap && st === "met") st = "on_track"; // 옮긴 경우는 아직 결제 전이므로 "충족 예상"
+    if (st === "met") return badge(t("badge.met"), "ok");
+    if (st === "on_track") return badge(t("badge.on_track"), "ok");
+    if (st === "short_expected") return badge(t("badge.short_expected", { amount: man(p.tier ? p.tier.shortfall : 0) }), "warn");
+    if (st === "no_requirement") return badge(t("badge.no_requirement"), "info");
+    return "";
   }
-  function stateLine(p) {
-    var params = { shortfall: p.tier ? p.tier.shortfall : 0 };
-    return C.state[p.state] ? esc(t(p.state, params)) : "";
+  // 얇은 게이지: 채움(인정) + 목표선 (+ 월말 예상선). 폭은 표시용 % (Q23)
+  function thinGauge(rec, target, fc, opts) {
+    opts = opts || {};
+    var scale = Math.max(target || 0, rec || 0, fc || 0) * 1.1;
+    return '<div class="tgauge' + (opts.big ? " big" : "") + '"><span class="tg-fill" style="width:' + pct(rec, scale) + '%"></span>' +
+      (fc ? '<span class="tg-fc" style="left:' + pct(fc, scale) + '%"></span>' : "") +
+      (target ? '<span class="tg-target" style="left:' + pct(target, scale) + '%"></span>' : "") + "</div>";
   }
 
+  // S1-1 목록: 안내 카드 1개 + 카드 줄(이미지·이름·얇은 게이지·배지·›) + 아래 고정 "결제 전 비교하기"
   function renderS11(c, cards) {
-    var out = "<h2>" + esc(t("s1_1.title")) + sid("S1-1") + "</h2>";
-    cards.forEach(function (card) {
-      var p = perfOf(card), b = benOf(card);
-      var pb = keepBasis(card.card_name + " · " + t("s1_1.gauge_recognized"), p.basis, []);
-      var bb = keepBasis(card.card_name + " · " + t("s1_1.expected_benefit"), b.basis, b.assumptions_used);
-      out += '<div class="card">' +
-        '<div class="title">' + esc(t("s1_1.month_title", { month: Number(month().slice(5)) })) + ' <span class="muted">' + esc(card.card_name) + "</span></div>" +
-        gaugeHtml(p) +
-        '<div class="row"><span>' + esc(t("s1_1.gauge_recognized")) + basisLink(pb) + '</span><span class="v">' + amtHtml(p.recognized) + "</span></div>" +
-        pendingHtml(p.pending) +
-        '<div class="row"><span>' + esc(t("s1_1.expected_benefit")) + basisLink(bb) + '</span><span class="v">' + amtHtml(b.total) + "</span></div>" +
-        pendingHtml(b.pending) +
-        '<button class="btn" data-detail="' + card.card_id + '">' + (p.state === "met" ? esc(t("met")) : esc(stateLine(p))) + "</button>" +
-        "</div>";
+    var rows = cards.map(function (card) { return { card: card, p: perfOf(card) }; });
+    // 맨 위 안내: 옮기기 결과 > 부족 예상 카드 > 모두 충족
+    var ap = state.s1.applied, short = rows.filter(function (r) { return r.p.state === "short_expected"; })[0];
+    var head, sub;
+    if (ap) { head = t("s1_1.notice_applied", { card: shortName(cardName(c, ap.card_id)) }); sub = t("s1_1.notice_applied_sub", { merchant: ap.merchant, amount: ap.amount }); }
+    else if (short) { head = t("s1_1.notice_short", { card: shortName(short.card.card_name), amount: man(short.p.tier.shortfall) }); sub = t("s1_1.notice_short_sub"); }
+    else { head = t("s1_1.notice_all_met"); sub = ""; }
+    var out = '<div class="t-title page-title">' + esc(t("s1_1.title")) + "</div>";
+    out += '<div class="notice' + (short && !ap ? " warn" : "") + '"><div class="t-body b">' + esc(head) + "</div>" + (sub ? '<div class="t-caption">' + esc(sub) + "</div>" : "") +
+      '<button class="notice-action" data-go="compare">' + esc(t("s1_2.go_compare")) + '<span class="chev">' + ICON.chevron + "</span></button></div>";
+    out += '<div class="section-title"><span class="t-caption b">' + esc(t("s1_1.month_title", { month: Number(month().slice(5)) })) + "</span></div>";
+    out += '<div class="panel flush">' + rows.map(function (r) {
+      var p = r.p, a = applied(r.card.card_id);
+      var target = targetOf(p), rec = amtTotal(p.recognized);
+      var fc = a ? a.perf_after.month_end_recognized : (p.forecast ? p.forecast.month_end_recognized : null);
+      var met = p.state === "met" && !a;
+      var line = target ? t("s1_1.row_progress", { recognized: man(rec), target: man(target) }) : t("s1_1.no_target");
+      var line2 = a ? t("s1_1.row_applied", { merchant: a.merchant, forecast: man(fc) }) : (!met && fc ? t("s1_1.row_forecast", { forecast: man(fc) }) : "");
+      return '<button class="li" data-detail="' + esc(r.card.card_id) + '">' + cardFace(r.card.product_code, r.card.type, "sm") +
+        '<span class="li-main"><span class="li-top"><span class="li-name t-body b">' + esc(r.card.card_name) + "</span>" + perfBadge(p, a) + "</span>" +
+        (target ? thinGauge(rec, target, met ? null : fc) : "") +
+        '<span class="t-caption">' + esc(line) + "</span>" + (line2 ? '<span class="t-caption">' + esc(line2) + "</span>" : "") + "</span>" +
+        '<span class="chev">' + ICON.chevron + "</span></button>";
+    }).join("") + "</div>";
+    if ((c.cards || []).length > cards.length) out += '<div class="t-caption" style="margin-top:var(--sp1)">' + esc(t("s1_1.other_cards")) + "</div>";
+    return { html: out, cta: '<button class="btn-primary" data-go="compare">' + esc(t("s1_2.go_compare")) + "</button>", keepTabs: true };
+  }
+
+  // 혜택 영역 이름: 규칙의 category → copy.category (없으면 "전 가맹점")
+  function benefitLabel(code, benefitId) {
+    var rule = ruleOf(code);
+    var b = rule && (rule.benefits || []).filter(function (x) { return x.id === benefitId; })[0];
+    var cat = b ? b.category : null;
+    return cat && C.category[cat] ? C.category[cat].text : (b ? t("s1_2.all_merchants") : benefitId);
+  }
+  function benefitRule(code, benefitId) {
+    var rule = ruleOf(code);
+    return rule ? (rule.benefits || []).filter(function (x) { return x.id === benefitId; })[0] || null : null;
+  }
+  // 통합 한도 이름: 묶인 혜택 영역 이름(규칙에서 읽음)을 잇는다. 3개 넘으면 "○·○·○ 외 n"
+  function groupLabel(code, groupId) {
+    var rule = ruleOf(code);
+    var names = [];
+    (rule && rule.benefits || []).forEach(function (b) {
+      if (b.cap_group !== groupId) return;
+      var n = benefitLabel(code, b.id);
+      if (names.indexOf(n) < 0) names.push(n);
     });
-    if ((c.cards || []).length > cards.length) out += '<div class="muted" style="padding:0 4px">' + esc(t("s1_1.other_cards")) + "</div>";
-    out += '<button class="btn light" data-go="compare">' + esc(t("s1_2.go_compare")) + "</button>";
-    return out;
+    if (!names.length) return groupId;
+    return names.length > 3 ? t("s1_2.group_more", { first: names.slice(0, 3).join("·"), count: names.length - 3 }) : names.join("·");
+  }
+  function dateHead(d) {
+    var y = +d.slice(0, 4), m = +d.slice(5, 7), day = +d.slice(8, 10);
+    var wd = t("common.weekdays").split(",")[new Date(y, m - 1, day).getDay()];
+    return t("common.date_head", { month: m, day: day, weekday: wd });
   }
 
+  // S1-2 카드 상세
   function renderS12(c) {
-    var card = imCards(c).filter(function (k) { return k.card_id === state.s1.card_id; })[0] || imCards(c)[0];
-    var p = perfOf(card), b = benOf(card);
+    var card = cardOf(c, state.s1.card_id) || imCards(c)[0];
+    var p = perfOf(card), b = benOf(card), a = applied(card.card_id);
+    var target = targetOf(p), rec = amtTotal(p.recognized);
+    var fc = a ? a.perf_after.month_end_recognized : (p.forecast ? p.forecast.month_end_recognized : null);
+    var met = p.state === "met" && !a;
     var pb = keepBasis(card.card_name + " · " + t("s1_1.gauge_recognized"), p.basis, []);
-    var bb = keepBasis(card.card_name + " · " + t("s1_2.benefit_title"), b.basis, b.assumptions_used);
-    var ex = (p.excluded && p.excluded.by_reason) || [];
-    var out = '<button class="link" data-go="list">' + esc(t("common.back")) + "</button><h2>" + esc(card.card_name) + sid("S1-2") + "</h2>";
-    out += '<div class="card">' + gaugeHtml(p) +
-      '<div class="box"><div class="row"><span>' + esc(t("s1_2.recognized_title")) + basisLink(pb) + '</span><span class="v">' + amtHtml(p.recognized) + "</span></div>" +
-      '<div class="row"><span>' + esc(t("s1_2.excluded_amount")) + '</span><span class="v">' + num(p.excluded ? p.excluded.amount : 0) + "원</span></div>" +
-      pendingHtml(p.pending) + "</div>";
-    if (ex.length) {
-      out += '<div class="muted">' + esc(t("s1_2.excluded_title")) + "</div>" + ex.map(function (r) {
-        var label = r.category ? fmtParam("category", r.category) : r.flag ? fmtParam("flag", r.flag) : r.code;
-        return '<div class="row"><span>' + esc(label) + ' <span class="muted">' + num(r.count) + "건</span></span><span>" + num(r.amount) + "원</span></div>";
-      }).join("");
+    var bb = keepBasis(card.card_name + " · " + t("s1_1.expected_benefit"), b.basis, b.assumptions_used);
+    var out = '<div class="detail-hero">' + cardFace(card.product_code, card.type, "lg") + '<div class="t-title">' + esc(card.card_name) + '</div><div class="badges">' + perfBadge(p, a) + "</div></div>";
+    // 충족된 카드: 다른 카드 안내 (부족 예상인 보유 iM 카드가 있을 때, decisions 12-08)
+    if (met) {
+      var other = imCards(c).filter(function (k) { return k.card_id !== card.card_id && perfOf(k).state === "short_expected"; })[0];
+      out += '<div class="notice">' + '<div class="t-body b">' + esc(other ? t("s1_2.met_guide", { card_name: other.card_name }) : t("met")) + "</div></div>";
     }
-    out += '<div class="box">' + (p.state === "met" ? esc(t("met")) : esc(stateLine(p))) + "</div></div>";
-    out += '<div class="card"><div class="title">' + esc(t("s1_2.benefit_title")) + basisLink(bb) + '</div><div class="big">' + amtHtml(b.total) + "</div>" + pendingHtml(b.pending) +
-      (b.tier_id ? '<div class="muted">' + esc(t("s1_2.tier_now", { tier: b.tier_id })) + "</div>" : "") +
-      ((b.unmodeled || []).length ? '<div class="box"><div class="muted">' + esc(t("common.unmodeled_title")) + "</div>" + b.unmodeled.map(function (u) { return "<div style='font-size:12px'>· " + esc(u) + "</div>"; }).join("") + "</div>" : "") +
-      "</div>";
-    out += '<button class="btn" data-go="compare">' + esc(t("s1_2.go_compare")) + "</button>";
-    return out;
+    // 실적
+    out += '<div class="panel"><div class="t-caption row-ic">' + esc(t("s1_2.recognized_line", { month: Number(month().slice(5)) })) + infoBtn(pb) + "</div>" +
+      '<div class="t-amount c-primary">' + esc(won(rec)) + "</div>" + assumedLine(p.recognized, pb);
+    if (target) {
+      out += thinGauge(rec, target, met ? null : fc, { big: true }) +
+        '<div class="legend t-caption"><span><span class="dot" style="background:var(--im-primary)"></span>' + esc(t("s1_2.legend_recognized", { amount: rec })) + "</span>" +
+        '<span><span class="dot tick"></span>' + esc(t("s1_2.legend_target", { amount: target })) + "</span>" +
+        (!met && fc ? '<span><span class="dot" style="background:var(--im-accent)"></span>' + esc(t("s1_2.legend_forecast", { amount: fc })) + (p.forecast && p.forecast.method !== "ai" && !a ? " · " + esc(t("SIMPLE_ESTIMATE")) : "") + "</span>" : "") + "</div>";
+    } else out += '<div class="t-caption">' + esc(t("s1_1.no_target")) + "</div>";
+    out += "</div>";
+    // 이번 달 예상 혜택
+    out += '<div class="panel"><div class="t-caption row-ic">' + esc(t("s1_1.expected_benefit")) + infoBtn(bb) + "</div>" +
+      '<div class="t-amount">' + esc(won(amtTotal(b.total))) + "</div>" + assumedLine(b.total, bb) +
+      (b.pending && b.pending.count ? '<div class="t-caption">' + esc(t("PENDING_EXISTS", { count: b.pending.count, amount: b.pending.amount })) + "</div>" : "") + "</div>";
+    // 혜택 영역별 한도
+    var areas = (b.by_benefit || []);
+    if (areas.length) {
+      out += '<div class="section-title"><span class="t-title">' + esc(t("s1_2.caps_title")) + '</span></div><div class="panel">';
+      areas.forEach(function (x) {
+        var used = amtTotal(x.amount);
+        var inGroup = !x.cap && benefitRule(card.product_code, x.benefit_id) && benefitRule(card.product_code, x.benefit_id).cap_group;
+        out += '<div class="cap-row"><div class="cap-top"><span>' + esc(benefitLabel(card.product_code, x.benefit_id)) + (x.cap_hit ? " " + badge(t("badge.cap_hit"), "warn") : "") + '</span><span class="t-caption num">' +
+          esc(x.cap ? t("s1_2.cap_value", { used: used, cap: x.cap }) : inGroup ? t("s1_2.cap_in_group", { used: used }) : t("s1_2.cap_none", { used: used })) + "</span></div>" +
+          (x.cap ? '<div class="tgauge"><span class="tg-fill' + (x.cap_hit ? " hit" : "") + '" style="width:' + pct(used, x.cap) + '%"></span></div>' : "") + "</div>";
+      });
+      (b.by_group || []).forEach(function (g) {
+        var used = amtTotal(g.amount);
+        out += '<div class="cap-row"><div class="cap-top"><span>' + esc(t("s1_2.group_cap", { group: groupLabel(card.product_code, g.group_id) })) + '</span><span class="t-caption num">' + esc(g.cap ? t("s1_2.cap_value", { used: used, cap: g.cap }) : t("s1_2.cap_none", { used: used })) + "</span></div>" +
+          (g.cap ? '<div class="tgauge"><span class="tg-fill' + (g.cap_hit ? " hit" : "") + '" style="width:' + pct(used, g.cap) + '%"></span></div>' : "") + "</div>";
+      });
+      if (b.card_cap && b.card_cap.cap) {
+        var tot = amtTotal(b.total);
+        out += '<div class="cap-row"><div class="cap-top"><span class="b">' + esc(t("s1_2.card_cap")) + '</span><span class="t-caption num">' + esc(t("s1_2.cap_value", { used: tot, cap: b.card_cap.cap })) + "</span></div>" +
+          '<div class="tgauge"><span class="tg-fill' + (b.card_cap.hit ? " hit" : "") + '" style="width:' + pct(tot, b.card_cap.cap) + '%"></span></div></div>';
+      }
+      out += "</div>";
+    }
+    // 결제 내역: 날짜별, 탭 [인정 / 제외 / 판단 보류]
+    var byId = {};
+    txns(state.pid).forEach(function (x) { byId[x.approval_id] = x; });
+    var groups = { rec: [], exc: [], pend: [] };
+    (p.txn_trace || []).forEach(function (tr) {
+      var k = tr.certainty !== "confirmed" ? "pend" : tr.recognized ? "rec" : "exc";
+      groups[k].push({ tr: tr, tx: byId[tr.approval_id] || {} });
+    });
+    var tab = state.s1.txTab || "rec";
+    out += '<div class="section-title"><span class="t-title">' + esc(t("s1_2.tx_title", { month: Number(month().slice(5)) })) + '</span></div><div class="seg tabs3">' +
+      [["rec", "s1_2.tab_recognized"], ["exc", "s1_2.tab_excluded"], ["pend", "s1_2.tab_pending"]].map(function (x) {
+        return '<button data-txtab="' + x[0] + '" class="' + (tab === x[0] ? "on" : "") + '">' + esc(t(x[1])) + " " + groups[x[0]].length + "</button>";
+      }).join("") + '</div><div class="panel flush">';
+    var list = groups[tab].slice().sort(function (x, y) { return (y.tx.dtime || "") < (x.tx.dtime || "") ? -1 : 1; });
+    if (!list.length) out += '<div class="t-caption" style="padding:var(--sp3) 0">' + esc(t("s1_2.tx_empty")) + "</div>";
+    var lastDay = null;
+    list.forEach(function (it) {
+      var d = (it.tx.dtime || "").slice(0, 10);
+      if (d !== lastDay) { out += '<div class="tx-day t-caption b">' + esc(dateHead(d)) + "</div>"; lastDay = d; }
+      var reason = "";
+      if (tab === "exc") {
+        var cat = it.tx.category && it.tx.category.code;
+        var flag = Object.keys(it.tx.flags || {}).filter(function (f) { return it.tx.flags[f]; })[0];
+        reason = it.tr.reason_code === "PERF_EXCLUDED_FLAG" && flag ? fmtParam("flag", flag) : (cat ? fmtParam("category", cat) : it.tr.reason_code);
+      }
+      out += '<div class="tx"><span class="tx-main"><span class="t-body">' + esc(it.tx.merchant_name || "—") + "</span>" +
+        '<span class="t-caption">' + esc((it.tx.dtime || "").slice(11, 16)) + (tab === "pend" ? " · " + esc(t("s1_2.pending_reason")) : "") + "</span></span>" +
+        '<span class="tx-right"><span class="t-body num' + (tab === "exc" ? " c-muted" : "") + '">' + esc(won(it.tr.amount)) + "</span>" + (reason ? badge(reason, "info") : "") + "</span></div>";
+    });
+    out += "</div>";
+    return { html: out, title: card.card_name, cta: '<button class="btn-primary" data-go="compare">' + esc(t("s1_2.go_compare")) + "</button>" };
   }
 
+  // S1-3 결제 전 비교 입력
   function defaultForm(c) {
     var cards = imCards(c);
     return { merchant_name: DEMO.presets[0].merchant_name, amount: DEMO.presets[0].amount, mode: "shift", baseline_card_id: cards[0] ? cards[0].card_id : null };
   }
   function renderS13(c) {
     var f = state.s1.form || (state.s1.form = defaultForm(c));
-    var out = '<button class="link" data-go="list">' + esc(t("common.back")) + "</button><h2>" + esc(t("s1_3.title")) + sid("S1-3") + "</h2>";
-    out += '<div class="card"><div class="muted">' + esc(t("s1_3.preset_title")) + '</div><div class="chips">' +
-      DEMO.presets.map(function (p, i) { return '<button data-preset="' + i + '" class="' + (p.merchant_name === f.merchant_name ? "on" : "") + '">' + esc(p.merchant_name) + " " + num(p.amount) + "원</button>"; }).join("") + "</div>" +
-      '<label class="muted">' + esc(t("s1_3.merchant")) + '</label><input id="f_merchant" value="' + esc(f.merchant_name) + '">' +
-      '<label class="muted">' + esc(t("s1_3.amount")) + '</label><input id="f_amount" type="number" value="' + esc(f.amount) + '">' +
-      '<label class="muted">' + esc(t("s1_3.baseline")) + '</label><select id="f_base">' + imCards(c).map(function (k) { return '<option value="' + k.card_id + '"' + (k.card_id === f.baseline_card_id ? " selected" : "") + ">" + esc(k.card_name) + "</option>"; }).join("") + "</select>" +
-      '<label class="opt"><input type="radio" name="f_mode" value="shift"' + (f.mode === "shift" ? " checked" : "") + "> " + esc(t("s1_3.mode_shift")) + "</label>" +
-      '<label class="opt"><input type="radio" name="f_mode" value="extra"' + (f.mode === "extra" ? " checked" : "") + "> " + esc(t("s1_3.mode_extra")) + "</label>" +
-      '<button class="btn" data-go="submit">' + esc(t("s1_3.submit")) + "</button></div>";
-    return out;
+    var fm = call("frequentMerchants", [c, ctx()], "none");
+    var chips = (fm && fm.merchants) || [];
+    var out = '<div class="t-title page-title">' + esc(t("s1_3.where")) + "</div>" +
+      '<div class="chips">' + chips.map(function (m) {
+        return '<button data-merchant="' + esc(m.merchant_name) + '" class="' + (m.merchant_name === f.merchant_name ? "on" : "") + '">' + esc(m.merchant_name) + "</button>";
+      }).join("") + "</div>" +
+      '<input id="f_merchant" class="field" placeholder="' + esc(t("s1_3.merchant_placeholder")) + '" value="' + esc(f.merchant_name) + '">';
+    out += '<div class="t-title page-title" style="margin-top:var(--sp4)">' + esc(t("s1_3.how_much")) + "</div>" +
+      '<div class="amount-input"><input id="f_amount" inputmode="numeric" value="' + esc(num(f.amount)) + '"><span>원</span></div>' +
+      '<div class="chips">' + [10000, 50000, 100000].map(function (v) { return '<button data-add="' + v + '">' + esc(t("s1_3.quick_add", { amount: man(v) })) + "</button>"; }).join("") +
+      '<button data-add="0">' + esc(t("s1_3.clear")) + "</button></div>";
+    out += '<div class="t-title page-title" style="margin-top:var(--sp4)">' + esc(t("s1_3.what_money")) + "</div>" +
+      '<div class="seg">' + [["shift", "s1_3.mode_shift_short"], ["extra", "s1_3.mode_extra_short"]].map(function (x) {
+        return '<button data-mode="' + x[0] + '" class="' + (f.mode === x[0] ? "on" : "") + '">' + esc(t(x[1])) + "</button>";
+      }).join("") + '</div><div class="t-caption">' + esc(t(f.mode === "extra" ? "s1_3.mode_extra" : "s1_3.mode_shift")) + "</div>";
+    out += '<div class="t-title page-title" style="margin-top:var(--sp4)">' + esc(t("s1_3.baseline")) + '</div><div class="panel flush">' +
+      imCards(c).map(function (k) {
+        return '<button class="li pick' + (k.card_id === f.baseline_card_id ? " on" : "") + '" data-base="' + esc(k.card_id) + '">' + cardFace(k.product_code, k.type, "sm") +
+          '<span class="li-main"><span class="t-body">' + esc(k.card_name) + '</span></span><span class="radio"></span></button>';
+      }).join("") + "</div>";
+    return { html: out, title: t("s1_3.title"), cta: '<button class="btn-primary" data-go="submit">' + esc(t("s1_3.submit")) + "</button>" };
   }
   function readForm() {
     var f = state.s1.form;
-    f.merchant_name = document.getElementById("f_merchant").value;
-    f.amount = parseInt(document.getElementById("f_amount").value, 10) || 0; // 입력값을 정수로 읽기만 함
-    f.baseline_card_id = document.getElementById("f_base").value;
-    var m = document.querySelector('input[name="f_mode"]:checked');
-    f.mode = m ? m.value : "shift";
+    if (!f) return;
+    var m = document.getElementById("f_merchant"), a = document.getElementById("f_amount");
+    if (m) f.merchant_name = m.value.trim();
+    if (a) f.amount = parseInt(a.value.replace(/[^0-9]/g, ""), 10) || 0; // 입력값을 정수로 읽기만 함
   }
   function purchase(f, mode) {
     return { merchant_name: f.merchant_name, amount: f.amount, dtime: DEMO.checkout_dtime, mode: mode, baseline_card_id: f.baseline_card_id };
@@ -31664,94 +32266,336 @@ window.COPY = {
     return (r.options || []).filter(function (o) { return o.card_id === r.best_card_id; })[0] || (r.options || [])[0] || null;
   }
 
+  // S1-4 비교 결과 (기획안 14쪽 ②③)
   function renderS14(c) {
     var f = state.s1.form;
-    var shift = call("compareAtCheckout", [c, purchase(f, "shift"), ctx()], "checkout");
-    var extra = call("compareAtCheckout", [c, purchase(f, "extra"), ctx()], "checkout");
-    var so = bestOption(shift), eo = bestOption(extra);
-    var sNet = so ? amtTotal(so.net_gain) : 0, eNet = eo ? amtTotal(eo.net_gain) : 0;
-    var moveCard = so ? cardName(c, so.card_id) : "";
-    var sameCard = so && so.card_id === f.baseline_card_id;
-    var sb = keepBasis(t("s1_4.title"), shift.basis, []);
-    var eb = keepBasis(t("s1_4.extra_label", { amount: f.amount }), extra.basis, []);
-    var out = '<button class="link" data-go="compare">' + esc(t("common.back")) + "</button><h2>" + esc(t("s1_4.question", { amount: f.amount })) + sid("S1-4") + "</h2>";
-    // ② 이득 비교하기 (기획안 14쪽)
-    out += '<div class="card accent"><div class="title">' + esc(sameCard ? t("s1_4.keep_best") : t("s1_4.shift_label", { merchant: f.merchant_name, amount: f.amount, card_name: moveCard })) + "</div>" +
-      '<div class="big">' + amtHtml(so && so.net_gain, { signed: true }) + "</div>" +
-      (!sameCard ? '<div class="muted" style="color:var(--im-text)">' + esc(t("s1_4.move_effect", { net: signed(sNet) })) + "</div>" : "") +
-      basisLink(sb) + "</div>";
-    out += '<div class="card"><div class="title">' + esc(t("s1_4.extra_label", { amount: f.amount })) + "</div>" +
-      '<div class="big ' + (eNet < 0 ? "neg" : "pos") + '">' + amtHtml(eo && eo.net_gain, { signed: true }) + "</div>" +
-      '<div class="muted">' + esc(t("s1_4.extra_effect", { net: signed(eNet) })) + "</div>" + basisLink(eb) + "</div>";
-    // ③ 이유 보고 고르기
-    if (so) {
-      out += '<div class="card"><div class="title">' + esc(t("s1_4.why_title", { net: signed(sNet) })) + '</div><div class="box">' +
-        '<div class="row"><span>' + esc(t("s1_4.this_month")) + '</span><span class="v">' + amtHtml(so.this_month_delta, { signed: true }) + "</span></div>" +
-        '<div class="row"><span>' + esc(t("s1_4.next_month")) + '</span><span class="v">' + amtHtml(so.next_month_delta, { signed: true }) + "</span></div>" +
-        '<div class="row"><span>' + esc(t("s1_4.extra_spend")) + '</span><span class="v">' + signed(-(so.extra_spend || 0)) + "원</span></div>" +
-        "</div>" + '<div class="muted">' + esc(t("s1_4.why_note")) + "</div>" +
-        '<div class="btns"><button class="btn light" data-choose="keep">' + esc(t("s1_4.keep_button")) + '</button><button class="btn" data-choose="move">' + esc(t("s1_4.move_button", { merchant: f.merchant_name })) + "</button></div>" +
-        (state.s1.chosen ? '<div class="box">' + esc(t("s1_4.chosen", { choice: state.s1.chosen === "keep" ? t("s1_4.keep_button") : t("s1_4.move_button", { merchant: f.merchant_name }) })) + "</div>" : "") +
-        "</div>";
+    var r = call("compareAtCheckout", [c, purchase(f, f.mode), ctx()], "checkout") || {};
+    var best = bestOption(r);
+    if (!best) return { html: '<div class="panel t-caption">' + esc(t("CALC_ERROR")) + "</div>", title: t("s1_4.result_title") };
+    var bestCard = cardOf(c, best.card_id) || { card_name: best.card_id, product_code: best.product_code, type: "credit" };
+    var net = best.net_gain || { confirmed: 0, assumed: 0 }, netT = amtTotal(net);
+    var isShift = f.mode !== "extra";
+    var keep = isShift && best.card_id === f.baseline_card_id;
+    var rb = keepBasis(t("s1_4.receipt_title"), r.basis, []);
+    var out = '<div class="t-caption" style="text-align:center;margin-top:var(--sp2)">' + esc(t("s1_4.purchase_line", { merchant: f.merchant_name, amount: f.amount })) + " · " + esc(t(isShift ? "s1_3.mode_shift_short" : "s1_3.mode_extra_short")) + "</div>";
+    out += '<div class="detail-hero" style="padding-top:var(--sp2)">' + cardFace(bestCard.product_code, bestCard.type, "lg") +
+      '<div class="t-title">' + esc(isShift ? (keep ? t("s1_4.keep_best") : t("s1_4.best_is", { card_name: bestCard.card_name })) : t("s1_4.extra_label", { amount: f.amount })) + "</div>" +
+      '<div class="t-amount ' + (netT < 0 ? "c-neg" : "c-primary") + '">' + esc(won(netT, true)) + "</div>" +
+      '<div class="assumed-center">' + assumedLine(net, rb) + "</div>" +
+      (isShift ? "" : '<div class="t-caption">' + esc(t("s1_4.extra_effect", { net: signed(netT) })) + "</div>") + "</div>";
+    // 영수증 3줄
+    var rows = [["s1_4.this_month", amtTotal(best.this_month_delta), best.this_month_delta], ["s1_4.next_month", amtTotal(best.next_month_delta), best.next_month_delta], ["s1_4.extra_spend", -(best.extra_spend || 0), null]];
+    out += '<div class="receipt"><div class="row-ic t-body b">' + esc(t("s1_4.receipt_title")) + infoBtn(rb) + "</div>" +
+      rows.map(function (x) {
+        return '<div class="rc-line"><span>' + esc(t(x[0])) + '</span><span class="num">' + esc(won(x[1], true)) + (x[2] && x[2].assumed ? '<span class="t-caption"> · ' + esc(t("common.certainty_assumed")) + "</span>" : "") + "</span></div>";
+      }).join("") +
+      '<div class="rc-total"><span>' + esc(t("s1_4.net_gain")) + '</span><span class="num ' + (netT < 0 ? "c-neg" : "") + '">' + esc(won(netT, true)) + "</span></div>" +
+      '<div class="t-caption" style="margin-top:var(--sp1)">' + esc(t("s1_4.why_note")) + "</div></div>";
+    // 나머지 보유 카드
+    var others = (r.options || []).filter(function (o) { return o.card_id !== best.card_id; });
+    if (others.length) {
+      out += '<div class="section-title"><span class="t-caption b">' + esc(t("s1_4.other_cards")) + '</span></div><div class="panel flush">' + others.map(function (o) {
+        var k = cardOf(c, o.card_id) || { card_name: o.card_id, product_code: o.product_code, type: "credit" };
+        var v = amtTotal(o.net_gain);
+        return '<div class="li static">' + cardFace(k.product_code, k.type, "sm") + '<span class="li-main"><span class="t-body">' + esc(k.card_name) + "</span></span>" +
+          '<span class="t-body num' + (v < 0 ? " c-neg" : "") + '">' + esc(won(v, true)) + "</span></div>";
+      }).join("") + "</div>";
     }
-    // 카드별 계산 표
-    out += '<div class="card"><div class="title">' + esc(t("s1_4.all_cards")) + '</div><table class="mini"><tr><th></th><th>' + esc(t("s1_4.this_month")) + "</th><th>" + esc(t("s1_4.next_month")) + "</th><th>" + esc(t("s1_4.net_gain")) + "</th></tr>" +
-      (shift.options || []).map(function (o) {
-        return "<tr><td>" + esc(cardName(c, o.card_id)) + (o.card_id === shift.best_card_id ? badge(t("s1_4.best"), "best") : "") + "</td><td>" + signed(amtTotal(o.this_month_delta)) + "</td><td>" + signed(amtTotal(o.next_month_delta)) + "</td><td><b>" + signed(amtTotal(o.net_gain)) + "</b>" + (o.net_gain && o.net_gain.assumed ? badge(t("common.assumed_badge"), "warn") : "") + "</td></tr>";
-      }).join("") + "</table></div>";
-    return out;
+    var cta;
+    if (isShift && !keep) {
+      state.s1.pending_apply = { card_id: best.card_id, perf_after: best.perf_after, merchant: f.merchant_name, amount: f.amount, card_name: bestCard.card_name };
+      cta = '<div class="btns"><button class="btn-light" data-choose="keep">' + esc(t("s1_4.keep_button")) + '</button><button class="btn-primary" data-choose="move">' + esc(t("s1_4.move_to", { card_name: shortName(bestCard.card_name) })) + "</button></div>";
+    } else if (isShift) {
+      cta = '<button class="btn-primary" data-choose="keep">' + esc(t("common.ok")) + "</button>";
+    } else {
+      cta = '<button class="btn-primary" data-go="compare">' + esc(t("s1_4.recompare")) + "</button>";
+    }
+    return { html: out, title: t("s1_4.result_title"), cta: cta };
   }
 
-  // ---------------------------------------------------------------- ② 카드 추천 (뼈대)
+  // ---------------------------------------------------------------- ② 카드 추천 (ui_guide v1 적용)
+  function recResult() {
+    // 고객 입력 가정값은 Customer.profile.inputs로 넘긴다 (interfaces.md: recommendCards가 이것을 ctx.inputs로 옮김).
+    // 원본 고객 객체는 바꾸지 않고 얕은 복사본을 만든다.
+    var c = customer(state.pid);
+    if (state.mile !== null && c) {
+      var prof = {}, inp = {};
+      Object.keys(c.profile || {}).forEach(function (k) { prof[k] = c.profile[k]; });
+      Object.keys(prof.inputs || {}).forEach(function (k) { inp[k] = prof.inputs[k]; });
+      inp.mile_value_krw = state.mile;
+      prof.inputs = inp;
+      var copy = {};
+      Object.keys(c).forEach(function (k) { copy[k] = c[k]; });
+      copy.profile = prof;
+      c = copy;
+    }
+    return call("recommendCards", [c, ctx()], "recommend") || { ranking: [] };
+  }
+  function mileNow() {
+    var a = assumptionDef("mile_value_krw");
+    return { def: a, value: state.mile === null ? (a ? a.value : null) : state.mile };
+  }
+  function assumptionRow() {
+    var m = mileNow();
+    var cur = m.def ? t("s2_2.assumption_row", { label: t("s2_2.mile_value"), value: m.value, unit: m.def.unit }) : "";
+    return '<button class="action-row" data-sheet="mile"><span class="b">' + esc(t("s2_3.change_assumptions")) + '</span><span class="right">' + esc(cur) + '<span class="chev">' + ICON.chevron + "</span></span></button>";
+  }
   function renderRec() {
-    var c = customer(state.pid);
-    var inputs = state.mile === null ? null : { mile_value_krw: state.mile };
-    var r = call("recommendCards", [c, ctx(inputs)], "recommend");
-    var top = (r.ranking || []).filter(function (x) { return x.ok; }).slice(0, 3);
-    var mileA = (window.ASSUMPTIONS.assumptions || []).filter(function (a) { return a.key === "mile_value_krw"; })[0];
-    var cur = state.mile === null ? (mileA ? mileA.value : null) : state.mile;
-    var out = "<h2>" + esc(t("s2_2.title")) + sid("S2-2") + '</h2><div class="muted" style="margin:0 2px 10px">' + esc(t("s2_2.disclaimer")) + "</div>";
-    out += '<div class="card"><div class="muted">' + esc(t("s2_2.mile_value")) + '</div><div class="chips">' +
-      DEMO.mile_values.map(function (v) { return '<button data-mile="' + v + '" class="' + (v === cur ? "on" : "") + '">' + num(v) + "원</button>"; }).join("") + "</div>" +
-      (mileA ? '<div class="muted">' + esc(t("common.assumption_hint", { label: mileA.label, value: cur, unit: mileA.unit })) + "</div>" : "") + "</div>";
-    top.forEach(function (x) {
-      var b = keepBasis(x.name + " · " + t("s2_2.annual_net"), x.basis || r.basis, x.assumptions_used);
-      out += '<div class="card ' + (x.rank === 1 ? "soft" : "") + '"><div class="title">' + esc(t("s2_2.rank", { rank: x.rank })) + " " + esc(x.name || x.product_code) +
-        (x.high_assumption ? badge(t("HIGH_ASSUMPTION"), "warn") : "") + "</div>" +
-        '<div class="muted">' + esc(t("s2_2.annual_net")) + basisLink(b) + '</div><div class="big">' + amtHtml(x.annual_net) + "</div>" +
-        '<div class="row"><span class="muted">' + esc(t("s2_2.fee")) + '</span><span>' + signed(x.items ? x.items.annual_fee : 0) + "원</span></div></div>";
-    });
-    return out;
+    if (state.s2.view === "detail") return renderS23();
+    return renderS22();
   }
 
-  // ---------------------------------------------------------------- ③ 연말정산 (뼈대)
-  function renderTax() {
-    var c = customer(state.pid);
-    var r = call("calcYearEndTax", [c, ctx()], "tax");
-    var s = call("taxScenarios", [c, ctx()], "tax_scenarios");
-    var rb = keepBasis(t("s3_1.deduction_now"), r.basis, r.assumptions_used);
-    var out = "<h2>" + esc(t("s3_1.title")) + sid("S3-1") + "</h2>";
-    out += '<div class="card"><div class="muted">' + esc(t("s3_1.eligible")) + '</div><div class="big">' + num(r.usage_eligible) + "원</div>" +
-      '<div class="gauge"><div class="fill" style="width:' + pct(r.usage_eligible, Math.max(r.usage_eligible || 0, r.threshold || 0) * 1.2) + '%"></div>' +
-      '<div class="fc" style="left:' + pct(r.threshold, Math.max(r.usage_eligible || 0, r.threshold || 0) * 1.2) + '%"></div></div>' +
-      '<div class="muted">' + esc(t("s3_1.threshold")) + " " + num(r.threshold) + "원</div>" + pendingHtml(r.pending) +
-      '<div class="row"><span>' + esc(t("s3_1.deduction_now")) + basisLink(rb) + '</span><span class="v">' + num(r.deduction ? r.deduction.total : 0) + "원</span></div></div>";
-    var sc = (s && s.scenarios) || [];
-    if (sc.length) {
-      var A = sc[0], B = sc[1];
-      var added = A.usage_added ? (A.usage_added.credit || A.usage_added.check || 0) : 0;
-      out += "<h2>" + esc(t("s3_2.title")) + sid("S3-2") + '</h2><div class="muted" style="margin:0 2px 10px">' + esc(t("s3_2.base_note", { amount: added })) + "</div>";
-      out += '<div class="card"><div class="muted">' + esc(t("s3_2.keep")) + '</div><div class="big">' + num(A.deduction_total) + "원</div></div>";
-      if (B) {
-        out += '<div class="card accent"><div class="muted" style="color:var(--im-text)">' + esc(t("s3_2.switch")) + '</div><div class="big">' + num(B.deduction_total) + "원</div>" +
-          "<b>" + esc(t("s3_2.delta", { delta: B.delta_vs_first })) + "</b></div>";
-      }
+  // S2-2 추천 목록: 행 = 카드 이미지 + 이름 + 핵심 숫자 1개 + 배지 최대 1개 + ›
+  function renderS22() {
+    var r = recResult();
+    var top = (r.ranking || []).filter(function (x) { return x.ok; }).slice(0, DEMO.rec_top);
+    var out = '<div class="t-title page-title">' + esc(t("s2_2.title")) + '</div><div class="t-caption">' + esc(t("s2_2.disclaimer")) + "</div>";
+    out += assumptionRow();
+    out += '<div class="section-title"><span class="t-caption b">' + esc(t("s2_2.list_title")) + "</span></div>";
+    out += '<div class="panel flush">' + top.map(function (x) {
+      var total = amtTotal(x.annual_net);
+      return '<button class="li" data-s2="' + esc(x.product_code) + '">' +
+        cardFace(x.product_code, x.type, "sm") +
+        '<span class="li-main"><span class="li-name t-body"><span class="c-primary b">' + esc(t("s2_2.rank", { rank: x.rank })) + "</span> " + esc(x.name || x.product_code) + "</span>" +
+        '<span class="li-num"><span class="t-title num' + (total < 0 ? " c-neg" : "") + '">' + esc(man(total)) + "</span>" +
+        (x.high_assumption ? badge(t("HIGH_ASSUMPTION"), "info") : "") + "</span>" +
+        ((x.by_category || []).length ? '<span class="t-caption">' + esc(t("s2_2.reason", { categories: x.by_category.slice(0, DEMO.rec_reason_top).map(function (k) { return catLabel(k.category); }).join("·") })) + "</span>" : "") + "</span>" +
+        '<span class="chev">' + ICON.chevron + "</span></button>";
+    }).join("") + "</div>";
+    return { html: out };
+  }
+
+  function catLabel(code) { return code === "ALL" ? t("s1_2.all_merchants") : C.category[code] ? C.category[code].text : code; }
+
+  // S2-3 카드 상세: 확정·가정 내역, 연간 항목, 월별 시뮬레이션, 계산 제외 혜택 + 근거(ⓘ)
+  function tierLabel(code, tierId) {
+    var rule = ruleOf(code);
+    var tier = rule && (rule.tiers || []).filter(function (x) { return x.id === tierId; })[0];
+    if (!tier) return tierId || "";
+    return tier.min_prev_month ? t("s2_3.tier", { min: man(tier.min_prev_month) }) : t("s2_3.tier_none");
+  }
+  function renderS23() {
+    var r = recResult();
+    var x = (r.ranking || []).filter(function (k) { return k.product_code === state.s2.code; })[0];
+    if (!x || !x.ok) { state.s2.view = "list"; return renderS22(); }
+    var net = x.annual_net || { confirmed: 0, assumed: 0 };
+    var total = amtTotal(net);
+    var basisId = keepBasis(x.name + " · " + t("s2_2.annual_net"), (x.basis || []).filter(function (b) { return b.code !== "ASSUMPTION_USED"; }), x.assumptions_used);
+    var items = x.items || {};
+    var out = '<div class="detail-hero">' + cardFace(x.product_code, x.type, "lg") +
+      '<div class="t-title">' + esc(x.name) + "</div>" +
+      '<div class="t-caption">' + esc(t("s2_2.rank", { rank: x.rank })) + " · " + esc(t("s2_3.summary_sub", { type: t(x.type === "check" ? "card.type_check" : "card.type_credit"), fee: Math.abs(items.annual_fee || 0) })) + "</div>" +
+      (x.high_assumption ? '<div class="badges">' + badge(t("HIGH_ASSUMPTION"), "info") + "</div>" : "") + "</div>";
+
+    // 요약: 큰 금액 1개 + "가정 ○원 포함 ⓘ" + 확정·가정 막대
+    out += '<div class="panel"><div class="t-caption" style="display:flex;align-items:center;gap:4px">' + esc(t("s2_2.annual_net")) + infoBtn(basisId) + "</div>" +
+      '<div class="t-amount' + (total < 0 ? " c-neg" : " c-primary") + '">' + esc(won(total)) + "</div>" + assumedLine(net, basisId);
+    if (net.confirmed >= 0 && net.assumed > 0 && total > 0) {
+      out += '<div class="bar"><span class="bar-c" style="width:' + pct(net.confirmed, total) + '%"></span><span class="bar-a" style="width:' + pct(net.assumed, total) + '%"></span></div>' +
+        '<div class="legend t-caption"><span><span class="dot" style="background:var(--im-primary)"></span>' + esc(t("s2_3.legend_confirmed", { amount: net.confirmed })) + "</span>" +
+        '<span><span class="dot" style="background:var(--im-accent)"></span>' + esc(t("s2_3.legend_assumed", { amount: net.assumed })) + "</span></div>";
     }
-    out += '<div class="muted" style="padding:4px">' + esc(t("s3_3.notice")) + "<br>" + esc(t("s3_3.persona_assumption")) + "</div>";
-    return out;
+    out += '<div class="t-caption" style="margin-top:var(--sp2)">' + esc(t("s2_2.disclaimer")) + "</div></div>";
+
+    // 연간 항목
+    out += '<div class="section-title"><span class="t-title">' + esc(t("s2_3.breakdown_title")) + "</span>" + infoBtn(basisId) + '</div><div class="panel">';
+    ["monthly_benefit", "mileage", "voucher", "lounge", "annual_fee"].forEach(function (k) {
+      var v = items[k];
+      var isAmt = v && typeof v === "object";
+      var tot = isAmt ? amtTotal(v) : (v || 0);
+      if (!tot && k !== "monthly_benefit" && k !== "annual_fee") return;
+      out += '<div class="kv"><span>' + esc(C.annual_item[k] ? C.annual_item[k].text : k) + '</span><span class="r">' + esc(won(tot, true)) +
+        (isAmt && v.assumed ? '<div class="t-caption">' + esc(t("common.assumed_included", { amount: v.assumed })) + "</div>" : "") + "</span></div>";
+    });
+    out += '<div class="kv total"><span class="b">' + esc(t("s2_3.net_total")) + '</span><span class="r b' + (total < 0 ? " c-neg" : "") + '">' + esc(won(total)) + "</span></div></div>";
+
+    // 업종별 예상 혜택 (by_category, 막대 = 확정 + 가정)
+    var cats = x.by_category || [];
+    if (cats.length) {
+      var cmax = amtTotal(cats[0].amount);
+      out += '<div class="section-title"><span class="t-title">' + esc(t("s2_3.by_category_title")) + '</span></div><div class="panel">' + cats.map(function (k) {
+        var v = amtTotal(k.amount);
+        return '<div class="cap-row"><div class="cap-top"><span>' + esc(catLabel(k.category)) + '</span><span class="t-body num">' + esc(won(v)) + "</span></div>" +
+          '<div class="bar thin"><span class="bar-c" style="width:' + pct(k.amount.confirmed, cmax) + '%"></span><span class="bar-a" style="width:' + pct(k.amount.assumed, cmax) + '%"></span></div></div>';
+      }).join("") +
+        '<div class="legend t-caption"><span><span class="dot" style="background:var(--im-primary)"></span>' + esc(t("common.certainty_confirmed")) + '</span><span><span class="dot" style="background:var(--im-accent)"></span>' + esc(t("common.certainty_assumed")) + "</span></div></div>";
+    }
+
+    // 월별 시뮬레이션
+    var months = x.monthly || [];
+    if (months.length) {
+      out += '<div class="section-title"><span class="t-title">' + esc(t("s2_3.monthly")) + '</span><span class="t-caption">' +
+        esc(t("s2_3.period", { from: Number(months[0].month.slice(5)) + "월", to: Number(months[months.length - 1].month.slice(5)) + "월" })) + '</span></div><div class="panel">';
+      months.forEach(function (mo) {
+        var b = mo.benefit || {};
+        var extra = [];
+        extra.push('<div class="t-caption">' + esc(tierLabel(x.product_code, mo.tier_id)) + "</div>");
+        if ((mo.cap_hits || []).length) extra.push("<div>" + badge(t("s2_3.cap_hit"), "warn") + "</div>");
+        if (b.assumed) extra.push('<div class="t-caption">' + esc(t("common.assumed_included", { amount: b.assumed })) + "</div>");
+        if (mo.pending && mo.pending.count) extra.push('<div class="t-caption">' + esc(t("PENDING_EXISTS", { count: mo.pending.count, amount: mo.pending.amount })) + "</div>");
+        out += '<details class="mrow"><summary><span class="b">' + esc(t("s2_3.month", { month: Number(mo.month.slice(5)) })) + '</span><span class="mrow-r"><span class="num">' + esc(won(amtTotal(b))) + '</span><span class="chev down">' + ICON.chevron + "</span></span></summary>" +
+          '<div class="mrow-body">' + extra.join("") + "</div></details>";
+      });
+      out += "</div>";
+    }
+
+    // 가정 바꾸기 (진짜 행동)
+    out += assumptionRow();
+
+    // 계산 제외 혜택
+    if ((x.unmodeled || []).length) {
+      out += '<div class="section-title"><span class="t-title">' + esc(t("common.unmodeled_title")) + '</span></div><div class="panel"><ul class="bullets">' +
+        x.unmodeled.map(function (u) { return "<li>" + esc(u) + "</li>"; }).join("") + "</ul></div>";
+    }
+    var cta = '<button class="btn-primary" disabled>' + esc(t("s2_4.apply")) + '</button><div class="t-caption">' + esc(t("s2_4.demo_note")) + "</div>";
+    return { html: out, title: x.name, cta: cta };
   }
 
-  // ---------------------------------------------------------------- 근거 보기 창
+  // ---------------------------------------------------------------- ③ 연말정산 (ui_guide v1 적용)
+  function taxYearRules(r) { var y = ((window.TAX_RULES || {}).years || {})[r && r.year]; return y || null; }
+  var METHODS = [ // 결제수단별 막대: usage 키 → 이름(copy.tax_class) · 공제율(rules/tax.js) · 색(CSS 변수)
+    { key: "credit", label: "credit", color: "var(--im-primary)" },
+    { key: "check", label: "check", color: "var(--im-accent)" },
+    { key: "cash_receipt", label: "cash_receipt", color: "var(--im-soft)" },
+    { key: "transit", label: "TRANSIT", color: "var(--im-warning)" },
+    { key: "market", label: "MARKET", color: "var(--im-muted)" },
+    { key: "culture", label: "CULTURE", color: "var(--im-text)" }
+  ];
+  function rateText(v) { return (Math.round(v * 1000) / 10) + "%"; }
+  function renderTax() {
+    if (state.s3.view === "scenario") return renderS32();
+    return renderS31();
+  }
+  function taxNow() { return call("calcYearEndTax", [customer(state.pid), ctx()], "tax") || {}; }
+  function scenariosNow() {
+    var opts = state.s3.remaining === null ? undefined : { remaining_amount: state.s3.remaining };
+    return call("taxScenarios", [customer(state.pid), ctx(), opts], "tax_scenarios") || {};
+  }
+  function scenarioDelta(s) { var sc = (s && s.scenarios) || []; return sc[1] ? sc[1].delta_vs_first : null; }
+
+  function renderS31() {
+    var r = taxNow(), yr = taxYearRules(r) || { rates: {} };
+    var rb = keepBasis(t("s3_1.hero"), r.basis, r.assumptions_used);
+    var ded = r.deduction ? r.deduction.total : 0;
+    var out = '<div class="t-title page-title">' + esc(t("s3_1.title")) + "</div>";
+    // 맨 위 큰 숫자 + 배지
+    out += '<div class="panel"><div class="t-caption row-ic">' + esc(t("s3_1.hero")) + infoBtn(rb) + "</div>" +
+      '<div class="t-amount c-primary">' + esc(man(ded)) + "</div>" +
+      '<div class="badges left">' + (r.threshold_passed ? badge(t("s3_1.passed"), "ok") : badge(t("s3_1.not_passed"), "info")) + "</div>";
+    // 사용액 게이지 + 문턱선·라벨
+    var scale = Math.max(r.usage_eligible || 0, r.threshold || 0) * 1.15;
+    out += '<div class="t-caption" style="margin-top:var(--sp3)">' + esc(t("s3_1.eligible")) + ' <span class="b num" style="color:var(--im-text)">' + esc(man(r.usage_eligible)) + "</span></div>" +
+      '<div class="tgauge big labeled"><span class="tg-fill" style="width:' + pct(r.usage_eligible, scale) + '%"></span>' +
+      '<span class="tg-target" style="left:' + pct(r.threshold, scale) + '%"></span>' +
+      '<span class="tg-label t-caption" style="left:' + pct(r.threshold, scale) + '%">' + esc(t("s3_1.threshold_label", { amount: man(r.threshold) })) + "</span></div>" +
+      '<div class="t-caption">' + esc(t("s3_1.threshold")) + "</div></div>";
+    // 결제수단별 가로 누적 막대 + 범례(공제율 칩)
+    var parts = METHODS.filter(function (m) { return (r.usage || {})[m.key] > 0; });
+    var sum = parts.reduce(function (a, m) { return a + r.usage[m.key]; }, 0); // 막대 폭 기준(표시용)
+    out += '<div class="section-title"><span class="t-title">' + esc(t("s3_1.by_method")) + '</span></div><div class="panel"><div class="stack">' +
+      parts.map(function (m) { return '<span style="width:' + pct(r.usage[m.key], sum) + "%;background:" + m.color + '"></span>'; }).join("") + "</div>" +
+      parts.map(function (m) {
+        var rate = yr.rates[m.key];
+        return '<div class="kv"><span><span class="dot" style="background:' + m.color + '"></span>' + esc(C.tax_class[m.label] ? C.tax_class[m.label].text : m.key) +
+          (rate !== undefined ? ' <span class="chip-rate">' + esc(t("s3_1.rate_chip", { rate: rateText(rate) })) + "</span>" : "") + '</span><span class="r">' + esc(man(r.usage[m.key])) + "</span></div>";
+      }).join("") + "</div>";
+    // 판단 보류: 한 줄, 누르면 목록
+    if (r.pending && r.pending.count) {
+      out += '<button class="action-row" data-sheet="taxpending"><span>' + esc(t("PENDING_EXISTS", { count: r.pending.count, amount: r.pending.amount })) + '</span><span class="right"><span class="chev">' + ICON.chevron + "</span></span></button>";
+    }
+    // S3-2 진입
+    var d = scenarioDelta(call("taxScenarios", [customer(state.pid), ctx()], "tax_scenarios"));
+    out += '<button class="action-row tall" data-s3="scenario"><span><span class="t-body b">' + esc(t("s3_2.title")) + "</span>" +
+      (d !== null ? '<span class="t-caption" style="display:block;color:var(--im-primary)">' + esc(t("s3_1.go_scenario_sub", { delta: (d > 0 ? "+" : "") + man(d) })) + "</span>" : "") +
+      '</span><span class="right"><span class="chev">' + ICON.chevron + "</span></span></button>";
+    // S3-3: 한 줄 + 계산 기준 ⓘ
+    out += '<div class="footnote t-caption"><span>' + esc(t("s3_1.one_line", { year: r.year || "" })) + '</span><button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button></div>";
+    return { html: out, keepTabs: true };
+  }
+
+  // S3-2 남은 12월 시나리오: 결론 + 2열 막대 + 슬라이더(입력만 넘김)
+  function scenarioBlock() {
+    var s = scenariosNow();
+    var sc = s.scenarios || [];
+    var A = sc[0], B = sc[1];
+    if (!A) return '<div class="panel t-caption">' + esc(t("CALC_ERROR")) + "</div>";
+    var d = B ? B.delta_vs_first : 0;
+    var max = Math.max(A.deduction_total, B ? B.deduction_total : 0);
+    function col(x, label, hi) {
+      return '<div class="col' + (hi ? " hi" : "") + '"><div class="t-body b num">' + esc(won(x.deduction_total)) + '</div><div class="col-bar"><span style="height:' + pct(x.deduction_total, max) + '%"></span></div><div class="t-caption">' + esc(label) + "</div></div>";
+    }
+    return '<div class="headline"><div class="t-title">' + esc(t("s3_2.headline")) + '</div><div class="t-amount ' + (d >= 0 ? "c-primary" : "c-neg") + '">' + esc(won(d, true)) + "</div></div>" +
+      '<div class="panel"><div class="cols">' + col(A, t("s3_2.keep"), false) + (B ? col(B, t("s3_2.switch"), true) : "") + "</div></div>";
+  }
+  function renderS32() {
+    var base = call("taxScenarios", [customer(state.pid), ctx()], "tax_scenarios") || {};
+    var A0 = (base.scenarios || [])[0];
+    var def = A0 && A0.usage_added ? (A0.usage_added.credit || A0.usage_added.check || 0) : 0;
+    var v = state.s3.remaining === null ? def : state.s3.remaining;
+    var out = '<div id="s3block">' + scenarioBlock() + "</div>";
+    out += '<div class="panel"><div class="cap-top"><span class="t-body b">' + esc(t("s3_2.slider_label")) + '</span><span id="s3val" class="t-title num c-primary">' + esc(won(v)) + "</span></div>" +
+      '<input id="s3slider" class="slider" type="range" min="0" max="' + DEMO.slider_max + '" step="' + DEMO.slider_step + '" value="' + v + '" aria-label="' + esc(t("s3_2.slider_label")) + '">' +
+      '<div class="cap-top t-caption"><span>' + esc(won(0)) + "</span><span>" + esc(man(DEMO.slider_max)) + "</span></div>" +
+      '<div class="t-caption" id="s3note" style="margin-top:var(--sp1)">' + esc(t("s3_2.base_note", { amount: v })) + "</div></div>";
+    out += '<div class="footnote t-caption"><span>' + esc(t("s3_3.persona_assumption")) + "</span></div>";
+    return { html: out, title: t("s3_2.app_title") };
+  }
+  function onSlider(v) {
+    state.s3.remaining = v;
+    BASIS = {};
+    document.getElementById("s3block").innerHTML = scenarioBlock();
+    document.getElementById("s3val").textContent = won(v);
+    document.getElementById("s3note").textContent = t("s3_2.base_note", { amount: v });
+  }
+
+  // S3-3 계산 기준 (바텀시트)
+  function openTaxBasis() {
+    var r = taxNow(), yr = taxYearRules(r);
+    if (!yr) return;
+    var rates = Object.keys(yr.rates).map(function (k) {
+      var lbl = C.tax_class[k] ? C.tax_class[k].text : C.tax_class[k.toUpperCase()] ? C.tax_class[k.toUpperCase()].text : k;
+      return '<div class="kv"><span>' + esc(lbl) + '</span><span class="r b">' + esc(rateText(yr.rates[k])) + "</span></div>";
+    }).join("");
+    var kids = Math.min(r.children || 0, 2);
+    var limits = (yr.base_limit || []).map(function (l) {
+      var key = l.income_max === null ? "s3_3.base_limit_over" : "s3_3.base_limit";
+      var inc = l.income_max === null ? (yr.base_limit[0] ? yr.base_limit[0].income_max : 0) : l.income_max;
+      return '<div class="kv"><span>' + esc(t(key, { income: man(inc), children: kids })) + '</span><span class="r">' + esc(won(l.by_children[kids])) + "</span></div>";
+    }).join("") + (yr.extra_limit || []).map(function (l) {
+      var cls = (l.classes || []).map(function (c) { return C.tax_class[c.toUpperCase()] ? C.tax_class[c.toUpperCase()].text : c; }).join("·");
+      var over = l.income_max === null;
+      var inc = over ? (yr.extra_limit[0] ? yr.extra_limit[0].income_max : 0) : l.income_max;
+      return '<div class="kv"><span>' + esc(t(over ? "s3_3.extra_limit_over" : "s3_3.extra_limit", { income: man(inc), classes: cls })) + '</span><span class="r">' + esc(won(l.amount)) + "</span></div>";
+    }).join("");
+    var order = (yr.threshold_order || []).map(function (k, i) {
+      return '<div class="step"><div class="n">' + (i + 1) + '</div><div class="txt">' + esc(t("s3_3.pool_" + k)) + "</div></div>";
+    }).join("");
+    showSheet(sheetHead(t("s3_3.title")) +
+      '<div class="t-body b" style="margin-top:var(--sp2)">' + esc(t("s3_3.rates_title")) + "</div>" + rates +
+      '<div class="t-body b" style="margin-top:var(--sp3)">' + esc(t("s3_3.limits_title")) + "</div>" + limits +
+      '<div class="t-body b" style="margin-top:var(--sp3)">' + esc(t("s3_3.order_title")) + '</div><div class="t-caption">' + esc(t("s3_3.order_note", { rate: rateText(yr.threshold_rate) })) + "</div>" + order +
+      '<div class="t-body b" style="margin-top:var(--sp3)">' + esc(t("s3_3.assumptions_title")) + '</div><div class="t-caption">' + esc(t("s3_3.persona_assumption")) + "</div>" +
+      '<div class="t-caption" style="margin-top:var(--sp2)">' + esc(t("s3_3.notice")) + "</div>" +
+      (yr.status === "temporary" ? '<div class="t-caption" style="margin-top:var(--sp1)">' + esc(t("s3_3.rules_temporary")) + "</div>" : ""));
+  }
+  function openTaxPending() {
+    var r = taxNow();
+    var items = r.pending_items || [];
+    showSheet(sheetHead(t("s3_1.pending_title")) + '<div class="t-caption">' + esc(t("PENDING_EXISTS", { count: r.pending.count, amount: r.pending.amount })) + "</div>" +
+      items.map(function (x) {
+        return '<div class="tx"><span class="tx-main"><span class="t-body">' + esc(x.merchant_name || "—") + '</span><span class="t-caption">' + esc(x.dtime.slice(0, 10)) + " · " + esc(t(x.reason_code)) + '</span></span><span class="tx-right"><span class="t-body num">' + esc(won(x.amount)) + "</span></span></div>";
+      }).join(""));
+  }
+
+  // ---------------------------------------------------------------- 바텀시트 (근거 · 가정 바꾸기)
+  function sheetHead(title) {
+    return '<div class="sheet-handle"></div><div class="sheet-head"><span class="t-title">' + esc(title) + '</span><button class="link" data-close="1">' + esc(t("common.close")) + "</button></div>";
+  }
+  function showSheet(html) {
+    document.getElementById("sheet").innerHTML = html;
+    document.getElementById("sheetBg").className = "sheet-bg open";
+    document.getElementById("sheet").className = "sheet open";
+  }
   function openBasis(id) {
     var b = BASIS[id];
     if (!b) return;
@@ -31762,50 +32606,108 @@ window.COPY = {
       params.value = x.value;
       var text = e ? fill(e.text, params) : x.code; // copy에 없는 코드는 이름 그대로 (interfaces 2-9)
       var cert = x.certainty || "confirmed";
-      return '<div class="step"><div class="n">' + (i + 1) + "</div><div>" + esc(text) + '<span class="c c-' + cert + '">' + esc(t("common.certainty_" + cert)) + "</span></div></div>";
+      var kind = cert === "confirmed" ? "ok" : "info";
+      return '<div class="step"><div class="n">' + (i + 1) + '</div><div class="txt">' + esc(text) + " " + badge(t("common.certainty_" + cert), kind) + "</div></div>";
     }).join("");
     var used = (b.used || []).map(function (u) {
-      var a = (window.ASSUMPTIONS.assumptions || []).filter(function (z) { return z.key === u.key; })[0];
-      var v = typeof u.value === "object" ? "" : u.value;
-      return '<div class="step"><div class="n">·</div><div>' + esc(t("common.assumption_hint", { label: a ? a.label : u.key, value: v, unit: a ? a.unit : "" })) + ' <span class="muted">(' + esc(fmtParam("source", u.source)) + ")</span></div></div>";
+      var a = assumptionDef(u.key);
+      var label = a ? a.label : u.key, v = u.value, line;
+      if (typeof v === "string" && C.assumption_value && C.assumption_value[v]) v = C.assumption_value[v].text;
+      else if (typeof v === "number" && a && !a.unit && v > 0 && v < 1) v = (Math.round(v * 1000) / 10) + "%";
+      if (v === null || typeof v === "object" || (typeof v === "string" && /^[a-z_]+$/.test(v))) line = t("common.assumption_hint_plain", { label: label });
+      else line = t("common.assumption_hint", { label: label, value: v, unit: a ? a.unit : "" });
+      return '<div class="step"><div class="n">·</div><div class="txt">' + esc(line) + ' <span class="t-caption">(' + esc(fmtParam("source", u.source)) + ")</span></div></div>";
     }).join("");
-    document.getElementById("sheet").innerHTML = '<div class="row"><b>' + esc(t("common.basis_title")) + ' · ' + esc(b.title) + '</b><button class="link" data-close="1">' + esc(t("common.close")) + "</button></div>" +
-      (steps || '<div class="muted">—</div>') + (used ? '<div class="muted" style="margin-top:10px">' + esc(t("common.assumptions_title")) + "</div>" + used : "");
-    document.getElementById("sheetBg").style.display = "block";
-    document.getElementById("sheet").className = "sheet open";
+    showSheet(sheetHead(t("common.basis_title")) + '<div class="t-caption">' + esc(b.title) + "</div>" + (steps || '<div class="t-caption">—</div>') +
+      (used ? '<div class="t-caption b" style="margin-top:var(--sp3)">' + esc(t("common.assumptions_title")) + "</div>" + used : ""));
   }
-  function closeBasis() {
-    document.getElementById("sheetBg").style.display = "none";
+  function openMileSheet() {
+    var m = mileNow();
+    state.sheet = "mile";
+    showSheet(sheetHead(t("s2_3.assumptions_sheet_title")) +
+      '<div class="t-body b" style="margin-top:var(--sp2)">' + esc(t("s2_2.mile_value")) + "</div>" +
+      '<div class="seg">' + DEMO.mile_values.map(function (v) { return '<button data-mile="' + v + '" class="' + (v === m.value ? "on" : "") + '">' + esc(won(v)) + "</button>"; }).join("") + "</div>" +
+      (m.def ? '<div class="t-caption">' + esc(t("common.assumption_hint", { label: m.def.label, value: m.value, unit: m.def.unit })) + "</div>" : ""));
+  }
+  function closeSheet() {
+    state.sheet = null;
+    document.getElementById("sheetBg").className = "sheet-bg";
     document.getElementById("sheet").className = "sheet";
   }
 
   // ---------------------------------------------------------------- 이벤트
+  function resetPersona() {
+    state.s1 = { view: "list", card_id: null, form: null, txTab: "rec", applied: null, pending_apply: null };
+    state.s2 = { view: "list", code: null };
+    state.s3 = { view: "main", remaining: null };
+  }
+  function goBack() {
+    if (state.tab === "rec") state.s2.view = "list";
+    else if (state.tab === "tax") state.s3.view = "main";
+    else if (state.s1.view === "result") { state.s1.view = "compare"; }
+    else state.s1.view = "list";
+    state.nav = "pop";
+  }
   document.getElementById("phone").addEventListener("click", function (ev) {
     var el = ev.target.closest("button, .sheet-bg");
+    var menuWasOpen = state.menu;
+    if (!el || !el.dataset.menu) { if (state.menu) { state.menu = false; renderMenu(); } }
     if (!el) return;
     var d = el.dataset || {};
-    if (el.id === "sheetBg" || d.close) return closeBasis();
+    if (el.id === "sheetBg" || d.close) return closeSheet();
     if (d.basis) return openBasis(d.basis);
-    if (d.pid) { state.pid = d.pid; state.s1 = { view: "list", card_id: null, form: null, result: null, chosen: null }; }
-    else if (d.tab) { state.tab = d.tab; }
-    else if (d.detail) { state.s1.view = "detail"; state.s1.card_id = d.detail; }
-    else if (d.preset !== undefined) { readForm(); var p = DEMO.presets[+d.preset]; state.s1.form.merchant_name = p.merchant_name; state.s1.form.amount = p.amount; }
-    else if (d.go === "submit") { readForm(); state.s1.view = "result"; state.s1.chosen = null; }
-    else if (d.go) { state.s1.view = d.go; }
-    else if (d.choose) { state.s1.chosen = d.choose; }
+    if (d.sheet === "mile") return openMileSheet();
+    if (d.sheet === "taxbasis") return openTaxBasis();
+    if (d.sheet === "taxpending") return openTaxPending();
+    if (d.menu) { state.menu = !menuWasOpen; return renderMenu(); }
+    // S1-3 입력: 화면 다시 그리지 않고 입력칸만 바꿈
+    if (d.add !== undefined) {
+      var inp = document.getElementById("f_amount");
+      var cur = parseInt(inp.value.replace(/[^0-9]/g, ""), 10) || 0;
+      inp.value = num(+d.add === 0 ? 0 : cur + (+d.add)); // 입력 보조(빠른 금액)이며 혜택 계산이 아님
+      return;
+    }
+    if (d.merchant !== undefined) {
+      document.getElementById("f_merchant").value = d.merchant;
+      Array.prototype.forEach.call(el.parentNode.children, function (b) { b.className = b === el ? "on" : ""; });
+      return;
+    }
+    var scrollTop = false;
+    if (d.pid) { state.pid = d.pid; resetPersona(); scrollTop = true; }
+    else if (d.tab) { state.tab = d.tab; state.s1.view = "list"; state.s2.view = "list"; state.s3.view = "main"; scrollTop = true; }
+    else if (d.back) { readForm(); goBack(); scrollTop = true; }
+    else if (d.s2) { state.s2 = { view: "detail", code: d.s2 }; state.nav = "push"; scrollTop = true; }
+    else if (d.s3) { state.s3.view = d.s3; state.nav = "push"; scrollTop = true; }
+    else if (d.detail) { state.s1.view = "detail"; state.s1.card_id = d.detail; state.s1.txTab = "rec"; state.nav = "push"; scrollTop = true; }
+    else if (d.txtab) { state.s1.txTab = d.txtab; }
+    else if (d.mode) { readForm(); state.s1.form.mode = d.mode; }
+    else if (d.base) { readForm(); state.s1.form.baseline_card_id = d.base; }
+    else if (d.go === "submit") { readForm(); state.s1.view = "result"; state.nav = "push"; scrollTop = true; }
+    else if (d.go === "compare") { readForm(); state.nav = state.s1.view === "result" ? "pop" : "push"; state.s1.view = "compare"; scrollTop = true; }
+    else if (d.go) { state.s1.view = d.go; scrollTop = true; }
+    else if (d.choose) {
+      var pa = state.s1.pending_apply;
+      if (d.choose === "move" && pa) {
+        state.s1.applied = pa;
+        showToast(t("s1_4.toast_moved", { merchant: pa.merchant, card_name: pa.card_name }));
+      } else showToast(t("s1_4.toast_kept"));
+      state.s1.view = "list"; state.nav = "pop"; scrollTop = true;
+    }
     else if (d.mile !== undefined) { state.mile = +d.mile; }
     else return;
     render();
-    if (d.pid || d.tab || d.go || d.detail) document.getElementById("main").scrollTop = 0;
+    if (scrollTop) document.getElementById("main").scrollTop = 0;
   });
 
-  // 시연·스크린샷용 주소 옵션: ?p=p2&tab=rec&s1=result
+  // 시연·스크린샷용 주소 옵션: ?p=p2&tab=rec&s2=IM_TRAVEL, ?p=p1&tab=my&s1=result
   var q = {};
   location.search.replace(/^\?/, "").split("&").forEach(function (kv) { var a = kv.split("="); if (a[0]) q[a[0]] = decodeURIComponent(a[1] || ""); });
   if (q.p) state.pid = q.p;
   if (q.tab) state.tab = q.tab;
   if (q.s1) { state.s1.view = q.s1; if (q.s1 === "result" || q.s1 === "compare") state.s1.form = defaultForm(customer(state.pid)); }
   if (q.card) state.s1.card_id = q.card;
+  if (q.s2) { state.tab = "rec"; state.s2 = { view: "detail", code: q.s2 }; }
+  if (q.s3) { state.tab = "tax"; state.s3.view = q.s3; }
   render();
 })();
 </script>
