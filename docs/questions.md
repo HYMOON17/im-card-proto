@@ -53,3 +53,9 @@ decisions.md의 "임시 · 형석 확인 필요" 항목은 위 결정으로 확�
 | Q21 | ZENITH 라운지 브랜드: 원문에 브랜드 제한 문구가 없어(본인 회원) BC·VISA 모두 라운지 대상으로 둠. 초안은 VISA만 | (a) VISA만 (b) 둘 다 | **(b)** 원문 그대로. 라운지 기본 가치가 0원이라 고객이 횟수를 넣기 전에는 순위 영향 없음 | `rules/cards.js` ZENITH lounge |
 | Q22 | interfaces.md에 선택 필드만 추가했다(transit_payable, ctx.inputs, 근거 코드 6개, 마일 trace). 규칙상 "필드를 바꾸면 schema_version을 올림" | (a) 1.1로 올림(모든 파일·생성기·엔진 기대값 함께) (b) 1.0 유지, 문서에 보완 날짜 표시 | **(b)** 기존 필드 형식은 그대로이고 새 필드는 모두 없어도 동작(하위 호환). 올리면 personas.js 재생성까지 필요해 3단계 직전에 바뀌는 파일이 많음. 3단계 화면이 규격을 확정하는 시점에 한 번에 1.1로 올리는 것을 권장 | 전 파일 `schema_version`, `engine/engine.js` 기대 버전 |
 | Q23 | 화면 문구 `확정 {confirmed}원 (+ 가정 시 최대 {total}원)`의 `{total}`은 confirmed + assumed인데, Amt에는 합계 필드가 없고 CLAUDE.md는 "화면은 계산하지 않는다" | (a) 화면 포맷 함수 1개에서만 합계 허용 (b) 엔진 Amt에 total 추가(규격 변경) | **3단계에서 결정.** 제안은 (a): 규칙 계산이 아니라 표시 형식이라 규격을 바꾸지 않아도 됨. step3_handoff.md 5장 | `index.html`, (b)면 `docs/interfaces.md` 0-4·엔진 전체 |
+
+## 12/08 3단계 화면에서 생긴 질문
+
+| # | 내용 | 선택지 | 현재 처리 | 영향 파일 |
+|---|---|---|---|---|
+| Q24 | 기획안 12쪽 S1-4 문구 "손해라면 채우지 마세요"는 기획안 19쪽 Q3에 따라 은행 승인이 필요하다. CLAUDE.md 6장도 "쓰지 마세요/아끼세요" 대신 상태·효과를 보여 주라고 함 | (a) 대체 문구 사용 (b) 승인 후 원문 사용 | **(a) 임시.** 화면은 `s1_4.extra_effect` "실적을 채우려고 더 쓰면 예상 실질 이득 {net}원이에요"를 씀. 원문은 `s1_4.extra_effect_bank_original`에 보관만 하고 화면에서 쓰지 않음. 승인되면 index.html의 키 하나만 바꾸면 됨 | `copy/copy.js`, `index.html` renderS14 |

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iM뱅크 카드 서비스 프로토타입 (러프)</title>
+<style>
+/* ===== 색상: 이 블록 한 곳에서만 바꾼다 (기획안 v02 표지·본문) ===== */
+:root {
+  --im-primary: #076B54;
+  --im-accent: #55C888;
+  --im-soft: #C9DCD5;
+  --im-bg: #E6E7E8;
+  --im-surface: #F8F9F8;
+  --im-text: #22352E;
+  --im-negative: #C0392B;
+  --im-muted: #5C6B66;
+  --im-line: #D5DDDA;
+  --im-white: #FFFFFF;
+}
+/* =================================================================== */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--im-bg); color: var(--im-text); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+.phone { position: relative; width: 100%; max-width: 430px; min-width: 360px; min-height: 100vh; margin: 0 auto; background: var(--im-surface); display: flex; flex-direction: column; box-shadow: 0 0 24px rgba(0,0,0,.08); }
+@media (min-width: 700px) { body { padding: 24px 0; } .phone { min-height: 860px; border-radius: 28px; overflow: hidden; border: 8px solid var(--im-text); } }
+header { background: var(--im-primary); color: var(--im-white); padding: 14px 16px 10px; }
+.brand { font-weight: 800; font-size: 18px; letter-spacing: -.3px; }
+.personas { display: flex; gap: 6px; margin-top: 10px; }
+.personas button { flex: 1; border: 1px solid rgba(255,255,255,.5); background: transparent; color: var(--im-white); border-radius: 16px; padding: 6px 0; font-size: 13px; cursor: pointer; }
+.personas button.on { background: var(--im-white); color: var(--im-primary); font-weight: 700; }
+.demo { font-size: 11px; opacity: .8; margin-top: 6px; }
+.banner { background: #FFF4CC; color: #6B5300; font-size: 12px; padding: 6px 16px; }
+main { flex: 1; overflow-y: auto; padding: 14px 14px 90px; }
+h2 { font-size: 18px; margin: 4px 2px 12px; }
+.card { background: var(--im-white); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.card.soft { background: var(--im-soft); }
+.card.accent { background: var(--im-accent); }
+.card .title { font-weight: 700; font-size: 15px; }
+.muted { color: var(--im-muted); font-size: 13px; }
+.big { font-size: 24px; font-weight: 800; color: var(--im-primary); margin: 6px 0; }
+.big.neg { color: var(--im-negative); }
+.big.pos { color: var(--im-primary); }
+.card.accent .big { color: var(--im-text); }
+.gauge { position: relative; height: 12px; background: var(--im-soft); border-radius: 6px; margin: 10px 0 4px; }
+.gauge .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--im-primary); border-radius: 6px; }
+.gauge .fc { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--im-accent); }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 14px; }
+.row .v { font-weight: 700; text-align: right; }
+.box { background: var(--im-surface); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 700; background: var(--im-primary); color: var(--im-white); cursor: pointer; margin-top: 10px; }
+.btn.light { background: var(--im-soft); color: var(--im-text); }
+.btns { display: flex; gap: 8px; } .btns .btn { flex: 1; }
+.link { background: none; border: 0; color: var(--im-primary); font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0 2px; }
+.badge { display: inline-block; font-size: 11px; border-radius: 8px; padding: 1px 6px; margin-left: 4px; vertical-align: middle; background: var(--im-soft); color: var(--im-primary); font-weight: 600; }
+.badge.warn { background: #FFE9C7; color: #8A5300; }
+.badge.best { background: var(--im-primary); color: var(--im-white); }
+.amt-sub { font-size: 12px; color: var(--im-muted); }
+.pending { font-size: 12px; color: #8A5300; margin-top: 2px; }
+.neg { color: var(--im-negative); }
+input, select { width: 100%; padding: 10px; border: 1px solid var(--im-line); border-radius: 10px; font-size: 15px; margin: 4px 0 10px; background: var(--im-white); }
+label.opt { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0; }
+label.opt input { width: auto; margin: 0; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chips button { border: 1px solid var(--im-line); background: var(--im-white); border-radius: 14px; padding: 5px 10px; font-size: 13px; cursor: pointer; }
+.chips button.on { border-color: var(--im-primary); color: var(--im-primary); font-weight: 700; }
+nav.tabs { position: absolute; left: 0; right: 0; bottom: 0; display: flex; background: var(--im-white); border-top: 1px solid var(--im-line); }
+nav.tabs button { flex: 1; border: 0; background: none; padding: 14px 0 18px; font-size: 13px; color: var(--im-muted); cursor: pointer; }
+nav.tabs button.on { color: var(--im-primary); font-weight: 800; }
+.mock { position: absolute; top: 8px; right: 10px; background: var(--im-negative); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 8px; z-index: 5; }
+.sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 10; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 75%; overflow-y: auto; background: var(--im-white); border-radius: 20px 20px 0 0; padding: 16px; z-index: 11; transform: translateY(100%); transition: transform .2s; }
+.sheet.open { transform: translateY(0); }
+.step { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--im-line); font-size: 13px; }
+.step .n { flex: 0 0 22px; height: 22px; border-radius: 11px; background: var(--im-soft); color: var(--im-primary); font-size: 12px; font-weight: 700; text-align: center; line-height: 22px; }
+.step .c { font-size: 11px; font-weight: 700; margin-left: 4px; }
+.c-confirmed { color: var(--im-primary); } .c-assumed { color: #8A5300; } .c-unknown { color: var(--im-negative); }
+table.mini { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.mini td, table.mini th { padding: 6px 4px; border-bottom: 1px solid var(--im-line); text-align: right; }
+table.mini td:first-child, table.mini th:first-child { text-align: left; }
+.sid { font-size: 10px; color: var(--im-muted); float: right; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <header>
+    <div class="brand" id="brand"></div>
+    <div class="personas" id="personas"></div>
+    <div class="demo" id="demo"></div>
+  </header>
+  <div id="banners"></div>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="mock" id="mock" style="display:none"></div>
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="rules/cards.js"></script>
+<script src="rules/categories.js"></script>
+<script src="rules/assumptions.js"></script>
+<script src="rules/tax.js"></script>
+<script src="rules/tax_categories.js"></script>
+<script src="data/personas.js"></script>
+<script src="copy/copy.js"></script>
+<script src="ai/outputs.js" onerror="window.AI_OUTPUTS = null"></script>
+<script src="data/mock/mock.js" onerror="window.MOCK_RESULTS = null"></script>
+<script src="data/adapter.js"></script>
+<script src="engine/engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  // 화면은 계산하지 않는다: 엔진 결과를 읽어 문구(copy.js)와 함께 표시만 한다.
+  // 예외는 아래 DISPLAY 구역의 표시 형식 함수뿐이다 (질문 Q23 결정: 확정+가정 합계, 게이지 폭 %).
+
+  var C = window.COPY;
+  var E = window.Engine;
+  var DEMO = {
+    asof: "2026-12-15T23:59:59",           // 시연 기준일 (assumptions demo_asof와 같음)
+    checkout_dtime: "2026-12-16T12:00:00",  // 결제 전 비교의 '지금 결제' 시각
+    personas: ["p1", "p2", "p3"],
+    presets: [
+      { merchant_name: "배달의민족", amount: 36000 },
+      { merchant_name: "이마트 칠곡점", amount: 40000 },
+      { merchant_name: "스타벅스 동성로점", amount: 12000 }
+    ],
+    mile_values: [0, 15, 30]
+  };
+
+  // ---------------------------------------------------------------- DISPLAY (표시 형식만)
+  function esc(s) {
+    return String(s === undefined || s === null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function num(n) { return Number(n || 0).toLocaleString("ko-KR"); }
+  function signed(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + num(Math.abs(n)); }
+  function amtTotal(a) { return a ? (a.confirmed || 0) + (a.assumed || 0) : 0; } // Q23: 표시용 합계
+  function pct(part, whole) { return whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0; } // 게이지 폭
+  function t(key, params) {
+    var e = C.ui[key] || C.state[key];
+    var text = e ? e.text : key;
+    return fill(text, params);
+  }
+  function fill(text, params) {
+    return String(text).replace(/\{(\w+)\}/g, function (_, k) {
+      if (!params || params[k] === undefined || params[k] === null) return "{" + k + "}";
+      return fmtParam(k, params[k]);
+    });
+  }
+  function fmtParam(k, v) {
+    if (typeof v === "number") {
+      if ((k === "rate" || k === "threshold_rate") && v < 1) return (Math.round(v * 1000) / 10) + "%";
+      return num(v);
+    }
+    if (typeof v === "boolean") return v ? "예" : "아니요";
+    if (k === "category" && C.category[v]) return C.category[v].text;
+    if ((k === "class") && C.tax_class[v]) return C.tax_class[v].text;
+    if (k === "flag" && C.flag[v]) return C.flag[v].text;
+    if (k === "method" && C.forecast_method[v]) return C.forecast_method[v].text;
+    if (k === "source" && C.assumption_source[v]) return C.assumption_source[v].text;
+    if (typeof v === "object") return JSON.stringify(v);
+    return String(v);
+  }
+  // 금액 묶음 → "확정 ○원 (+ 가정 시 최대 ○원)" + "가정 포함"
+  function amtHtml(a, opts) {
+    opts = opts || {};
+    var sign = opts.signed ? signed : num;
+    var total = amtTotal(a);
+    var cls = opts.signed ? (total < 0 ? "neg" : "pos") : "";
+    if (!a || !a.assumed) return '<span class="' + cls + '">' + sign(total) + "원</span>";
+    var main = '<span class="' + cls + '">' + sign(total) + "원</span>" + badge(t("common.assumed_badge"), "warn");
+    var sub = '<div class="amt-sub">' + esc(fill(C.ui["common.amount_split"].text, { confirmed: sign(a.confirmed), total: sign(total) }).replace(/(\d)원/g, "$1원")) + "</div>";
+    return main + sub;
+  }
+  function pendingHtml(p) {
+    if (!p || !p.count) return "";
+    return '<div class="pending">' + esc(t("PENDING_EXISTS", { count: p.count, amount: p.amount })) + "</div>";
+  }
+  function badge(text, kind) { return '<span class="badge ' + (kind || "") + '">' + esc(text) + "</span>"; }
+  function basisLink(id) { return ' <button class="link" data-basis="' + id + '">' + esc(t("common.show_basis")) + "</button>"; }
+  function sid(id) { return '<span class="sid">' + id + "</span>"; }
+
+  // ---------------------------------------------------------------- 엔진 호출 (실패 시 목업)
+  var state = { pid: "p1", tab: "my", s1: { view: "list", card_id: null, form: null, result: null, chosen: null }, mile: null, mockUsed: false, warnings: [] };
+  var BASIS = {}; // 근거 창에 넘길 묶음
+  var basisSeq = 0;
+  function keepBasis(title, list, used) {
+    var id = "b" + (++basisSeq);
+    BASIS[id] = { title: title, list: list || [], used: used || [] };
+    return id;
+  }
+  function call(name, args, mockKey) {
+    var r = null;
+    try {
+      if (E && typeof E[name] === "function") r = E[name].apply(null, args);
+    } catch (e) { r = null; }
+    if ((!r || r.ok === false) && window.MOCK_RESULTS && window.MOCK_RESULTS[mockKey]) {
+      state.mockUsed = true;
+      return window.MOCK_RESULTS[mockKey];
+    }
+    if (r && r.warnings) r.warnings.forEach(function (w) { state.warnings.push(w); });
+    return r;
+  }
+  function ctx(inputs) {
+    var c = {
+      rules: { cards: window.CARD_RULES, categories: window.CATEGORIES, assumptions: window.ASSUMPTIONS, tax: window.TAX_RULES, tax_categories: window.TAX_CATEGORIES },
+      ai: window.AI_OUTPUTS || null, asof: DEMO.asof, planner_modified: false
+    };
+    if (inputs) c.inputs = inputs;
+    return c;
+  }
+  var custCache = {};
+  function customer(pid) {
+    if (!custCache[pid]) custCache[pid] = window.Adapter ? window.Adapter.toCustomer(window.PERSONAS, pid) : null;
+    return custCache[pid];
+  }
+  var txCache = {};
+  function txns(pid) {
+    if (!txCache[pid]) {
+      var n = call("normalize", [customer(pid), ctx()], "none");
+      txCache[pid] = (n && n.txns) || [];
+    }
+    return txCache[pid];
+  }
+  function month() { return DEMO.asof.slice(0, 7); }
+  function imCards(c) { return (c && c.cards || []).filter(function (k) { return k.product_code; }); }
+  function cardName(c, id) {
+    var k = (c.cards || []).filter(function (x) { return x.card_id === id; })[0];
+    return k ? k.card_name : id;
+  }
+
+  // ---------------------------------------------------------------- 공통 틀
+  function renderFrame() {
+    document.getElementById("brand").textContent = t("app.brand");
+    document.getElementById("demo").textContent = t("app.demo_notice", { asof: DEMO.asof.replace("T", " ") });
+    document.getElementById("personas").innerHTML = DEMO.personas.map(function (p) {
+      var c = customer(p);
+      return '<button data-pid="' + p + '" class="' + (p === state.pid ? "on" : "") + '">' + esc(c ? c.name : p) + "</button>";
+    }).join("");
+    document.getElementById("tabs").innerHTML = [["my", "tab.my_cards"], ["rec", "tab.recommend"], ["tax", "tab.tax"]].map(function (x) {
+      return '<button data-tab="' + x[0] + '" class="' + (state.tab === x[0] ? "on" : "") + '">' + esc(t(x[1])) + "</button>";
+    }).join("");
+  }
+  function render() {
+    state.mockUsed = false;
+    state.warnings = [];
+    BASIS = {};
+    renderFrame();
+    var html = state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : renderTax();
+    document.getElementById("main").innerHTML = html;
+    var m = document.getElementById("mock");
+    m.style.display = state.mockUsed ? "block" : "none";
+    m.textContent = t("common.mock_badge");
+    var seen = {};
+    document.getElementById("banners").innerHTML = state.warnings.filter(function (w) {
+      var k = w.code + JSON.stringify(w.params || {});
+      if (seen[k]) return false;
+      return (seen[k] = true);
+    }).map(function (w) { return '<div class="banner">' + esc(t(w.code, w.params)) + "</div>"; }).join("");
+  }
+
+  // ---------------------------------------------------------------- ① 내 카드
+  function renderMy() {
+    var c = customer(state.pid);
+    var cards = imCards(c);
+    if (!cards.length) return '<h2>' + esc(t("s1_1.title")) + '</h2><div class="card muted">' + esc(t("NO_RULE_FOR_PRODUCT")) + "</div>";
+    if (state.s1.view === "detail") return renderS12(c);
+    if (state.s1.view === "compare") return renderS13(c);
+    if (state.s1.view === "result") return renderS14(c);
+    return renderS11(c, cards);
+  }
+  function perfOf(card) { return call("calcPerformance", [card, txns(state.pid), month(), ctx()], "performance"); }
+  function benOf(card) { return call("calcBenefit", [card, txns(state.pid), month(), ctx()], "benefit"); }
+  function targetOf(p) { return p.tier ? (p.tier.next_min !== null && p.tier.next_min !== undefined ? p.tier.next_min : p.tier.current_min) : null; }
+
+  function gaugeHtml(p) {
+    var target = targetOf(p);
+    var rec = amtTotal(p.recognized);
+    var fc = p.forecast ? p.forecast.month_end_recognized : null;
+    if (!target) return '<div class="muted">' + esc(t("s1_1.no_target")) + "</div>";
+    return '<div class="big">' + esc(t("s1_1.gauge_text", { recognized: rec, target: target })) + "</div>" +
+      '<div class="gauge"><div class="fill" style="width:' + pct(rec, target) + '%"></div>' +
+      (fc ? '<div class="fc" style="left:' + pct(fc, target) + '%" title="' + esc(t("s1_1.gauge_forecast")) + '"></div>' : "") + "</div>" +
+      (fc ? '<div class="muted">' + esc(t("s1_1.forecast_text", { forecast: fc })) + (p.forecast.method !== "ai" ? badge(t("SIMPLE_ESTIMATE"), "warn") : "") + "</div>" : "");
+  }
+  function stateLine(p) {
+    var params = { shortfall: p.tier ? p.tier.shortfall : 0 };
+    return C.state[p.state] ? esc(t(p.state, params)) : "";
+  }
+
+  function renderS11(c, cards) {
+    var out = "<h2>" + esc(t("s1_1.title")) + sid("S1-1") + "</h2>";
+    cards.forEach(function (card) {
+      var p = perfOf(card), b = benOf(card);
+      var pb = keepBasis(card.card_name + " · " + t("s1_1.gauge_recognized"), p.basis, []);
+      var bb = keepBasis(card.card_name + " · " + t("s1_1.expected_benefit"), b.basis, b.assumptions_used);
+      out += '<div class="card">' +
+        '<div class="title">' + esc(t("s1_1.month_title", { month: Number(month().slice(5)) })) + ' <span class="muted">' + esc(card.card_name) + "</span></div>" +
+        gaugeHtml(p) +
+        '<div class="row"><span>' + esc(t("s1_1.gauge_recognized")) + basisLink(pb) + '</span><span class="v">' + amtHtml(p.recognized) + "</span></div>" +
+        pendingHtml(p.pending) +
+        '<div class="row"><span>' + esc(t("s1_1.expected_benefit")) + basisLink(bb) + '</span><span class="v">' + amtHtml(b.total) + "</span></div>" +
+        pendingHtml(b.pending) +
+        '<button class="btn" data-detail="' + card.card_id + '">' + (p.state === "met" ? esc(t("met")) : esc(stateLine(p))) + "</button>" +
+        "</div>";
+    });
+    if ((c.cards || []).length > cards.length) out += '<div class="muted" style="padding:0 4px">' + esc(t("s1_1.other_cards")) + "</div>";
+    out += '<button class="btn light" data-go="compare">' + esc(t("s1_2.go_compare")) + "</button>";
+    return out;
+  }
+
+  function renderS12(c) {
+    var card = imCards(c).filter(function (k) { return k.card_id === state.s1.card_id; })[0] || imCards(c)[0];
+    var p = perfOf(card), b = benOf(card);
+    var pb = keepBasis(card.card_name + " · " + t("s1_1.gauge_recognized"), p.basis, []);
+    var bb = keepBasis(card.card_name + " · " + t("s1_2.benefit_title"), b.basis, b.assumptions_used);
+    var ex = (p.excluded && p.excluded.by_reason) || [];
+    var out = '<button class="link" data-go="list">' + esc(t("common.back")) + "</button><h2>" + esc(card.card_name) + sid("S1-2") + "</h2>";
+    out += '<div class="card">' + gaugeHtml(p) +
+      '<div class="box"><div class="row"><span>' + esc(t("s1_2.recognized_title")) + basisLink(pb) + '</span><span class="v">' + amtHtml(p.recognized) + "</span></div>" +
+      '<div class="row"><span>' + esc(t("s1_2.excluded_amount")) + '</span><span class="v">' + num(p.excluded ? p.excluded.amount : 0) + "원</span></div>" +
+      pendingHtml(p.pending) + "</div>";
+    if (ex.length) {
+      out += '<div class="muted">' + esc(t("s1_2.excluded_title")) + "</div>" + ex.map(function (r) {
+        var label = r.category ? fmtParam("category", r.category) : r.flag ? fmtParam("flag", r.flag) : r.code;
+        return '<div class="row"><span>' + esc(label) + ' <span class="muted">' + num(r.count) + "건</span></span><span>" + num(r.amount) + "원</span></div>";
+      }).join("");
+    }
+    out += '<div class="box">' + (p.state === "met" ? esc(t("met")) : esc(stateLine(p))) + "</div></div>";
+    out += '<div class="card"><div class="title">' + esc(t("s1_2.benefit_title")) + basisLink(bb) + '</div><div class="big">' + amtHtml(b.total) + "</div>" + pendingHtml(b.pending) +
+      (b.tier_id ? '<div class="muted">' + esc(t("s1_2.tier_now", { tier: b.tier_id })) + "</div>" : "") +
+      ((b.unmodeled || []).length ? '<div class="box"><div class="muted">' + esc(t("common.unmodeled_title")) + "</div>" + b.unmodeled.map(function (u) { return "<div style='font-size:12px'>· " + esc(u) + "</div>"; }).join("") + "</div>" : "") +
+      "</div>";
+    out += '<button class="btn" data-go="compare">' + esc(t("s1_2.go_compare")) + "</button>";
+    return out;
+  }
+
+  function defaultForm(c) {
+    var cards = imCards(c);
+    return { merchant_name: DEMO.presets[0].merchant_name, amount: DEMO.presets[0].amount, mode: "shift", baseline_card_id: cards[0] ? cards[0].card_id : null };
+  }
+  function renderS13(c) {
+    var f = state.s1.form || (state.s1.form = defaultForm(c));
+    var out = '<button class="link" data-go="list">' + esc(t("common.back")) + "</button><h2>" + esc(t("s1_3.title")) + sid("S1-3") + "</h2>";
+    out += '<div class="card"><div class="muted">' + esc(t("s1_3.preset_title")) + '</div><div class="chips">' +
+      DEMO.presets.map(function (p, i) { return '<button data-preset="' + i + '" class="' + (p.merchant_name === f.merchant_name ? "on" : "") + '">' + esc(p.merchant_name) + " " + num(p.amount) + "원</button>"; }).join("") + "</div>" +
+      '<label class="muted">' + esc(t("s1_3.merchant")) + '</label><input id="f_merchant" value="' + esc(f.merchant_name) + '">' +
+      '<label class="muted">' + esc(t("s1_3.amount")) + '</label><input id="f_amount" type="number" value="' + esc(f.amount) + '">' +
+      '<label class="muted">' + esc(t("s1_3.baseline")) + '</label><select id="f_base">' + imCards(c).map(function (k) { return '<option value="' + k.card_id + '"' + (k.card_id === f.baseline_card_id ? " selected" : "") + ">" + esc(k.card_name) + "</option>"; }).join("") + "</select>" +
+      '<label class="opt"><input type="radio" name="f_mode" value="shift"' + (f.mode === "shift" ? " checked" : "") + "> " + esc(t("s1_3.mode_shift")) + "</label>" +
+      '<label class="opt"><input type="radio" name="f_mode" value="extra"' + (f.mode === "extra" ? " checked" : "") + "> " + esc(t("s1_3.mode_extra")) + "</label>" +
+      '<button class="btn" data-go="submit">' + esc(t("s1_3.submit")) + "</button></div>";
+    return out;
+  }
+  function readForm() {
+    var f = state.s1.form;
+    f.merchant_name = document.getElementById("f_merchant").value;
+    f.amount = parseInt(document.getElementById("f_amount").value, 10) || 0; // 입력값을 정수로 읽기만 함
+    f.baseline_card_id = document.getElementById("f_base").value;
+    var m = document.querySelector('input[name="f_mode"]:checked');
+    f.mode = m ? m.value : "shift";
+  }
+  function purchase(f, mode) {
+    return { merchant_name: f.merchant_name, amount: f.amount, dtime: DEMO.checkout_dtime, mode: mode, baseline_card_id: f.baseline_card_id };
+  }
+  function bestOption(r) {
+    return (r.options || []).filter(function (o) { return o.card_id === r.best_card_id; })[0] || (r.options || [])[0] || null;
+  }
+
+  function renderS14(c) {
+    var f = state.s1.form;
+    var shift = call("compareAtCheckout", [c, purchase(f, "shift"), ctx()], "checkout");
+    var extra = call("compareAtCheckout", [c, purchase(f, "extra"), ctx()], "checkout");
+    var so = bestOption(shift), eo = bestOption(extra);
+    var sNet = so ? amtTotal(so.net_gain) : 0, eNet = eo ? amtTotal(eo.net_gain) : 0;
+    var moveCard = so ? cardName(c, so.card_id) : "";
+    var sameCard = so && so.card_id === f.baseline_card_id;
+    var sb = keepBasis(t("s1_4.title"), shift.basis, []);
+    var eb = keepBasis(t("s1_4.extra_label", { amount: f.amount }), extra.basis, []);
+    var out = '<button class="link" data-go="compare">' + esc(t("common.back")) + "</button><h2>" + esc(t("s1_4.question", { amount: f.amount })) + sid("S1-4") + "</h2>";
+    // ② 이득 비교하기 (기획안 14쪽)
+    out += '<div class="card accent"><div class="title">' + esc(sameCard ? t("s1_4.keep_best") : t("s1_4.shift_label", { merchant: f.merchant_name, amount: f.amount, card_name: moveCard })) + "</div>" +
+      '<div class="big">' + amtHtml(so && so.net_gain, { signed: true }) + "</div>" +
+      (!sameCard ? '<div class="muted" style="color:var(--im-text)">' + esc(t("s1_4.move_effect", { net: signed(sNet) })) + "</div>" : "") +
+      basisLink(sb) + "</div>";
+    out += '<div class="card"><div class="title">' + esc(t("s1_4.extra_label", { amount: f.amount })) + "</div>" +
+      '<div class="big ' + (eNet < 0 ? "neg" : "pos") + '">' + amtHtml(eo && eo.net_gain, { signed: true }) + "</div>" +
+      '<div class="muted">' + esc(t("s1_4.extra_effect", { net: signed(eNet) })) + "</div>" + basisLink(eb) + "</div>";
+    // ③ 이유 보고 고르기
+    if (so) {
+      out += '<div class="card"><div class="title">' + esc(t("s1_4.why_title", { net: signed(sNet) })) + '</div><div class="box">' +
+        '<div class="row"><span>' + esc(t("s1_4.this_month")) + '</span><span class="v">' + amtHtml(so.this_month_delta, { signed: true }) + "</span></div>" +
+        '<div class="row"><span>' + esc(t("s1_4.next_month")) + '</span><span class="v">' + amtHtml(so.next_month_delta, { signed: true }) + "</span></div>" +
+        '<div class="row"><span>' + esc(t("s1_4.extra_spend")) + '</span><span class="v">' + signed(-(so.extra_spend || 0)) + "원</span></div>" +
+        "</div>" + '<div class="muted">' + esc(t("s1_4.why_note")) + "</div>" +
+        '<div class="btns"><button class="btn light" data-choose="keep">' + esc(t("s1_4.keep_button")) + '</button><button class="btn" data-choose="move">' + esc(t("s1_4.move_button", { merchant: f.merchant_name })) + "</button></div>" +
+        (state.s1.chosen ? '<div class="box">' + esc(t("s1_4.chosen", { choice: state.s1.chosen === "keep" ? t("s1_4.keep_button") : t("s1_4.move_button", { merchant: f.merchant_name }) })) + "</div>" : "") +
+        "</div>";
+    }
+    // 카드별 계산 표
+    out += '<div class="card"><div class="title">' + esc(t("s1_4.all_cards")) + '</div><table class="mini"><tr><th></th><th>' + esc(t("s1_4.this_month")) + "</th><th>" + esc(t("s1_4.next_month")) + "</th><th>" + esc(t("s1_4.net_gain")) + "</th></tr>" +
+      (shift.options || []).map(function (o) {
+        return "<tr><td>" + esc(cardName(c, o.card_id)) + (o.card_id === shift.best_card_id ? badge(t("s1_4.best"), "best") : "") + "</td><td>" + signed(amtTotal(o.this_month_delta)) + "</td><td>" + signed(amtTotal(o.next_month_delta)) + "</td><td><b>" + signed(amtTotal(o.net_gain)) + "</b>" + (o.net_gain && o.net_gain.assumed ? badge(t("common.assumed_badge"), "warn") : "") + "</td></tr>";
+      }).join("") + "</table></div>";
+    return out;
+  }
+
+  // ---------------------------------------------------------------- ② 카드 추천 (뼈대)
+  function renderRec() {
+    var c = customer(state.pid);
+    var inputs = state.mile === null ? null : { mile_value_krw: state.mile };
+    var r = call("recommendCards", [c, ctx(inputs)], "recommend");
+    var top = (r.ranking || []).filter(function (x) { return x.ok; }).slice(0, 3);
+    var mileA = (window.ASSUMPTIONS.assumptions || []).filter(function (a) { return a.key === "mile_value_krw"; })[0];
+    var cur = state.mile === null ? (mileA ? mileA.value : null) : state.mile;
+    var out = "<h2>" + esc(t("s2_2.title")) + sid("S2-2") + '</h2><div class="muted" style="margin:0 2px 10px">' + esc(t("s2_2.disclaimer")) + "</div>";
+    out += '<div class="card"><div class="muted">' + esc(t("s2_2.mile_value")) + '</div><div class="chips">' +
+      DEMO.mile_values.map(function (v) { return '<button data-mile="' + v + '" class="' + (v === cur ? "on" : "") + '">' + num(v) + "원</button>"; }).join("") + "</div>" +
+      (mileA ? '<div class="muted">' + esc(t("common.assumption_hint", { label: mileA.label, value: cur, unit: mileA.unit })) + "</div>" : "") + "</div>";
+    top.forEach(function (x) {
+      var b = keepBasis(x.name + " · " + t("s2_2.annual_net"), x.basis || r.basis, x.assumptions_used);
+      out += '<div class="card ' + (x.rank === 1 ? "soft" : "") + '"><div class="title">' + esc(t("s2_2.rank", { rank: x.rank })) + " " + esc(x.name || x.product_code) +
+        (x.high_assumption ? badge(t("HIGH_ASSUMPTION"), "warn") : "") + "</div>" +
+        '<div class="muted">' + esc(t("s2_2.annual_net")) + basisLink(b) + '</div><div class="big">' + amtHtml(x.annual_net) + "</div>" +
+        '<div class="row"><span class="muted">' + esc(t("s2_2.fee")) + '</span><span>' + signed(x.items ? x.items.annual_fee : 0) + "원</span></div></div>";
+    });
+    return out;
+  }
+
+  // ---------------------------------------------------------------- ③ 연말정산 (뼈대)
+  function renderTax() {
+    var c = customer(state.pid);
+    var r = call("calcYearEndTax", [c, ctx()], "tax");
+    var s = call("taxScenarios", [c, ctx()], "tax_scenarios");
+    var rb = keepBasis(t("s3_1.deduction_now"), r.basis, r.assumptions_used);
+    var out = "<h2>" + esc(t("s3_1.title")) + sid("S3-1") + "</h2>";
+    out += '<div class="card"><div class="muted">' + esc(t("s3_1.eligible")) + '</div><div class="big">' + num(r.usage_eligible) + "원</div>" +
+      '<div class="gauge"><div class="fill" style="width:' + pct(r.usage_eligible, Math.max(r.usage_eligible || 0, r.threshold || 0) * 1.2) + '%"></div>' +
+      '<div class="fc" style="left:' + pct(r.threshold, Math.max(r.usage_eligible || 0, r.threshold || 0) * 1.2) + '%"></div></div>' +
+      '<div class="muted">' + esc(t("s3_1.threshold")) + " " + num(r.threshold) + "원</div>" + pendingHtml(r.pending) +
+      '<div class="row"><span>' + esc(t("s3_1.deduction_now")) + basisLink(rb) + '</span><span class="v">' + num(r.deduction ? r.deduction.total : 0) + "원</span></div></div>";
+    var sc = (s && s.scenarios) || [];
+    if (sc.length) {
+      var A = sc[0], B = sc[1];
+      var added = A.usage_added ? (A.usage_added.credit || A.usage_added.check || 0) : 0;
+      out += "<h2>" + esc(t("s3_2.title")) + sid("S3-2") + '</h2><div class="muted" style="margin:0 2px 10px">' + esc(t("s3_2.base_note", { amount: added })) + "</div>";
+      out += '<div class="card"><div class="muted">' + esc(t("s3_2.keep")) + '</div><div class="big">' + num(A.deduction_total) + "원</div></div>";
+      if (B) {
+        out += '<div class="card accent"><div class="muted" style="color:var(--im-text)">' + esc(t("s3_2.switch")) + '</div><div class="big">' + num(B.deduction_total) + "원</div>" +
+          "<b>" + esc(t("s3_2.delta", { delta: B.delta_vs_first })) + "</b></div>";
+      }
+    }
+    out += '<div class="muted" style="padding:4px">' + esc(t("s3_3.notice")) + "<br>" + esc(t("s3_3.persona_assumption")) + "</div>";
+    return out;
+  }
+
+  // ---------------------------------------------------------------- 근거 보기 창
+  function openBasis(id) {
+    var b = BASIS[id];
+    if (!b) return;
+    var steps = (b.list || []).map(function (x, i) {
+      var e = C.basis[x.code];
+      var params = {};
+      Object.keys(x.params || {}).forEach(function (k) { params[k] = x.params[k]; });
+      params.value = x.value;
+      var text = e ? fill(e.text, params) : x.code; // copy에 없는 코드는 이름 그대로 (interfaces 2-9)
+      var cert = x.certainty || "confirmed";
+      return '<div class="step"><div class="n">' + (i + 1) + "</div><div>" + esc(text) + '<span class="c c-' + cert + '">' + esc(t("common.certainty_" + cert)) + "</span></div></div>";
+    }).join("");
+    var used = (b.used || []).map(function (u) {
+      var a = (window.ASSUMPTIONS.assumptions || []).filter(function (z) { return z.key === u.key; })[0];
+      var v = typeof u.value === "object" ? "" : u.value;
+      return '<div class="step"><div class="n">·</div><div>' + esc(t("common.assumption_hint", { label: a ? a.label : u.key, value: v, unit: a ? a.unit : "" })) + ' <span class="muted">(' + esc(fmtParam("source", u.source)) + ")</span></div></div>";
+    }).join("");
+    document.getElementById("sheet").innerHTML = '<div class="row"><b>' + esc(t("common.basis_title")) + ' · ' + esc(b.title) + '</b><button class="link" data-close="1">' + esc(t("common.close")) + "</button></div>" +
+      (steps || '<div class="muted">—</div>') + (used ? '<div class="muted" style="margin-top:10px">' + esc(t("common.assumptions_title")) + "</div>" + used : "");
+    document.getElementById("sheetBg").style.display = "block";
+    document.getElementById("sheet").className = "sheet open";
+  }
+  function closeBasis() {
+    document.getElementById("sheetBg").style.display = "none";
+    document.getElementById("sheet").className = "sheet";
+  }
+
+  // ---------------------------------------------------------------- 이벤트
+  document.getElementById("phone").addEventListener("click", function (ev) {
+    var el = ev.target.closest("button, .sheet-bg");
+    if (!el) return;
+    var d = el.dataset || {};
+    if (el.id === "sheetBg" || d.close) return closeBasis();
+    if (d.basis) return openBasis(d.basis);
+    if (d.pid) { state.pid = d.pid; state.s1 = { view: "list", card_id: null, form: null, result: null, chosen: null }; }
+    else if (d.tab) { state.tab = d.tab; }
+    else if (d.detail) { state.s1.view = "detail"; state.s1.card_id = d.detail; }
+    else if (d.preset !== undefined) { readForm(); var p = DEMO.presets[+d.preset]; state.s1.form.merchant_name = p.merchant_name; state.s1.form.amount = p.amount; }
+    else if (d.go === "submit") { readForm(); state.s1.view = "result"; state.s1.chosen = null; }
+    else if (d.go) { state.s1.view = d.go; }
+    else if (d.choose) { state.s1.chosen = d.choose; }
+    else if (d.mile !== undefined) { state.mile = +d.mile; }
+    else return;
+    render();
+    if (d.pid || d.tab || d.go || d.detail) document.getElementById("main").scrollTop = 0;
+  });
+
+  // 시연·스크린샷용 주소 옵션: ?p=p2&tab=rec&s1=result
+  var q = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (kv) { var a = kv.split("="); if (a[0]) q[a[0]] = decodeURIComponent(a[1] || ""); });
+  if (q.p) state.pid = q.p;
+  if (q.tab) state.tab = q.tab;
+  if (q.s1) { state.s1.view = q.s1; if (q.s1 === "result" || q.s1 === "compare") state.s1.form = defaultForm(customer(state.pid)); }
+  if (q.card) state.s1.card_id = q.card;
+  render();
+})();
+</script>
+</body>
+</html>
