@@ -171,3 +171,4 @@
 - 12/08 | 엔진 결과 필드 추가: calcPerformance `tier.current_min`, calcYearEndTax `usage_eligible`, 근거 코드 `FORECAST_NEXT_MONTH` (결제 전 비교의 다음 달 예상 방식) | 화면이 게이지 목표·공제 대상 사용액을 직접 계산하지 않게 하려고. 선택 필드라 하위 호환 (Q22 방침대로 1.0 유지) | 확정
 - 12/08 | S1-4 "손해라면 채우지 마세요"는 대체 문구 s1_4.extra_effect로 표시 (Q24) | 기획안 19쪽 Q3 은행 승인 필요 | 임시 · 은행 승인 대기
 - 12/08 | 엔진 함수가 없거나 ok:false면 data/mock/mock.js 목업으로 대신하고 화면 오른쪽 위에 "목업" 표시 | 3단계 지시 | 확정
+- 12/08 | tools/build.py 추가: index.html의 로컬 script/CSS를 넣어 dist/im-card-prototype_MMDD.html 한 파일로 저장. data/mock/ 제외, 없는 파일은 태그째 빼고 경고, 외부 요청 흔적이 있으면 빌드 실패. dist/는 커밋(GitHub에서 바로 내려받기) | 형석 요청, design.md 빌드 절 | 확정
