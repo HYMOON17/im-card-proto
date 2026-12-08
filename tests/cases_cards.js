@@ -109,6 +109,22 @@
     t.eq("합계", sum(t.benefit(c, "C6", "2026-12").total), 5000);
   });
 
+  test("rule", "UntacT", "UT4", "업종별 연간 혜택(simulateCard.by_category, 12-08): UT2 거래를 12월 한 달로 시뮬레이션 → 배달 3,000×12 = 36,000, 간편결제 3,000×12 = 36,000, 합계 = 월 혜택 연간 환산", function (t) {
+    t.needRule("IM_UNTACT");
+    var c = t.cust([t.card("C6", "IM_UNTACT", "credit")], [
+      nov("C6", 350000),
+      ["C6", "2026-12-05T10:00:00", 30000, "네이버페이"],
+      ["C6", "2026-12-05T12:00:00", 30000, "카카오페이"],
+      ["C6", "2026-12-05T19:00:00", 30000, "배달의민족"]
+    ]);
+    var ctx = t.ctx();
+    var r = t.E.simulateCard("IM_UNTACT", t.txns(c, ctx), ["2026-12"], ctx);
+    var cats = (r.by_category || []).map(function (x) { return x.category + ":" + sum(x.amount); }).join(", ");
+    t.eq("업종별", cats, "DELIVERY:36000, EASY_PAY_PG:36000");
+    var total = (r.by_category || []).reduce(function (a, x) { return a + sum(x.amount); }, 0);
+    t.eq("업종별 합계 = 월 혜택 연간", total, sum(r.items.monthly_benefit));
+  });
+
   // ------------------------------------------------------------ ⑦ 똑디 체크 (체크, 30만/50만, 통합 월 한도 7천/1.2만, 비교통)
   test("rule", "똑디 체크", "DD1", "영화 정액 3,000 월 1회(두 번째 0) + 커피 6,000×5% = 300", function (t) {
     t.needRule("IM_DDOKDI_CHECK");

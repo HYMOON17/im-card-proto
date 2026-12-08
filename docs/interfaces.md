@@ -320,7 +320,8 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 | `simulateCard(product_code, txns, months, ctx)` | `SimulationResult` | ② |
 | `recommendCards(customer, ctx)` | `RecommendResult` | ② |
 | `calcYearEndTax(customer, ctx)` | `TaxResult` | ③ |
-| `taxScenarios(customer, ctx)` | `TaxScenarioResult` | ③ |
+| `taxScenarios(customer, ctx, opts?)` | `TaxScenarioResult` | ③ |
+| `frequentMerchants(customer, ctx)` | `{ ok, feature: "frequent_merchants", merchants: [ { merchant_name, category, count, amount, last_amount, last_dtime } ] }` | ① (12-08 보완, S1-3 가맹점 칩) |
 
 `card` 인자는 보유 카드(`Customer.cards[]`)이고, 규칙은 `product_code`로 `ctx.rules.cards`에서 찾는다. `simulateCard`는 보유하지 않은 카드를 가정하므로 `product_code`를 받는다.
 
@@ -456,6 +457,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 - 포인트·마일 환산분과 바우처·라운지는 항상 `assumed`.
 - `assumption_ratio` = 가정분 ÷ (확정분 + 가정분, 연회비 제외).
 - `simulateCard`는 같은 구조의 카드 한 장 결과(`ranking[]` 원소 + `monthly`)를 돌려준다.
+- `by_category`(12-08 보완, S2-3 업종별 막대·S2-2 한 줄 이유): `[ { category, amount: Amt } ]`. 혜택 영역(`benefits[].category`, 없으면 `"ALL"` = 전 가맹점)별로 한도까지 적용된 월 혜택을 모아 `monthly_benefit`과 같은 방식(× 12/개월 수, 버림)으로 연간 환산. 큰 순서로 정렬하고 0원은 뺀다. 마일 적립은 `items.mileage`에만 있다. 업종별 버림 때문에 합계가 `monthly_benefit`보다 몇 원 작을 수 있다.
 
 ### 2-7. 연말정산 (`TaxResult`, `TaxScenarioResult`)
 
@@ -476,8 +478,11 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 ```
 
 - `usage_eligible`(12-08, 3단계 문턱 게이지용): 공제 대상 사용액 합계(제외·미확정 빼고). 화면이 더하지 않도록 엔진이 준다.
+- `threshold_passed`(12-08 보완): `usage_eligible >= threshold`. 화면은 비교하지 않고 이 값으로 "공제 문턱 넘었어요" 배지를 정한다.
+- `pending_items`(12-08 보완): 판단 보류 거래 목록 `[ { approval_id, card_id, dtime, merchant_name, amount, reason_code } ]`(승인일시 순). `reason_code`: `TAX_PAY_TYPE_UNKNOWN`(신용·체크 불명), `TAX_CLASS_UNDETERMINED`(분류표에서 보류). 건수·금액 합은 `pending`과 같다.
+- `taxScenarios(customer, ctx, opts)`의 `opts.remaining_amount`(선택, 12-08 보완, S3-2 슬라이더): 각 시나리오의 결제 합계를 이 금액으로 비례 조정한다(가맹점 구성 유지, 거래별 버림 후 남는 원은 마지막 거래에). 없으면 `Customer.scenarios` 그대로. 결과에 `remaining_amount`(없으면 null)를 함께 돌려준다.
 - 공제 분류 우선순위: `EXCLUDED`·`UNDETERMINED` → `MARKET`·`TRANSIT`·`CULTURE` → 결제수단(신용/체크)별 일반.
-- `TaxScenarioResult`: `{ ok, feature: "tax_scenarios", base_total, scenarios: [ { scenario_id, deduction_total, delta_vs_base, delta_vs_first } ] }`. 시나리오 소비는 `Customer.scenarios`에서만 가져온다.
+- `TaxScenarioResult`: `{ ok, feature: "tax_scenarios", base_total, remaining_amount, scenarios: [ { scenario_id, deduction_total, delta_vs_base, delta_vs_first, usage_added } ] }`. 시나리오 소비는 `Customer.scenarios`에서만 가져온다.
 
 ### 2-8. 결과 상태 코드 (화면 → `COPY.state[...]`)
 

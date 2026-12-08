@@ -1087,7 +1087,13 @@
     return { credit: 0, check: 0, cash_receipt: 0, culture: 0, market: 0, transit: 0, excluded: 0, undetermined: 0 };
   }
 
-  function addTaxUsage(usage, pending, txns, year, ctx, income, yr) {
+  // items(선택): 판단 보류 거래 목록을 모을 배열 (12-08 보완, calcYearEndTax.pending_items)
+  function addTaxUsage(usage, pending, txns, year, ctx, income, yr, items) {
+    function hold(t, reason) {
+      pending.count += 1;
+      pending.amount += t.amount;
+      if (items) items.push({ approval_id: t.approval_id, card_id: t.card_id, dtime: t.dtime, merchant_name: t.merchant_name || null, amount: t.amount, reason_code: reason });
+    }
     txns.forEach(function (t) {
       if (!t.dtime || t.dtime.slice(0, 4) !== year || t.amount <= 0 || !observable(t, ctx)) return;
       var cls = taxClassOf(t, ctx, income, yr);
@@ -1096,17 +1102,13 @@
         else if (t.pay_type === "check") usage.check += t.amount;
         else {
           usage.undetermined += t.amount;
-          pending.count += 1;
-          pending.amount += t.amount;
+          hold(t, "TAX_PAY_TYPE_UNKNOWN");
         }
         return;
       }
       var key = CLASS_KEY[cls] || "undetermined";
       usage[key] += t.amount;
-      if (key === "undetermined") {
-        pending.count += 1;
-        pending.amount += t.amount;
-      }
+      if (key === "undetermined") hold(t, "TAX_CLASS_UNDETERMINED");
     });
   }
 
@@ -1173,7 +1175,9 @@
       var children = customer.profile.children || 0;
       var usage = emptyUsage();
       var pending = { count: 0, amount: 0 };
-      addTaxUsage(usage, pending, normalize(customer, ctx).txns, ty.year, ctx, income, yr);
+      var pendingItems = [];
+      addTaxUsage(usage, pending, normalize(customer, ctx).txns, ty.year, ctx, income, yr, pendingItems);
+      pendingItems.sort(byDtime);
       var r = taxCompute(usage, income, children, yr);
       var b = [basis("TAX_THRESHOLD", r.threshold, "confirmed", { income: income, rate: yr.threshold_rate })];
       Object.keys(r.raw_by_class).forEach(function (c) {
@@ -1186,10 +1190,12 @@
         threshold: r.threshold,
         usage: usage,
         usage_eligible: r.usage_eligible,
+        threshold_passed: r.usage_eligible >= r.threshold,
         threshold_fill: r.threshold_fill,
         deduction: r.deduction,
         limits: r.limits,
         pending: pending,
+        pending_items: pendingItems,
         rules_status: yr.status || null,
         assumptions_used: [],
         basis: b,
@@ -1200,7 +1206,30 @@
     }
   }
 
-  function taxScenarios(customer, ctx) {
+  // opts.remaining_amount(선택, 12-08 보완): 각 시나리오 결제 합계를 이 금액으로 비례 조정 (가맹점 구성은 그대로).
+  // 거래별 금액은 버림하고 남는 원은 마지막 거래에 더해 합계를 정확히 맞춘다.
+  function scaleScenario(s, total) {
+    var list = s.approvals || [];
+    var sum = 0;
+    list.forEach(function (a) {
+      sum += a.approved_amt || 0;
+    });
+    var out = { scenario_id: s.scenario_id, approvals: [] };
+    if (!list.length || sum <= 0 || total <= 0) return out;
+    var given = 0;
+    list.forEach(function (a, i) {
+      var c = {};
+      Object.keys(a).forEach(function (k) {
+        c[k] = a[k];
+      });
+      c.approved_amt = i === list.length - 1 ? total - given : Math.floor(((a.approved_amt || 0) * total) / sum);
+      given += c.approved_amt;
+      if (c.approved_amt > 0) out.approvals.push(c);
+    });
+    return out;
+  }
+
+  function taxScenarios(customer, ctx, opts) {
     try {
       ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
       var ty = taxYear(ctx);
@@ -1213,7 +1242,9 @@
       addTaxUsage(baseUsage, basePending, normalize(customer, ctx).txns, ty.year, ctx, income, yr);
       var baseR = taxCompute(baseUsage, income, children, yr);
       var first = null;
-      var list = (customer.scenarios || []).map(function (s) {
+      var remaining = opts && typeof opts.remaining_amount === "number" ? Math.max(0, Math.floor(opts.remaining_amount)) : null;
+      var list = (customer.scenarios || []).map(function (s0) {
+        var s = remaining === null ? s0 : scaleScenario(s0, remaining);
         var u = {};
         Object.keys(baseUsage).forEach(function (k) {
           u[k] = baseUsage[k];
@@ -1236,7 +1267,7 @@
           usage_added: added
         };
       });
-      return { ok: true, feature: "tax_scenarios", persona_id: customer.persona_id, year: ty.year, base_total: baseR.deduction.total, scenarios: list, basis: [], warnings: schemaWarnings(ctx) };
+      return { ok: true, feature: "tax_scenarios", persona_id: customer.persona_id, year: ty.year, base_total: baseR.deduction.total, remaining_amount: remaining, scenarios: list, basis: [], warnings: schemaWarnings(ctx) };
     } catch (e) {
       return err("CALC_ERROR", { message: String(e && e.message) });
     }
@@ -1306,6 +1337,12 @@
 
       var monthly = [];
       var benefitSum = amt(), milesSum = 0, recSum = 0, metMonths = 0;
+      // 업종별 혜택 (12-08 보완): 혜택 영역(benefit)의 category로 묶음. 마일은 items.mileage로 따로
+      var catSum = {}, catOrder = [];
+      var benefitCat = {};
+      (rule.benefits || []).forEach(function (bn) {
+        if (bn.benefit_type !== "mileage") benefitCat[bn.id] = bn.category || "ALL";
+      });
       var lounge = rule.lounge || null;
       var unmodeled = (rule.unmodeled || []).slice();
       months.forEach(function (m) {
@@ -1323,6 +1360,13 @@
         var hits = [];
         Object.keys(core.by_benefit).forEach(function (k) {
           if (core.by_benefit[k].cap_hit) hits.push(k);
+          var cat = benefitCat[k];
+          if (!cat) return;
+          if (!catSum[cat]) {
+            catSum[cat] = amt();
+            catOrder.push(cat);
+          }
+          catSum[cat] = amtAdd(catSum[cat], core.by_benefit[k].amount);
         });
         Object.keys(core.by_group).forEach(function (k) {
           if (core.by_group[k].cap_hit) hits.push(k);
@@ -1339,6 +1383,13 @@
       var factor = 12 / months.length;
       var items = {};
       items.monthly_benefit = { confirmed: Math.floor(benefitSum.confirmed * factor + 1e-9), assumed: Math.floor(benefitSum.assumed * factor + 1e-9) };
+      var byCategory = catOrder.map(function (cat) {
+        return { category: cat, amount: { confirmed: Math.floor(catSum[cat].confirmed * factor + 1e-9), assumed: Math.floor(catSum[cat].assumed * factor + 1e-9) } };
+      }).filter(function (x) {
+        return amtTotal(x.amount) > 0;
+      }).sort(function (x, y) {
+        return amtTotal(y.amount) - amtTotal(x.amount) || (x.category < y.category ? -1 : 1);
+      });
       var mileValue = 0;
       if (milesSum || (rule.benefits || []).some(function (b) { return b.benefit_type === "mileage"; })) mileValue = used.add(ctx, "mile_value_krw") || 0;
       items.mileage = amt(0, Math.floor(milesSum * factor * mileValue + 1e-9));
@@ -1392,6 +1443,7 @@
         brand_used: brand,
         annual_net: net,
         items: items,
+        by_category: byCategory,
         assumption_ratio: Math.round(ratio * 100) / 100,
         high_assumption: ratio >= hi,
         monthly: monthly,
@@ -1458,6 +1510,42 @@
   // ====================================================================
   // 내보내기
   // ====================================================================
+  // ====================================================================
+  // 7) frequentMerchants — 결제 전 비교 입력의 가맹점 추천 칩 (12-08 보완)
+  //    기준일까지 관측된 승인 거래를 가맹점별로 세어 건수 → 금액 → 이름 순. 제외 업종·개수는 assumptions.
+  // ====================================================================
+  function frequentMerchants(customer, ctx) {
+    try {
+      ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
+      var exclude = aval(ctx, "checkout_suggest_exclude_categories") || [];
+      var limit = aval(ctx, "checkout_suggest_count") || 0;
+      var by = {}, order = [];
+      normalize(customer, ctx).txns.forEach(function (t) {
+        if (t.is_scenario || !observable(t, ctx) || !t.merchant_name || t.amount <= 0) return;
+        if (exclude.indexOf(t.category.code) >= 0) return;
+        if (!by[t.merchant_name]) {
+          by[t.merchant_name] = { merchant_name: t.merchant_name, category: t.category.code, count: 0, amount: 0, last_amount: 0, last_dtime: "" };
+          order.push(t.merchant_name);
+        }
+        var m = by[t.merchant_name];
+        m.count += 1;
+        m.amount += t.amount;
+        if (t.dtime >= m.last_dtime) {
+          m.last_dtime = t.dtime;
+          m.last_amount = t.amount;
+        }
+      });
+      var list = order.map(function (k) {
+        return by[k];
+      }).sort(function (x, y) {
+        return y.count - x.count || y.amount - x.amount || (x.merchant_name < y.merchant_name ? -1 : 1);
+      }).slice(0, limit);
+      return { ok: true, feature: "frequent_merchants", persona_id: customer.persona_id, merchants: list, warnings: schemaWarnings(ctx) };
+    } catch (e) {
+      return err("CALC_ERROR", { message: String(e && e.message) });
+    }
+  }
+
   var Engine = {
     schema_version: SCHEMA_VERSION,
     normalize: normalize,
@@ -1471,6 +1559,7 @@
     recommendCards: recommendCards,
     calcYearEndTax: calcYearEndTax,
     taxScenarios: taxScenarios,
+    frequentMerchants: frequentMerchants,
     _internal: { weakest: weakest, addMonths: addMonths, normalizeScenario: normalizeScenario }
   };
 

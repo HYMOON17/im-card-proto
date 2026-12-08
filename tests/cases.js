@@ -750,6 +750,30 @@
       t.eq("선택지 수", (r.options || []).length, 2);
       t.ok("best_card_id 있음", !!r.best_card_id, r.best_card_id);
     } },
+    { id: "INT-P1-FREQ-MERCHANTS", title: "결제 전 비교 가맹점 칩(frequentMerchants, 12-08): 김실적 상위 5개, 후불교통·공과금 제외, 건수 순", fn: function (t, cache) {
+      if (typeof t.E.frequentMerchants !== "function") return t.skip("frequentMerchants 없음");
+      var r = t.E.frequentMerchants(custOf(t.env, cache, "p1"), t.ctx({ ai: null }));
+      var names = (r.merchants || []).map(function (m) { return m.merchant_name; });
+      t.eq("개수", names.length, 5);
+      t.ok("후불교통 없음", names.every(function (n) { return n.indexOf("후불교통") < 0; }), names.join(","));
+      t.ok("건수 내림차순", (r.merchants || []).every(function (m, i, a) { return i === 0 || a[i - 1].count >= m.count; }), JSON.stringify(r.merchants));
+    } },
+    { id: "INT-P3-REMAINING", title: "남은 12월 결제액 조정(taxScenarios opts.remaining_amount, 12-08): 100만 원이면 체크−신용 차이 = 100만 × (30%−15%) = 150,000, 0원이면 차이 0", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p3");
+      var ctx = t.ctx({ ai: null });
+      var r = t.E.taxScenarios(c, ctx, { remaining_amount: 1000000 });
+      t.eq("100만 차이", r.scenarios[1].delta_vs_first, 150000);
+      t.eq("A 신용 추가", r.scenarios[0].usage_added.credit, 1000000);
+      t.eq("0원 차이", t.E.taxScenarios(c, ctx, { remaining_amount: 0 }).scenarios[1].delta_vs_first, 0);
+      t.eq("옵션 없음 = 기본 시나리오(+9만)", t.E.taxScenarios(c, ctx).scenarios[1].delta_vs_first, 90000);
+    } },
+    { id: "INT-P3-PENDING-ITEMS", title: "연말정산 판단 보류 목록(calcYearEndTax.pending_items, 12-08): 건수·금액이 pending과 같고 문턱 통과 표시", fn: function (t, cache) {
+      var r = t.E.calcYearEndTax(custOf(t.env, cache, "p3"), t.ctx({ ai: null }));
+      var items = r.pending_items || [];
+      t.eq("건수", items.length, r.pending.count);
+      t.eq("금액", items.reduce(function (a, x) { return a + x.amount; }, 0), r.pending.amount);
+      t.eq("문턱 통과", r.threshold_passed, true);
+    } },
     { id: "INT-P2-OCT-TIER", title: "이소비 9월 고액 소비 → K-패스 신용 10월 60만 구간 (V3 2-4 C)", fn: function (t, cache) {
       t.needRule("IM_KPASS_CREDIT");
       var c = custOf(t.env, cache, "p2");
