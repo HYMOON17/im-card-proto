@@ -560,8 +560,8 @@ def gen_park():
         if m == 7:  # 지방세(자동차세 등) 7월
             tax = 40000
         gas = total - tel - ins - tax
-        if gas < 0:
-            ins += gas
+        if gas < 0:  # 모자라는 만큼 지방세에서 뺀다 (월 합계 유지, 음수 승인액 방지 — questions Q12)
+            tax += gas
             gas = 0
         add(pid, cr, dt.datetime(y, m, 22, 6, 0, 0), "KT 통신요금", tel, "TELECOM", status="no_approval", tags={"tax:excluded", "autopay"})
         add(pid, cr, dt.datetime(y, m, 10, 6, 0, 0), "삼성화재 자동차보험", ins, "INSURANCE", status="no_approval", tags={"tax:excluded", "autopay"})
