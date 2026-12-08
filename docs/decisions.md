@@ -187,3 +187,4 @@
 - 12/08 | 공유본은 share/에 (index.html: Pages용, im-card-prototype_MMDD.html: 카톡 첨부). Pages는 비공개 예정인 작업 저장소가 아니라 별도 공개 저장소 HYMOON17/im-card-demo에서 | 형석 결정 | 확정
 - 12/08 | 디자인팀 피그마 디자인 시스템(약 70%)의 Foundation을 docs/design_system/foundation.md로 기록 (피그마 변수 그대로, 화면 코드는 아직 안 바꿈). DESIGN.md(노션 예정)와 대조 후 ui_guide v2로 적용 | 디자인팀 작업 반영 준비, 적용 시점은 후순위 | 임시 · DESIGN.md 대조 대기
 - 12/08 | 글꼴은 Pretendard 파일을 HTML에 넣는 방향 (CLAUDE.md "외부 폰트 금지"는 인터넷에서 불러오는 폰트 금지로 해석, 포함은 허용). 적용 시 CLAUDE.md 문구·build.py 수정 | 시스템 글꼴은 디자인 품질이 떨어짐 (형석) | 확정 · 적용 대기
+- 12/08 | 멘토 제공 iM뱅크 앱 마이데이터 카드 화면 캡처 6장을 docs/reference/mentor_mydata_1208/에 보관. 실제 계좌·카드로 보이는 부분은 회색으로 가리고 원본은 올리지 않음 | 저장소가 공개 상태 (형석 선택: 가려서 올리기) | 확정
