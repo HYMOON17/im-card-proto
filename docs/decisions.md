@@ -172,3 +172,7 @@
 - 12/08 | S1-4 "손해라면 채우지 마세요"는 대체 문구 s1_4.extra_effect로 표시 (Q24) | 기획안 19쪽 Q3 은행 승인 필요 | 임시 · 은행 승인 대기
 - 12/08 | 엔진 함수가 없거나 ok:false면 data/mock/mock.js 목업으로 대신하고 화면 오른쪽 위에 "목업" 표시 | 3단계 지시 | 확정
 - 12/08 | tools/build.py 추가: index.html의 로컬 script/CSS를 넣어 dist/im-card-prototype_MMDD.html 한 파일로 저장. data/mock/ 제외, 없는 파일은 태그째 빼고 경고, 외부 요청 흔적이 있으면 빌드 실패. dist/는 커밋(GitHub에서 바로 내려받기) | 형석 요청, design.md 빌드 절 | 확정
+- 12/08 | UI 기준 docs/ui_guide.md v1 (글자 4단계·굵기 2, 8px 간격, 모서리 16px, 배지 3색, 목록 만 원/상세 원, 목록→상세→근거 3단계) 도입. S2-2·S2-3부터 적용, S1·S3는 확인 후 | 형석 요청 ("개발자 화면 느낌" 개선) | 확정 · S1/S3 적용 대기
+- 12/08 | 색 변수 --im-warning(#D9822B) 추가 ("부족 예상" 주황 배지용. 기존 변수에 주황 없음) | ui_guide 3장 | 임시 · 형석 확인 필요
+- 12/08 | 카드 앞면 색은 ui/card_faces.js(화면 전용)에 둠. assets/cards/<product_code>.png가 있으면 build.py가 base64로 넣음 (window.CARD_IMAGES) | rules/cards.js에 화면값을 섞지 않음 | 확정
+- 12/08 | 화면 버그 수정: 마일 가치 선택을 ctx.inputs로 넘겨 엔진이 무시하던 것을 Customer.profile.inputs 복사본으로 넘기게 고침 (interfaces 309행 규정대로). 이제 30원에서 3위가 스카이패스로 바뀜 (P2-RANK와 같음) | 3단계 러프 화면부터 있던 버그 | 확정

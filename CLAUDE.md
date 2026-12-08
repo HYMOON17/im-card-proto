@@ -45,6 +45,8 @@ im-card-proto/
 │  ├─ tax_categories.js    소득공제 분류 + 전통시장 가상 가맹점 분류표
 │  └─ assumptions.js       가정값 (임시값·편집 권한)
 ├─ copy/copy.js            화면 문구 전체 (상태 코드 → 문장)
+├─ ui/card_faces.js       화면 전용 카드 앞면 색·짧은 이름 (rules와 분리, docs/ui_guide.md)
+├─ assets/cards/          (선택) <product_code>.png 카드 이미지. build.py가 base64로 넣음
 ├─ ai/outputs.js           AI 결과 (업종 매핑, 월말 예측, 익월 예측)
 ├─ engine/engine.js        계산 엔진 (순수 함수)
 ├─ tests/tests.html        계산식 / 규칙 / 통합 테스트
@@ -90,7 +92,7 @@ im-card-proto/
 ## 5. 절대 규칙
 
 - **엔진은 순수 함수다.** DOM·`window`·`localStorage`에 접근하지 않고, 입력 객체를 변경하지 않으며, `Date.now()`·`Math.random()`을 쓰지 않는다(기준일은 인자로 받는다). 규칙·가정값도 전역에서 읽지 말고 인자로 받는다. 브라우저 `<script>`와 `node tools/validate.js` 양쪽에서 로드될 수 있게 작성한다.
-- **화면은 계산하지 않는다.** 엔진 결과를 표시만 한다. 문구는 `copy.js`에만 둔다.
+- **화면은 계산하지 않는다.** 엔진 결과를 표시만 한다. 문구는 `copy.js`에만 둔다. 모양(글자·간격·색·구조)은 `docs/ui_guide.md`를 따른다.
 - **생성기는 카드 규칙을 구현하지 않는다.** `generate_data.py`는 "어떤 가맹점에 얼마를 언제 쓰는가"만 안다. 인정 실적·할인 같은 규칙 의존 검증은 2단계에서 `node tools/validate.js`(실제 engine.js)로 한다. 목표 미달이면 생성기 상단 설정값만 고쳐 재생성한다. 인정 실적·할인금액을 직접 조작하지 않는다.
 - **React·npm 금지.** 프레임워크, 번들러, 패키지 매니저, 서버, CDN, 외부 폰트 없이 순수 HTML/CSS/JS(브라우저 전역 스크립트). Node는 `validate.js` 실행용 런타임으로만 쓰고 패키지를 설치하지 않는다. Python 도구도 표준 라이브러리만 쓴다.
 - **금액은 원 단위 정수.** 할인 계산 끝에 `assumptions.rounding`(기본 버림)을 적용해 정수로 만든다. 마일리지는 카드 규칙대로(소수점 첫째 자리 반올림) 마일을 구한 뒤 원화 환산 후 정수화. 소수 금액을 저장·전달하지 않는다.

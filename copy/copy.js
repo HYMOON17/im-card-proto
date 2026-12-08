@@ -57,6 +57,23 @@ window.COPY = {
     "TAX_LIMIT": { "text": "공제 한도 {limit}원 (도달 여부: {hit})", "where": "S3-3 근거" }
   },
 
+  "annual_item": {
+    "monthly_benefit": { "text": "카드 혜택 (연간 환산)", "where": "S2-3 연간 항목, ANNUAL_ITEM {item}" },
+    "mileage": { "text": "마일리지 (원화 환산)", "where": "S2-3 연간 항목" },
+    "voucher": { "text": "바우처", "where": "S2-3 연간 항목" },
+    "lounge": { "text": "공항 라운지", "where": "S2-3 연간 항목" },
+    "annual_fee": { "text": "연회비", "where": "S2-3 연간 항목" }
+  },
+
+  "assumption_value": {
+    "floor": { "text": "원 미만 버림", "where": "근거 보기 가정값 (rounding)" },
+    "round": { "text": "반올림", "where": "근거 보기 가정값 (rounding)" },
+    "ceil": { "text": "올림", "where": "근거 보기 가정값 (rounding)" },
+    "domestic_unless_lounge": { "text": "국내전용 (라운지를 쓰면 해외겸용)", "where": "근거 보기 가정값 (card_brand_policy)" },
+    "domestic": { "text": "국내전용", "where": "근거 보기 가정값 (card_brand_policy)" },
+    "international": { "text": "해외겸용", "where": "근거 보기 가정값 (card_brand_policy)" }
+  },
+
   "assumption_source": {
     "default": { "text": "임시값", "where": "근거 보기" },
     "customer": { "text": "고객 입력값", "where": "근거 보기" },
@@ -190,6 +207,26 @@ window.COPY = {
     "common.certainty_unknown": { "text": "판단 보류", "where": "근거 보기 단계별 표시" },
     "common.assumptions_title": { "text": "이 계산에 쓴 가정", "where": "근거 보기 창 아래" },
     "common.back": { "text": "← 뒤로", "where": "S1-2~S1-4 상단" },
+    "app.greeting": { "text": "{name}님", "where": "머리 왼쪽 (ui_guide 5장)" },
+    "app.persona_switch": { "text": "시연 고객", "where": "머리 오른쪽 위 드롭다운" },
+    "common.assumption_hint_plain": { "text": "{label} 가정 (바꿀 수 있음)", "where": "근거 보기, 값을 한 줄로 보여 주기 어려운 가정" },
+    "common.assumed_included": { "text": "가정 {amount}원 포함", "where": "가정이 섞인 금액 아래 한 줄 + ⓘ (ui_guide 4장)" },
+    "common.back_label": { "text": "뒤로", "where": "상세 상단 바 뒤로 아이콘의 읽기용 이름" },
+    "card.type_credit": { "text": "신용", "where": "카드 앞면, 카드 상세" },
+    "card.type_check": { "text": "체크", "where": "카드 앞면, 카드 상세" },
+    "s2_2.list_title": { "text": "연간 예상 순혜택 순위", "where": "S2-2 목록 제목" },
+    "s2_2.assumption_row": { "text": "{label} {value}{unit}", "where": "S2-2·S2-3 가정 바꾸기 행의 현재값" },
+    "s2_3.summary_sub": { "text": "{type} · 연회비 {fee}원", "where": "S2-3 카드 이름 아래" },
+    "s2_3.breakdown_title": { "text": "어떻게 계산했나요", "where": "S2-3 연간 항목 표" },
+    "s2_3.legend_confirmed": { "text": "확정 {amount}원", "where": "S2-3 확정·가정 막대 범례" },
+    "s2_3.legend_assumed": { "text": "가정 {amount}원", "where": "S2-3 확정·가정 막대 범례" },
+    "s2_3.net_total": { "text": "연간 예상 순혜택", "where": "S2-3 연간 항목 표 합계 행" },
+    "s2_3.period": { "text": "{from} ~ {to} 소비 기준", "where": "S2-3 월별 시뮬레이션 제목 옆" },
+    "s2_3.month": { "text": "{month}월", "where": "S2-3 월별 표" },
+    "s2_3.tier": { "text": "전월 {min} 이상 구간", "where": "S2-3 월별 표 (구간 이름 대신)" },
+    "s2_3.tier_none": { "text": "실적 조건 없음", "where": "S2-3 월별 표 (구간 최소 0원)" },
+    "s2_3.assumptions_sheet_title": { "text": "가정 바꾸기", "where": "가정 바꾸기 바텀시트 제목" },
+    "s2_4.demo_note": { "text": "시연용이라 실제로 신청되지 않아요", "where": "S2-4 버튼 아래" },
     "s1_1.month_title": { "text": "{month}월 카드 실적", "where": "S1-1 카드 제목 (기획안 14쪽 ①)" },
     "s1_1.gauge_text": { "text": "{recognized}원 / {target}원", "where": "S1-1 게이지 위 큰 숫자" },
     "s1_1.forecast_text": { "text": "평소처럼 쓰면 월말 {forecast}원", "where": "S1-1 게이지 아래" },

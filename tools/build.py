@@ -10,6 +10,8 @@
 표준 라이브러리만 쓴다.
 """
 import argparse
+import base64
+import json
 import datetime
 import os
 import re
@@ -19,6 +21,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "index.html")
 DIST = os.path.join(ROOT, "dist")
+
+CARD_IMG_DIR = os.path.join(ROOT, "assets", "cards")
 
 # 전달본에 넣지 않는 파일 (index.html 기준 상대 경로)
 EXCLUDE = {"data/mock/mock.js"}
@@ -79,6 +83,12 @@ def build(mmdd):
     html = SCRIPT_RE.sub(script_sub, html)
     html = LINK_RE.sub(link_sub, html)
 
+    # 카드 앞면 이미지: assets/cards/<product_code>.png → window.CARD_IMAGES (base64, docs/ui_guide.md 6장)
+    images = card_images()
+    log["images"] = sorted(images)
+    img_js = "window.CARD_IMAGES = " + json.dumps(images, ensure_ascii=False) + ";"
+    html = html.replace("</head>", "<script>/* assets/cards (build) */\n" + img_js + "\n</script>\n</head>", 1)
+
     stamp = "<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 " + datetime.date.today().isoformat() + " · " + git_rev() + " -->\n"
     html = re.sub(r"(<!DOCTYPE html>\s*)", lambda m: m.group(1) + stamp, html, count=1, flags=re.I)
 
@@ -95,11 +105,25 @@ def build(mmdd):
 
     for rel, size in log["inlined"]:
         print("  넣음  %-26s %8s bytes" % (rel, format(size, ",")))
+    print("  카드 이미지 %d개%s" % (len(log["images"]), (": " + ", ".join(log["images"])) if log["images"] else " (없음 → CSS 카드 앞면)"))
     for rel in log["excluded"]:
         print("  제외  " + rel)
     for rel in log["missing"]:
         print("[경고] 없는 파일 건너뜀: " + rel)
     print("완료: %s (%s bytes)" % (os.path.relpath(out, ROOT), format(os.path.getsize(out), ",")))
+    return out
+
+
+def card_images():
+    out = {}
+    if not os.path.isdir(CARD_IMG_DIR):
+        return out
+    for name in sorted(os.listdir(CARD_IMG_DIR)):
+        m = re.fullmatch(r"([A-Z0-9_]+)\.png", name)
+        if not m:
+            continue
+        with open(os.path.join(CARD_IMG_DIR, name), "rb") as f:
+            out[m.group(1)] = "data:image/png;base64," + base64.b64encode(f.read()).decode("ascii")
     return out
 
 
