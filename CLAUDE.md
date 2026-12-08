@@ -1,6 +1,6 @@
 # CLAUDE.md — iM뱅크 카드 서비스 프로토타입
 
-> 2026-12-07, 0단계 완료 기준. 모듈 간 JSON 규격은 `docs/interfaces.md`(v1.0)가 유일한 기준이고, 아래 4장은 요약이다.
+> 2026-12-08, 2단계(계산 엔진) 완료 기준. 다음은 3단계 화면 — `docs/step3_handoff.md`부터 읽는다. 모듈 간 JSON 규격은 `docs/interfaces.md`(v1.0, 12-08 보완)가 유일한 기준이고, 아래 4장은 요약이다.
 
 ## 1. 프로젝트 목적
 
@@ -22,7 +22,7 @@
 1. `docs/exception_handling_plan.md` — 예외 처리·임시 규칙·판단 3단계·테스트 구분
 2. `docs/cards_rules_spec.md` (카드 규칙·가정값) = `docs/Synthetic_Data_Generation_Guidelines_v3.md` (가상 데이터)
    - 다른 문서에서 `가상데이터_생성지침_v3.md`라고 부르는 파일이 이것이다.
-3. `docs/design.md` — 구조·화면·일정 (4종·옛 규격 기준이라 갱신 예정, 체크리스트 #1)
+3. `docs/design.md` — 구조·화면·일정 (v2, 11종 기준)
 4. `docs/research_cards_tax.md` — **6장 세법 부분만 유효.** 1~5장 카드 정보는 웹 기사 기반이라 쓰지 않는다(카드는 `cards_rules_spec.md`가 기준).
 5. 원문: `docs/source/*.pdf` (상품안내장 11종). 카드 규칙을 고칠 때는 해당 쪽을 직접 확인한다.
 
@@ -122,7 +122,7 @@ im-card-proto/
 | 규칙 단위 | 카드 규칙 하나씩, 손 검산한 작은 거래 묶음 | A 체크 통합 1일 1회, K-패스 후불교통 실적 제외 |
 | 통합 | 가상 고객 전체 데이터 | 박연말 49.9만 / 58.9만 / 67.9만(차이 +9만), 김실적 K-패스 월말 예상 25~28만 |
 
-## 8. 명령 (예정)
+## 8. 명령
 
 ```powershell
 python tools/generate_data.py
@@ -130,6 +130,7 @@ python tools/generate_data.py
 ```powershell
 node tools/validate.js
 ```
+생성기를 다시 돌린 뒤에는 `node tools/validate.js --write`로 엔진 의존 기대값(P2-RANK, 월별 인정 실적)을 다시 채운다.
 ```powershell
 python tools/build.py
 ```
