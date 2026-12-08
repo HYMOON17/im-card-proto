@@ -169,40 +169,6 @@ nav.tabs button.on { color: var(--im-primary); font-weight: var(--fw-bold); }
 
 .mock { position: absolute; top: var(--sp1); left: 50%; transform: translateX(-50%); background: var(--im-negative); color: var(--im-white); font-size: var(--fs-caption); padding: 2px var(--sp1); border-radius: var(--radius); z-index: 40; }
 
-/* ---- 이전 러프 화면(S3) 클래스: ui_guide 적용 전까지 유지 ---- */
-h2 { font-size: var(--fs-title); line-height: var(--lh-title); margin: var(--sp1) 0 var(--sp2); }
-.card { background: var(--im-white); border-radius: var(--radius); padding: var(--sp3); margin-bottom: var(--sp2); }
-.card.soft { background: var(--im-soft); }
-.card.accent { background: var(--im-accent); }
-.card .title { font-weight: var(--fw-bold); }
-.muted { color: var(--im-muted); font-size: var(--fs-caption); }
-.big { font-size: var(--fs-amount); line-height: var(--lh-amount); font-weight: var(--fw-bold); color: var(--im-primary); margin: var(--sp1) 0; }
-.big.neg { color: var(--im-negative); }
-.card.accent .big { color: var(--im-text); }
-.gauge { position: relative; height: 12px; background: var(--im-soft); border-radius: var(--radius); margin: var(--sp1) 0 4px; }
-.gauge .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--im-primary); border-radius: var(--radius); animation: grow var(--t-slow) ease-out; }
-.gauge .fc { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--im-accent); }
-.row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp1); padding: 4px 0; }
-.row .v { font-weight: var(--fw-bold); text-align: right; }
-.box { background: var(--im-surface); border-radius: var(--radius); padding: var(--sp1) var(--sp2); margin: var(--sp1) 0; }
-.btn { display: block; width: 100%; border: 0; border-radius: var(--radius); padding: 12px; font-weight: var(--fw-bold); background: var(--im-primary); color: var(--im-white); cursor: pointer; margin-top: var(--sp1); }
-.btn.light { background: var(--im-soft); color: var(--im-text); }
-.btns { display: flex; gap: var(--sp1); } .btns .btn { flex: 1; }
-.link { background: none; border: 0; color: var(--im-primary); font-size: var(--fs-caption); text-decoration: underline; cursor: pointer; padding: 0 2px; }
-.badge.best { color: var(--im-white); background: var(--im-primary); }
-.amt-sub { font-size: var(--fs-caption); color: var(--im-muted); }
-.pending { font-size: var(--fs-caption); color: var(--im-muted); margin-top: 2px; }
-.neg { color: var(--im-negative); }
-input, select { width: 100%; padding: 12px; border: 1px solid var(--im-line); border-radius: var(--radius); font-size: var(--fs-body); margin: 4px 0 var(--sp1); background: var(--im-white); }
-label.opt { display: flex; gap: var(--sp1); align-items: center; margin: 4px 0; }
-label.opt input { width: auto; margin: 0; }
-.chips { display: flex; gap: var(--sp1); flex-wrap: wrap; margin-bottom: var(--sp1); }
-.chips button { border: 1px solid var(--im-line); background: var(--im-white); border-radius: var(--radius); padding: 4px 12px; font-size: var(--fs-caption); cursor: pointer; }
-.chips button.on { border-color: var(--im-primary); color: var(--im-primary); font-weight: var(--fw-bold); }
-table.mini { width: 100%; border-collapse: collapse; font-size: var(--fs-caption); }
-table.mini td, table.mini th { padding: 4px; border-bottom: 1px solid var(--im-line); text-align: right; }
-table.mini td:first-child, table.mini th:first-child { text-align: left; }
-.sid { display: none; }
 /* ---- S1·S3 패턴 (ui_guide 9장) ---- */
 .c-muted { color: var(--im-muted); }
 .row-ic { display: flex; align-items: center; gap: 4px; }
@@ -386,23 +352,6 @@ details[open] .chev.down svg { transform: rotate(-90deg); }
     if (typeof v === "object") return JSON.stringify(v);
     return String(v);
   }
-  // 이전 러프 화면(S1, S3)용 금액 표시
-  function amtHtml(a, opts) {
-    opts = opts || {};
-    var sign = opts.signed ? signed : num;
-    var total = amtTotal(a);
-    var cls = opts.signed ? (total < 0 ? "neg" : "pos") : "";
-    if (!a || !a.assumed) return '<span class="' + cls + '">' + sign(total) + "원</span>";
-    var main = '<span class="' + cls + '">' + sign(total) + "원</span>" + badge(t("common.assumed_badge"), "info");
-    var sub = '<div class="amt-sub">' + esc(fill(C.ui["common.amount_split"].text, { confirmed: sign(a.confirmed), total: sign(total) })) + "</div>";
-    return main + sub;
-  }
-  function pendingHtml(p) {
-    if (!p || !p.count) return "";
-    return '<div class="pending">' + esc(t("PENDING_EXISTS", { count: p.count, amount: p.amount })) + "</div>";
-  }
-  function sid(id) { return '<span class="sid">' + id + "</span>"; }
-  function basisLink(id) { return ' <button class="link" data-basis="' + id + '">' + esc(t("common.show_basis")) + "</button>"; }
   function badge(text, kind) { return '<span class="badge ' + (kind || "info") + '">' + esc(text) + "</span>"; }
   function infoBtn(id) { return '<button class="info-btn" data-basis="' + id + '" aria-label="' + esc(t("common.show_basis")) + '">' + ICON.info + "</button>"; }
   // "가정 ○원 포함 ⓘ" (ui_guide 4장). 가정분이 없으면 빈 문자열
@@ -536,6 +485,8 @@ details[open] .chev.down svg { transform: rotate(-90deg); }
       return (seen[k] = true);
     }).map(function (w) { return '<div class="banner">' + esc(t(w.code, w.params)) + "</div>"; }).join("");
     if (state.sheet === "mile") openMileSheet();
+    var sl = document.getElementById("s3slider");
+    if (sl) sl.addEventListener("input", function () { onSlider(+sl.value); });
   }
   var toastTimer = null;
   function showToast(text) {
@@ -954,31 +905,140 @@ details[open] .chev.down svg { transform: rotate(-90deg); }
     return { html: out, title: x.name, cta: cta };
   }
 
-  // ---------------------------------------------------------------- ③ 연말정산 (뼈대)
+  // ---------------------------------------------------------------- ③ 연말정산 (ui_guide v1 적용)
+  function taxYearRules(r) { var y = ((window.TAX_RULES || {}).years || {})[r && r.year]; return y || null; }
+  var METHODS = [ // 결제수단별 막대: usage 키 → 이름(copy.tax_class) · 공제율(rules/tax.js) · 색(CSS 변수)
+    { key: "credit", label: "credit", color: "var(--im-primary)" },
+    { key: "check", label: "check", color: "var(--im-accent)" },
+    { key: "cash_receipt", label: "cash_receipt", color: "var(--im-soft)" },
+    { key: "transit", label: "TRANSIT", color: "var(--im-warning)" },
+    { key: "market", label: "MARKET", color: "var(--im-muted)" },
+    { key: "culture", label: "CULTURE", color: "var(--im-text)" }
+  ];
+  function rateText(v) { return (Math.round(v * 1000) / 10) + "%"; }
   function renderTax() {
-    var c = customer(state.pid);
-    var r = call("calcYearEndTax", [c, ctx()], "tax");
-    var s = call("taxScenarios", [c, ctx()], "tax_scenarios");
-    var rb = keepBasis(t("s3_1.deduction_now"), r.basis, r.assumptions_used);
-    var out = "<h2>" + esc(t("s3_1.title")) + sid("S3-1") + "</h2>";
-    out += '<div class="card"><div class="muted">' + esc(t("s3_1.eligible")) + '</div><div class="big">' + num(r.usage_eligible) + "원</div>" +
-      '<div class="gauge"><div class="fill" style="width:' + pct(r.usage_eligible, Math.max(r.usage_eligible || 0, r.threshold || 0) * 1.2) + '%"></div>' +
-      '<div class="fc" style="left:' + pct(r.threshold, Math.max(r.usage_eligible || 0, r.threshold || 0) * 1.2) + '%"></div></div>' +
-      '<div class="muted">' + esc(t("s3_1.threshold")) + " " + num(r.threshold) + "원</div>" + pendingHtml(r.pending) +
-      '<div class="row"><span>' + esc(t("s3_1.deduction_now")) + basisLink(rb) + '</span><span class="v">' + num(r.deduction ? r.deduction.total : 0) + "원</span></div></div>";
-    var sc = (s && s.scenarios) || [];
-    if (sc.length) {
-      var A = sc[0], B = sc[1];
-      var added = A.usage_added ? (A.usage_added.credit || A.usage_added.check || 0) : 0;
-      out += "<h2>" + esc(t("s3_2.title")) + sid("S3-2") + '</h2><div class="muted" style="margin:0 2px 10px">' + esc(t("s3_2.base_note", { amount: added })) + "</div>";
-      out += '<div class="card"><div class="muted">' + esc(t("s3_2.keep")) + '</div><div class="big">' + num(A.deduction_total) + "원</div></div>";
-      if (B) {
-        out += '<div class="card accent"><div class="muted" style="color:var(--im-text)">' + esc(t("s3_2.switch")) + '</div><div class="big">' + num(B.deduction_total) + "원</div>" +
-          "<b>" + esc(t("s3_2.delta", { delta: B.delta_vs_first })) + "</b></div>";
-      }
+    if (state.s3.view === "scenario") return renderS32();
+    return renderS31();
+  }
+  function taxNow() { return call("calcYearEndTax", [customer(state.pid), ctx()], "tax") || {}; }
+  function scenariosNow() {
+    var opts = state.s3.remaining === null ? undefined : { remaining_amount: state.s3.remaining };
+    return call("taxScenarios", [customer(state.pid), ctx(), opts], "tax_scenarios") || {};
+  }
+  function scenarioDelta(s) { var sc = (s && s.scenarios) || []; return sc[1] ? sc[1].delta_vs_first : null; }
+
+  function renderS31() {
+    var r = taxNow(), yr = taxYearRules(r) || { rates: {} };
+    var rb = keepBasis(t("s3_1.hero"), r.basis, r.assumptions_used);
+    var ded = r.deduction ? r.deduction.total : 0;
+    var out = '<div class="t-title page-title">' + esc(t("s3_1.title")) + "</div>";
+    // 맨 위 큰 숫자 + 배지
+    out += '<div class="panel"><div class="t-caption row-ic">' + esc(t("s3_1.hero")) + infoBtn(rb) + "</div>" +
+      '<div class="t-amount c-primary">' + esc(man(ded)) + "</div>" +
+      '<div class="badges left">' + (r.threshold_passed ? badge(t("s3_1.passed"), "ok") : badge(t("s3_1.not_passed"), "info")) + "</div>";
+    // 사용액 게이지 + 문턱선·라벨
+    var scale = Math.max(r.usage_eligible || 0, r.threshold || 0) * 1.15;
+    out += '<div class="t-caption" style="margin-top:var(--sp3)">' + esc(t("s3_1.eligible")) + ' <span class="b num" style="color:var(--im-text)">' + esc(man(r.usage_eligible)) + "</span></div>" +
+      '<div class="tgauge big labeled"><span class="tg-fill" style="width:' + pct(r.usage_eligible, scale) + '%"></span>' +
+      '<span class="tg-target" style="left:' + pct(r.threshold, scale) + '%"></span>' +
+      '<span class="tg-label t-caption" style="left:' + pct(r.threshold, scale) + '%">' + esc(t("s3_1.threshold_label", { amount: man(r.threshold) })) + "</span></div>" +
+      '<div class="t-caption">' + esc(t("s3_1.threshold")) + "</div></div>";
+    // 결제수단별 가로 누적 막대 + 범례(공제율 칩)
+    var parts = METHODS.filter(function (m) { return (r.usage || {})[m.key] > 0; });
+    var sum = parts.reduce(function (a, m) { return a + r.usage[m.key]; }, 0); // 막대 폭 기준(표시용)
+    out += '<div class="section-title"><span class="t-title">' + esc(t("s3_1.by_method")) + '</span></div><div class="panel"><div class="stack">' +
+      parts.map(function (m) { return '<span style="width:' + pct(r.usage[m.key], sum) + "%;background:" + m.color + '"></span>'; }).join("") + "</div>" +
+      parts.map(function (m) {
+        var rate = yr.rates[m.key];
+        return '<div class="kv"><span><span class="dot" style="background:' + m.color + '"></span>' + esc(C.tax_class[m.label] ? C.tax_class[m.label].text : m.key) +
+          (rate !== undefined ? ' <span class="chip-rate">' + esc(t("s3_1.rate_chip", { rate: rateText(rate) })) + "</span>" : "") + '</span><span class="r">' + esc(man(r.usage[m.key])) + "</span></div>";
+      }).join("") + "</div>";
+    // 판단 보류: 한 줄, 누르면 목록
+    if (r.pending && r.pending.count) {
+      out += '<button class="action-row" data-sheet="taxpending"><span>' + esc(t("PENDING_EXISTS", { count: r.pending.count, amount: r.pending.amount })) + '</span><span class="right"><span class="chev">' + ICON.chevron + "</span></span></button>";
     }
-    out += '<div class="muted" style="padding:4px">' + esc(t("s3_3.notice")) + "<br>" + esc(t("s3_3.persona_assumption")) + "</div>";
-    return out;
+    // S3-2 진입
+    var d = scenarioDelta(call("taxScenarios", [customer(state.pid), ctx()], "tax_scenarios"));
+    out += '<button class="action-row tall" data-s3="scenario"><span><span class="t-body b">' + esc(t("s3_2.title")) + "</span>" +
+      (d !== null ? '<span class="t-caption" style="display:block;color:var(--im-primary)">' + esc(t("s3_1.go_scenario_sub", { delta: (d > 0 ? "+" : "") + man(d) })) + "</span>" : "") +
+      '</span><span class="right"><span class="chev">' + ICON.chevron + "</span></span></button>";
+    // S3-3: 한 줄 + 계산 기준 ⓘ
+    out += '<div class="footnote t-caption"><span>' + esc(t("s3_1.one_line", { year: r.year || "" })) + '</span><button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button></div>";
+    return { html: out, keepTabs: true };
+  }
+
+  // S3-2 남은 12월 시나리오: 결론 + 2열 막대 + 슬라이더(입력만 넘김)
+  function scenarioBlock() {
+    var s = scenariosNow();
+    var sc = s.scenarios || [];
+    var A = sc[0], B = sc[1];
+    if (!A) return '<div class="panel t-caption">' + esc(t("CALC_ERROR")) + "</div>";
+    var d = B ? B.delta_vs_first : 0;
+    var max = Math.max(A.deduction_total, B ? B.deduction_total : 0);
+    function col(x, label, hi) {
+      return '<div class="col' + (hi ? " hi" : "") + '"><div class="t-body b num">' + esc(won(x.deduction_total)) + '</div><div class="col-bar"><span style="height:' + pct(x.deduction_total, max) + '%"></span></div><div class="t-caption">' + esc(label) + "</div></div>";
+    }
+    return '<div class="headline"><div class="t-title">' + esc(t("s3_2.headline")) + '</div><div class="t-amount ' + (d >= 0 ? "c-primary" : "c-neg") + '">' + esc(won(d, true)) + "</div></div>" +
+      '<div class="panel"><div class="cols">' + col(A, t("s3_2.keep"), false) + (B ? col(B, t("s3_2.switch"), true) : "") + "</div></div>";
+  }
+  function renderS32() {
+    var base = call("taxScenarios", [customer(state.pid), ctx()], "tax_scenarios") || {};
+    var A0 = (base.scenarios || [])[0];
+    var def = A0 && A0.usage_added ? (A0.usage_added.credit || A0.usage_added.check || 0) : 0;
+    var v = state.s3.remaining === null ? def : state.s3.remaining;
+    var out = '<div id="s3block">' + scenarioBlock() + "</div>";
+    out += '<div class="panel"><div class="cap-top"><span class="t-body b">' + esc(t("s3_2.slider_label")) + '</span><span id="s3val" class="t-title num c-primary">' + esc(won(v)) + "</span></div>" +
+      '<input id="s3slider" class="slider" type="range" min="0" max="' + DEMO.slider_max + '" step="' + DEMO.slider_step + '" value="' + v + '" aria-label="' + esc(t("s3_2.slider_label")) + '">' +
+      '<div class="cap-top t-caption"><span>' + esc(won(0)) + "</span><span>" + esc(man(DEMO.slider_max)) + "</span></div>" +
+      '<div class="t-caption" id="s3note" style="margin-top:var(--sp1)">' + esc(t("s3_2.base_note", { amount: v })) + "</div></div>";
+    out += '<div class="footnote t-caption"><span>' + esc(t("s3_3.persona_assumption")) + "</span></div>";
+    return { html: out, title: t("s3_2.app_title") };
+  }
+  function onSlider(v) {
+    state.s3.remaining = v;
+    BASIS = {};
+    document.getElementById("s3block").innerHTML = scenarioBlock();
+    document.getElementById("s3val").textContent = won(v);
+    document.getElementById("s3note").textContent = t("s3_2.base_note", { amount: v });
+  }
+
+  // S3-3 계산 기준 (바텀시트)
+  function openTaxBasis() {
+    var r = taxNow(), yr = taxYearRules(r);
+    if (!yr) return;
+    var rates = Object.keys(yr.rates).map(function (k) {
+      var lbl = C.tax_class[k] ? C.tax_class[k].text : C.tax_class[k.toUpperCase()] ? C.tax_class[k.toUpperCase()].text : k;
+      return '<div class="kv"><span>' + esc(lbl) + '</span><span class="r b">' + esc(rateText(yr.rates[k])) + "</span></div>";
+    }).join("");
+    var kids = Math.min(r.children || 0, 2);
+    var limits = (yr.base_limit || []).map(function (l) {
+      var key = l.income_max === null ? "s3_3.base_limit_over" : "s3_3.base_limit";
+      var inc = l.income_max === null ? (yr.base_limit[0] ? yr.base_limit[0].income_max : 0) : l.income_max;
+      return '<div class="kv"><span>' + esc(t(key, { income: man(inc), children: kids })) + '</span><span class="r">' + esc(won(l.by_children[kids])) + "</span></div>";
+    }).join("") + (yr.extra_limit || []).map(function (l) {
+      var cls = (l.classes || []).map(function (c) { return C.tax_class[c.toUpperCase()] ? C.tax_class[c.toUpperCase()].text : c; }).join("·");
+      var over = l.income_max === null;
+      var inc = over ? (yr.extra_limit[0] ? yr.extra_limit[0].income_max : 0) : l.income_max;
+      return '<div class="kv"><span>' + esc(t(over ? "s3_3.extra_limit_over" : "s3_3.extra_limit", { income: man(inc), classes: cls })) + '</span><span class="r">' + esc(won(l.amount)) + "</span></div>";
+    }).join("");
+    var order = (yr.threshold_order || []).map(function (k, i) {
+      return '<div class="step"><div class="n">' + (i + 1) + '</div><div class="txt">' + esc(t("s3_3.pool_" + k)) + "</div></div>";
+    }).join("");
+    showSheet(sheetHead(t("s3_3.title")) +
+      '<div class="t-body b" style="margin-top:var(--sp2)">' + esc(t("s3_3.rates_title")) + "</div>" + rates +
+      '<div class="t-body b" style="margin-top:var(--sp3)">' + esc(t("s3_3.limits_title")) + "</div>" + limits +
+      '<div class="t-body b" style="margin-top:var(--sp3)">' + esc(t("s3_3.order_title")) + '</div><div class="t-caption">' + esc(t("s3_3.order_note", { rate: rateText(yr.threshold_rate) })) + "</div>" + order +
+      '<div class="t-body b" style="margin-top:var(--sp3)">' + esc(t("s3_3.assumptions_title")) + '</div><div class="t-caption">' + esc(t("s3_3.persona_assumption")) + "</div>" +
+      '<div class="t-caption" style="margin-top:var(--sp2)">' + esc(t("s3_3.notice")) + "</div>" +
+      (yr.status === "temporary" ? '<div class="t-caption" style="margin-top:var(--sp1)">' + esc(t("s3_3.rules_temporary")) + "</div>" : ""));
+  }
+  function openTaxPending() {
+    var r = taxNow();
+    var items = r.pending_items || [];
+    showSheet(sheetHead(t("s3_1.pending_title")) + '<div class="t-caption">' + esc(t("PENDING_EXISTS", { count: r.pending.count, amount: r.pending.amount })) + "</div>" +
+      items.map(function (x) {
+        return '<div class="tx"><span class="tx-main"><span class="t-body">' + esc(x.merchant_name || "—") + '</span><span class="t-caption">' + esc(x.dtime.slice(0, 10)) + " · " + esc(t(x.reason_code)) + '</span></span><span class="tx-right"><span class="t-body num">' + esc(won(x.amount)) + "</span></span></div>";
+      }).join(""));
   }
 
   // ---------------------------------------------------------------- 바텀시트 (근거 · 가정 바꾸기)
@@ -1051,6 +1111,8 @@ details[open] .chev.down svg { transform: rotate(-90deg); }
     if (el.id === "sheetBg" || d.close) return closeSheet();
     if (d.basis) return openBasis(d.basis);
     if (d.sheet === "mile") return openMileSheet();
+    if (d.sheet === "taxbasis") return openTaxBasis();
+    if (d.sheet === "taxpending") return openTaxPending();
     if (d.menu) { state.menu = !menuWasOpen; return renderMenu(); }
     // S1-3 입력: 화면 다시 그리지 않고 입력칸만 바꿈
     if (d.add !== undefined) {

@@ -176,3 +176,9 @@
 - 12/08 | 색 변수 --im-warning(#D9822B) 추가 ("부족 예상" 주황 배지용. 기존 변수에 주황 없음) | ui_guide 3장 | 임시 · 형석 확인 필요
 - 12/08 | 카드 앞면 색은 ui/card_faces.js(화면 전용)에 둠. assets/cards/<product_code>.png가 있으면 build.py가 base64로 넣음 (window.CARD_IMAGES) | rules/cards.js에 화면값을 섞지 않음 | 확정
 - 12/08 | 화면 버그 수정: 마일 가치 선택을 ctx.inputs로 넘겨 엔진이 무시하던 것을 Customer.profile.inputs 복사본으로 넘기게 고침 (interfaces 309행 규정대로). 이제 30원에서 3위가 스카이패스로 바뀜 (P2-RANK와 같음) | 3단계 러프 화면부터 있던 버그 | 확정
+- 12/08 | --im-warning 추가 승인 (형석) | 부족 예상 배지 | 확정
+- 12/08 | 엔진 보완(선택 필드, 1.0 유지): simulateCard.by_category, frequentMerchants(), taxScenarios opts.remaining_amount, calcYearEndTax.threshold_passed·pending_items. 테스트 UT4·INT-P1-FREQ-MERCHANTS·INT-P3-REMAINING·INT-P3-PENDING-ITEMS 추가 (94건) | 화면이 세거나 비교하지 않도록 (형석 승인: by_category) | 확정
+- 12/08 | 가정값 checkout_suggest_exclude_categories(후불교통·공과금·통신 등)·checkout_suggest_count(5) 추가 | S1-3 자주 쓴 가맹점 칩에서 결제 시점에 카드를 고르지 않는 업종을 뺌 | 임시
+- 12/08 | S1-2 "남은 결제는 ○○카드가 유리해요"는 충족된 카드에서, 같은 고객의 다른 iM 카드 중 state가 short_expected인 카드가 있을 때만 그 카드 이름으로 표시 | 엔진 상태 코드만 읽는 표시 규칙. 금액 비교는 S1-4가 함 | 임시 · 형석 확인 필요
+- 12/08 | S1-4 "옮기기" 후 S1-1은 compareAtCheckout의 perf_after(월말 예상 인정 실적·상태)로 해당 카드를 "충족 예상"으로 보여 줌(시연, 실제 결제 아님). 고객 전환 시 초기화 | 시나리오 D 시연 | 확정
+- 12/08 | S1-2 결제 내역 탭: 판단 보류 = 실적 trace의 certainty가 confirmed가 아닌 거래(업종 미분류, 실적엔 가정 인정) | 인정 탭과 중복 표시하지 않음 | 확정
