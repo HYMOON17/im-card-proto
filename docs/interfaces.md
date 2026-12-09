@@ -222,6 +222,8 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 | `card_brand_policy` | `"domestic_unless_lounge"` | `"domestic_unless_lounge"` \| `"domestic"` \| `"international"` | 신규. 라운지 이용 횟수 입력 시 해외겸용 브랜드로 연회비·라운지 계산 |
 | `high_assumption_ratio` | `0.3` | 0~1 | 신규. 순혜택 중 가정분 비중이 이 값 이상이면 "가정 비중 높음" |
 | `demo_asof` | `"2026-12-15T23:59:59"` | DateTime | 신규. 시연 기준일 (엔진은 현재 시각을 쓰지 않음) |
+| `recommend_groups` | `[{ "id": "credit", "types": ["credit"] }, { "id": "check", "types": ["check"] }]` | 묶음 배열 (`types`는 카드 규칙의 `type`) | 신규(12-09, 12-08 회의). `RecommendResult.groups`의 묶음 기준. 교통·특화 분류가 정해지면 이 값만 바꿈 |
+| `next_month_avg_months` | `3` | 1~6 | 신규(12-09, 12-08 회의). `SimulationResult.next_month` = 최근 N개월 월 혜택 평균 |
 
 값을 고르는 순서: `Customer.profile.inputs`(고객 입력) → `ASSUMPTIONS.value`(기획자 모드 수정값 포함). 쓴 값은 결과의 `assumptions_used`에 남긴다.
 
@@ -457,6 +459,8 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 - 포인트·마일 환산분과 바우처·라운지는 항상 `assumed`.
 - `assumption_ratio` = 가정분 ÷ (확정분 + 가정분, 연회비 제외).
 - `simulateCard`는 같은 구조의 카드 한 장 결과(`ranking[]` 원소 + `monthly`)를 돌려준다.
+- `groups`(12-09 보완, 12-08 회의 "유형별 맞춤 추천", 선택 필드라 1.0 유지): `RecommendResult.groups = [ { group_id, product_codes, best } ]`. 묶음 기준은 가정값 `recommend_groups`(기본 신용·체크). `product_codes`는 `ranking`과 같은 순서(연간 예상 순혜택 큰 순)이고 계산 실패 카드는 넣지 않는다. `best`는 첫 카드(없으면 null). 화면은 순위 숫자 대신 이 묶음으로 "신용카드 중 / 체크카드 중 소비에 맞는 카드"를 보여 준다. `ranking[].rank`는 그대로 남지만 화면에 순위로 표시하지 않는다(12-08 회의).
+- `next_month`(12-09 보완, 12-08 회의 "다음 달 예상 혜택", 선택 필드): `{ month, amount: Amt, basis_months: [YYYY-MM], method: "avg_recent_months" }`. `amount` = 시뮬레이션 최근 N개월(`next_month_avg_months`, 기본 3) 월 혜택 + 마일 환산의 평균(버림). **이 카드로 계속 결제한다고 가정한 값이라 전부 `assumed`.** 연회비·바우처·라운지(연 단위)는 넣지 않는다. 새로 발급한 첫 달의 전월 실적 조건·신규 발급 혜택은 반영하지 않는다(화면에 "계속 결제한다고 가정" 표시). `month`는 기준일(`ctx.asof`)의 다음 달(시연 2027-01).
 - `by_category`(12-08 보완, S2-3 업종별 막대·S2-2 한 줄 이유): `[ { category, amount: Amt } ]`. 혜택 영역(`benefits[].category`, 없으면 `"ALL"` = 전 가맹점)별로 한도까지 적용된 월 혜택을 모아 `monthly_benefit`과 같은 방식(× 12/개월 수, 버림)으로 연간 환산. 큰 순서로 정렬하고 0원은 뺀다. 마일 적립은 `items.mileage`에만 있다. 업종별 버림 때문에 합계가 `monthly_benefit`보다 몇 원 작을 수 있다.
 
 ### 2-7. 연말정산 (`TaxResult`, `TaxScenarioResult`)

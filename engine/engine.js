@@ -1421,6 +1421,21 @@
       items.lounge = amt(0, loungeV);
       var fee = annualFee(rule, brand);
       items.annual_fee = -fee;
+      // 다음 달 예상 혜택 (12-08 회의, step5_plan E2): 최근 N개월 월 혜택(마일 환산 포함) 평균.
+      // 이 카드로 계속 결제한다고 가정한 값이라 전부 assumed. 연회비·바우처·라운지(연 단위)는 넣지 않는다.
+      var nAvg = used.add(ctx, "next_month_avg_months") || months.length;
+      var recent = monthly.slice(-Math.min(nAvg, monthly.length));
+      var recentSum = recent.reduce(function (a, m) {
+        return a + amtTotal(m.benefit) + amtTotal(m.mileage);
+      }, 0);
+      var nextMonth = {
+        month: addMonths(ctx.asof ? monthOf(ctx.asof) : last, 1),
+        amount: amt(0, recent.length ? Math.floor(recentSum / recent.length + 1e-9) : 0),
+        basis_months: recent.map(function (m) {
+          return m.month;
+        }),
+        method: "avg_recent_months"
+      };
       var gross = amtAdd(amtAdd(items.monthly_benefit, items.mileage), amtAdd(items.voucher, items.lounge));
       var net = { confirmed: gross.confirmed - fee, assumed: gross.assumed };
       var ratio = amtTotal(gross) > 0 ? gross.assumed / amtTotal(gross) : 0;
@@ -1444,6 +1459,7 @@
         annual_net: net,
         items: items,
         by_category: byCategory,
+        next_month: nextMonth,
         assumption_ratio: Math.round(ratio * 100) / 100,
         high_assumption: ratio >= hi,
         monthly: monthly,
@@ -1486,10 +1502,21 @@
       var failed = ranking.filter(function (r) {
         return !r.ok;
       });
+      // 유형별 맞춤 추천 (12-08 회의, step5_plan E1): 묶음 기준은 assumptions.recommend_groups. 순서는 ranking과 같다.
+      var groupDefs = aval(ctx, "recommend_groups") || [];
+      var groups = groupDefs.map(function (g) {
+        var codes = okList.filter(function (r) {
+          return (g.types || []).indexOf(r.type) >= 0;
+        }).map(function (r) {
+          return r.product_code;
+        });
+        return { group_id: g.id, product_codes: codes, best: codes.length ? codes[0] : null };
+      });
       return {
         ok: true, feature: "recommend", persona_id: customer.persona_id,
         period: { from: months[0], to: to, prep_month: addMonths(months[0], -1) },
         ranking: okList.concat(failed),
+        groups: groups,
         excluded_products: failed.map(function (r) {
           return { product_code: r.product_code, error_code: r.error_code };
         }),

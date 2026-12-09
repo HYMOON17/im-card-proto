@@ -815,6 +815,36 @@
       t.ok("하위 구간(최상위 미달) 달 수 ≥ 1", short >= 1, short);
       t.ok("한도 도달 달 수 ≥ 1", cap >= 1, cap);
     } },
+    { id: "INT-P2-GROUPS", title: "유형별 추천(recommendCards.groups, 12-08 회의 E1): 신용 best = 트래블, 체크 best = A 체크, 묶음 합 = 추천 결과 수, 묶음 안 순서 = 전체 순서", fn: function (t, cache) {
+      var r = t.E.recommendCards(custOf(t.env, cache, "p2"), t.ctx());
+      var g = r.groups || [];
+      var credit = byId(g, "group_id", "credit"), check = byId(g, "group_id", "check");
+      t.eq("신용 best", credit && credit.best, "IM_TRAVEL");
+      t.eq("체크 best", check && check.best, "IM_A_CHECK");
+      var okCodes = (r.ranking || []).filter(function (x) { return x.ok; }).map(function (x) { return x.product_code; });
+      t.eq("묶음 합", (credit ? credit.product_codes.length : 0) + (check ? check.product_codes.length : 0), okCodes.length);
+      t.eq("신용 묶음 순서 = 전체 순서", credit && credit.product_codes, okCodes.filter(function (c) { return credit.product_codes.indexOf(c) >= 0; }));
+    } },
+    { id: "INT-P2-GROUPS-CONFIG", title: "유형 묶음은 가정값 recommend_groups로만 정함: 하나로 묶으면 best = 전체 1위, 체크만 두면 묶음 1개", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p2");
+      var ctxAll = t.withA(t.ctx(), "recommend_groups", [{ id: "all", types: ["credit", "check"] }]);
+      var r = t.E.recommendCards(c, ctxAll);
+      t.eq("묶음 수", (r.groups || []).length, 1);
+      t.eq("best = 전체 1위", r.groups[0].best, r.ranking[0].product_code);
+      var r2 = t.E.recommendCards(c, t.withA(t.ctx(), "recommend_groups", [{ id: "check", types: ["check"] }]));
+      t.eq("체크만", (r2.groups || []).map(function (x) { return x.group_id + ":" + x.best; }).join(","), "check:IM_A_CHECK");
+    } },
+    { id: "INT-P2-NEXT-MONTH", title: "이소비 다음 달 예상 혜택(E2): 대상 2027-01, 근거 9~11월, 값 = 3개월 (월 혜택 + 마일 환산) 평균 버림, 전부 가정분", fn: function (t, cache) {
+      var r = t.E.recommendCards(custOf(t.env, cache, "p2"), t.ctx());
+      var tr = byId(r.ranking, "product_code", "IM_TRAVEL");
+      var nm = tr && tr.next_month;
+      t.eq("대상 월", nm && nm.month, "2027-01");
+      t.eq("근거 월", nm && nm.basis_months, ["2026-09", "2026-10", "2026-11"]);
+      var last3 = tr.monthly.slice(-3);
+      var expect = Math.floor(last3.reduce(function (a, m) { return a + sum(m.benefit) + sum(m.mileage); }, 0) / 3);
+      t.eq("금액", nm && nm.amount, { confirmed: 0, assumed: expect });
+      t.ok("모든 추천 카드에 next_month", (r.ranking || []).filter(function (x) { return x.ok; }).every(function (x) { return x.next_month && x.next_month.amount.confirmed === 0; }));
+    } },
     { id: "INT-P3-PENDING", title: "박연말 미확정 1.5만 원이 판단 보류로 따로 잡힘", fn: function (t, cache) {
       var r = cache.__tax || t.E.calcYearEndTax(custOf(t.env, cache, "p3"), t.ctx());
       t.eq("판단 보류 금액", r.pending && r.pending.amount, 15000);

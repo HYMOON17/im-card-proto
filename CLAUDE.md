@@ -1,17 +1,21 @@
 # CLAUDE.md — iM뱅크 카드 서비스 프로토타입
 
-> 2026-12-08, 2단계(계산 엔진) 완료 기준. 다음은 3단계 화면 — `docs/step3_handoff.md`부터 읽는다. 모듈 간 JSON 규격은 `docs/interfaces.md`(v1.0, 12-08 보완)가 유일한 기준이고, 아래 4장은 요약이다.
+> 2026-12-08, 3~4단계(화면·빌드) 완료 후 **팀 회의(12-08)로 기획 방향이 바뀌었다.** 다음은 5단계 — `docs/step5_plan.md`와 `docs/meetings/2026-12-08_team_meeting.md`부터 읽는다. 모듈 간 JSON 규격은 `docs/interfaces.md`(v1.0, 12-08 보완)가 유일한 기준이고, 아래 4장은 요약이다.
 
 ## 1. 프로젝트 목적
 
 마이데이터 형식의 가상 데이터만으로 아래 결과물 3가지가 **실제 규칙으로 계산되어 동작함**을 보여주는 단일 HTML 프로토타입.
 멘토에게는 인터넷 없이 열리는 HTML 파일 하나(`dist/im-card-prototype_MMDD.html`)를 전달한다. 최종 발표 2026-12-22.
 
-| 결과물 | 가상 고객 | 핵심 장면 (어떤 경우에도 유지) |
+| 결과물 (앱 안 위치) | 가상 고객 | 핵심 장면 (어떤 경우에도 유지, 12-08 회의 기준) |
 |---|---|---|
-| ① 보유 카드 실적·혜택 관리 | 김실적 (A 체크 + K-패스 신용) | 결제 전 비교에서 유리한 카드가 바뀜, 실질 이득 |
-| ② iM뱅크 카드 추천 (11종, 타사 카드와 비교하지 않음) | 이소비 | 6개월 소비 대입 → 연간 순혜택 상위 3종 |
-| ③ 연말정산 소비 제안 | 박연말 | 남은 12월을 체크카드로 → 예상 소득공제 +9만 원 |
+| ① 보유 카드 실적·혜택 관리 (기존 "내 카드" 메뉴) | 김실적 (A 체크 + K-패스 신용) | 실적 현황 그래프: K-패스 인정 실적·목표까지 남은 금액·월말 예상 "부족 예상"과 혜택 이용 현황. 다른 보유 카드 안내 |
+| ② iM뱅크 카드 추천 (기존 "상품" 메뉴, iM 카드만, 타사 카드 추천·비교 없음) | 이소비 | 카드 유형별(신용·체크) 맞춤 추천 + 연간 예상 순혜택 금액(트래블 269,150원 등)과 다음 달 예상 혜택. 과거 월별 결과는 보여주지 않음. 전체 카드 둘러보기 유지 |
+| ③ 연말정산 소득공제 안내 (홈 "연말정산 준비하기" 진입점, **재설계 중**) | 박연말 | 카드 소비 기준 공제 현황(문턱 충족, 예상 소득공제액 49.9만)과 **같은 소비를 결제수단만 바꿀 때** 차이(+9만 원). 추가 소비를 권하지 않고, 쓴 정보·뺀 정보·가정을 함께 보여줌 |
+
+- 화면은 **기존 iM뱅크 앱 구조(홈·상품·혜택·전체) 위에** 기능을 얹는다. 프로젝트 기능만 클릭되고 나머지 메뉴는 보이되 비활성이다(12-08 회의 확정).
+- **결제 전 비교**(김실적 배달 옮기기 +7,016원)는 화면에서 축소·삭제 검토 중이다(삭제 우세). 엔진 기능(`compareAtCheckout`)과 테스트는 지우지 않는다.
+- 결과물 ③은 12-08 회의에서 전반 재설계로 정해졌다. 위 장면은 재설계 결론이 나올 때까지의 임시 기준이다(`docs/step5_plan.md` S3).
 
 시연 기준일: **2026-12-15 23:59:59**. 그 이후는 관측 거래가 아니라 시나리오(가정) 데이터다.
 
@@ -19,6 +23,7 @@
 
 충돌하면 위가 이긴다. 진 쪽 문서는 고쳐야 할 대상이다.
 
+0. **팀 회의 결정** — `docs/meetings/*.md`와 `docs/decisions.md`의 회의 항목. **기획·화면 범위·문구**가 아래 문서와 충돌하면 회의가 이긴다. 카드 규칙·세법 값·계산 방식은 회의로 바뀌지 않는다(아래 1~5 그대로).
 1. `docs/exception_handling_plan.md` — 예외 처리·임시 규칙·판단 3단계·테스트 구분
 2. `docs/cards_rules_spec.md` (카드 규칙·가정값) = `docs/Synthetic_Data_Generation_Guidelines_v3.md` (가상 데이터)
    - 다른 문서에서 `가상데이터_생성지침_v3.md`라고 부르는 파일이 이것이다.
@@ -57,7 +62,7 @@ im-card-proto/
 │  └─ check_dist.js        전달본 클릭 확인 + 휴대폰 너비 스크린샷 (Playwright 있을 때)
 ├─ dist/                   멘토 전달본
 ├─ share/                  공유용 사본 (index.html = Pages용, im-card-prototype_MMDD.html = 카톡 첨부용, kakao_message.txt)
-└─ docs/                   설계 문서, decisions.md, source/ PDF
+└─ docs/                   설계 문서, decisions.md, source/ PDF, meetings/(회의 결정), design_system/(디자인 시스템), reference/(앱 화면 참고), step5_plan.md, qa_prep.md
 ```
 
 규칙·데이터 파일은 `.json`이 아니라 `.js`로 두고 `window.X = { … }` 형태로 감싼다(`file://`에서 JSON fetch가 막히므로). `=` 뒤는 순수 JSON이어야 한다(주석·후행 쉼표·함수 금지).
@@ -85,7 +90,7 @@ im-card-proto/
 
 **② 카드 규칙 (rules/cards.js)** — `cards_rules_spec.md` 1-4 형식 그대로 (`tiers[].total_cap`, `benefits[]`, `cap_groups`, `count_limit`, `discount_excluded`, `uses_assumptions`, `unmodeled`, `source`)
 
-**③ 가정값 (rules/assumptions.js)** — `cards_rules_spec.md` 1-3 형식 + 신규 `installment_default`, `category_confidence_min`, `next_month_forecast_method`, `card_brand_policy`, `high_assumption_ratio`, `demo_asof`. `channel_unknown_policy` 기본값은 "assumed로 충족". 값 선택 순서: 고객 입력(profile.inputs) → assumptions 값.
+**③ 가정값 (rules/assumptions.js)** — `cards_rules_spec.md` 1-3 형식 + 신규 `installment_default`, `category_confidence_min`, `next_month_forecast_method`, `card_brand_policy`, `high_assumption_ratio`, `demo_asof`, `recommend_groups`·`next_month_avg_months`(12-09, 유형별 추천·다음 달 예상 혜택). `channel_unknown_policy` 기본값은 "assumed로 충족". 값 선택 순서: 고객 입력(profile.inputs) → assumptions 값.
 
 **④ AI 결과 (ai/outputs.js)** — `merchant_category[]`(가맹점명, 코드, confidence, method), `forecast[]`(월말), `forecast_next_month[]`(카드·업종별, method). 없거나 빠져도 엔진은 키워드 분류·일평균·3개월 평균으로 대신하고 "단순 추정"을 표시한다. confidence < `category_confidence_min`(0.7)이면 미분류.
 
@@ -113,7 +118,10 @@ im-card-proto/
 | "현재 카드 조건을 지난 6개월 소비에 적용한 가상 계산" | "지난 6개월 동안 받았을 혜택", "과거 혜택 재현" |
 | "예상 소득공제액" | "환급액", "돌려받는 세금" |
 | "가상 시나리오 기반 기능 검증 결과" | "분류 정확도 ○%(실제 성능)" |
-| "판단 정보 부족 ○건" | 숨기거나 0원 처리 |
+| "계산에 쓴 정보 / 계산에서 뺀 정보 ○건 / 적용한 기준·가정" + "실제 결과와 다를 수 있어요" (12-08 회의) | 숨기거나 0원 처리, "판단 정보 부족"처럼 이해하기 어려운 말 |
+| "지난 6개월 소비로 본 다음 달 예상 혜택" | 과거 월별로 "받을 수 있었던 혜택" 나열 |
+| "같은 소비를 체크카드로 결제하면 예상 소득공제가 ○원 달라져요" | "더 쓰면 공제를 받아요"처럼 추가 소비를 권하는 말 |
+| "유형별로 소비에 맞는 카드" (고객이 고름) | 전체 카드 1·2·3위 순위로 선택을 강요하는 듯한 표현 |
 | "1마일 = 15원 가정 (바꿀 수 있음)" | 가정 없이 금액만 |
 
 "쓰지 마세요/아끼세요" 대신 현재 상태와 선택의 효과를 보여준다.

@@ -181,6 +181,24 @@ window.ASSUMPTIONS = {
       "note": "S1-3 자주 쓴 가맹점 칩 개수"
     },
     {
+      "key": "recommend_groups", "label": "카드 추천 유형 묶음",
+      "value": [
+        { "id": "credit", "types": ["credit"] },
+        { "id": "check", "types": ["check"] }
+      ],
+      "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "json" },
+      "note": "12-08 회의: 전체 순위 대신 유형별 맞춤 추천. 카드 규칙의 type(credit/check)으로 묶음. 교통·여행 특화 분류가 정해지면 이 값만 바꿈(step5_plan E1)"
+    },
+    {
+      "key": "next_month_avg_months", "label": "추천 카드 다음 달 예상 혜택 평균 개월 수",
+      "value": 3, "unit": "개월", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 6 },
+      "note": "12-08 회의: 다음 달 예상 혜택 = 시뮬레이션 최근 N개월 월 혜택(마일 환산 포함) 평균. 이 카드로 계속 결제한다고 가정한 값이라 항상 가정분(step5_plan E2)"
+    },
+    {
       "key": "demo_asof", "label": "시연 기준일",
       "value": "2026-12-15T23:59:59", "unit": "", "status": "confirmed",
       "editable_by": ["planner"],
