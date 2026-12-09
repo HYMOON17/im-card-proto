@@ -125,6 +125,38 @@
     t.eq("업종별 합계 = 월 혜택 연간", total, sum(r.items.monthly_benefit));
   });
 
+  // 다음 달 예상 혜택 (simulateCard.next_month, 12-08 회의 · step5_plan E2): 최근 N개월(next_month_avg_months) 월 혜택 평균, 전부 가정분
+  test("rule", "UntacT", "NM1", "다음 달 예상 혜택: UT2 거래를 12월 한 달로 시뮬레이션 → 12월 혜택 6,000 ÷ 1 = 6,000(가정), 대상 월 = 기준일 다음 달 2027-01", function (t) {
+    t.needRule("IM_UNTACT");
+    var c = t.cust([t.card("C6", "IM_UNTACT", "credit")], [
+      nov("C6", 350000),
+      ["C6", "2026-12-05T10:00:00", 30000, "네이버페이"],
+      ["C6", "2026-12-05T12:00:00", 30000, "카카오페이"],
+      ["C6", "2026-12-05T19:00:00", 30000, "배달의민족"]
+    ]);
+    var ctx = t.ctx();
+    var r = t.E.simulateCard("IM_UNTACT", t.txns(c, ctx), ["2026-12"], ctx);
+    t.eq("금액", r.next_month && r.next_month.amount, { confirmed: 0, assumed: 6000 });
+    t.eq("대상 월", r.next_month && r.next_month.month, "2027-01");
+    t.eq("근거 월", r.next_month && r.next_month.basis_months, ["2026-12"]);
+  });
+  test("rule", "UntacT", "NM2", "다음 달 예상 혜택 평균 개월 수: 11월(전월 10월 실적 0 → 구간 없음 → 0원) + 12월 6,000 → 2개월 평균 3,000 / 1개월로 바꾸면 6,000", function (t) {
+    t.needRule("IM_UNTACT");
+    var c = t.cust([t.card("C6", "IM_UNTACT", "credit")], [
+      nov("C6", 350000),
+      ["C6", "2026-12-05T10:00:00", 30000, "네이버페이"],
+      ["C6", "2026-12-05T12:00:00", 30000, "카카오페이"],
+      ["C6", "2026-12-05T19:00:00", 30000, "배달의민족"]
+    ]);
+    var ctx = t.ctx();
+    var r = t.E.simulateCard("IM_UNTACT", t.txns(c, ctx), ["2026-11", "2026-12"], ctx);
+    t.eq("11월 혜택", sum(r.monthly[0].benefit), 0);
+    t.eq("2개월 평균", r.next_month && r.next_month.amount, { confirmed: 0, assumed: 3000 });
+    var ctx1 = t.withA(ctx, "next_month_avg_months", 1);
+    var r1 = t.E.simulateCard("IM_UNTACT", t.txns(c, ctx1), ["2026-11", "2026-12"], ctx1);
+    t.eq("1개월", r1.next_month && r1.next_month.amount, { confirmed: 0, assumed: 6000 });
+  });
+
   // ------------------------------------------------------------ ⑦ 똑디 체크 (체크, 30만/50만, 통합 월 한도 7천/1.2만, 비교통)
   test("rule", "똑디 체크", "DD1", "영화 정액 3,000 월 1회(두 번째 0) + 커피 6,000×5% = 300", function (t) {
     t.needRule("IM_DDOKDI_CHECK");
@@ -223,6 +255,17 @@
     var ctx0 = t.withA(ctx, "mile_value_krw", 0);
     var s0 = t.E.simulateCard("IM_SKYPASS_V2_GOLD", t.txns(c, ctx0), ["2026-12"], ctx0);
     t.eq("마일 가치 0원", s0.items && sum(s0.items.mileage), 0);
+  });
+
+  test("rule", "스카이패스", "NM3", "다음 달 예상 혜택에 마일 환산 포함: 12월 1,000마일 × 15원 = 15,000(가정) / 마일 가치 0원이면 0", function (t) {
+    t.needRule("IM_SKYPASS_V2_GOLD");
+    var c = t.cust([t.card("C10", "IM_SKYPASS_V2_GOLD", "credit")], [nov("C10", 350000), ["C10", "2026-12-03T12:00:00", 1000000, "한식당 범어점"]]);
+    var ctx = t.ctx();
+    var s = t.E.simulateCard("IM_SKYPASS_V2_GOLD", t.txns(c, ctx), ["2026-12"], ctx);
+    t.eq("금액", s.next_month && s.next_month.amount, { confirmed: 0, assumed: 15000 });
+    var ctx0 = t.withA(ctx, "mile_value_krw", 0);
+    var s0 = t.E.simulateCard("IM_SKYPASS_V2_GOLD", t.txns(c, ctx0), ["2026-12"], ctx0);
+    t.eq("마일 가치 0원", s0.next_month && sum(s0.next_month.amount), 0);
   });
 
   // ------------------------------------------------------------ ⑩ 모두의그린 (신용, 30/60/90만, 에코머니 × 1원)

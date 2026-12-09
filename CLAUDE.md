@@ -90,7 +90,7 @@ im-card-proto/
 
 **② 카드 규칙 (rules/cards.js)** — `cards_rules_spec.md` 1-4 형식 그대로 (`tiers[].total_cap`, `benefits[]`, `cap_groups`, `count_limit`, `discount_excluded`, `uses_assumptions`, `unmodeled`, `source`)
 
-**③ 가정값 (rules/assumptions.js)** — `cards_rules_spec.md` 1-3 형식 + 신규 `installment_default`, `category_confidence_min`, `next_month_forecast_method`, `card_brand_policy`, `high_assumption_ratio`, `demo_asof`. `channel_unknown_policy` 기본값은 "assumed로 충족". 값 선택 순서: 고객 입력(profile.inputs) → assumptions 값.
+**③ 가정값 (rules/assumptions.js)** — `cards_rules_spec.md` 1-3 형식 + 신규 `installment_default`, `category_confidence_min`, `next_month_forecast_method`, `card_brand_policy`, `high_assumption_ratio`, `demo_asof`, `recommend_groups`·`next_month_avg_months`(12-09, 유형별 추천·다음 달 예상 혜택). `channel_unknown_policy` 기본값은 "assumed로 충족". 값 선택 순서: 고객 입력(profile.inputs) → assumptions 값.
 
 **④ AI 결과 (ai/outputs.js)** — `merchant_category[]`(가맹점명, 코드, confidence, method), `forecast[]`(월말), `forecast_next_month[]`(카드·업종별, method). 없거나 빠져도 엔진은 키워드 분류·일평균·3개월 평균으로 대신하고 "단순 추정"을 표시한다. confidence < `category_confidence_min`(0.7)이면 미분류.
 

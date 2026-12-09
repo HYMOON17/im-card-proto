@@ -84,6 +84,8 @@
 
 ## 3. 엔진 변경 (작게, 기존 함수 유지)
 
+> **12-09 완료:** E1 `RecommendResult.groups`, E2 `SimulationResult.next_month` 구현. 가정값 `recommend_groups`·`next_month_avg_months` 추가, 테스트 6건(NM1·NM2·NM3, INT-P2-GROUPS·INT-P2-GROUPS-CONFIG·INT-P2-NEXT-MONTH) 추가 → `validate.js` 100건 통과. 기존 `ranking`·P2-RANK 기대값 변동 없음. 화면은 아직 이 필드를 쓰지 않는다(S2-b·S2-d 작업 때 사용).
+
 규칙: 카드별 if-else 금지, 숫자 하드코딩 금지(분류 기준은 rules/assumptions에), 선택 필드 추가는 `schema_version` 1.0 유지(12-08 선례), interfaces.md·decisions.md 함께 고침, 테스트 3건 이상 추가.
 
 ### E1. 유형별 추천 (`recommendCards` 결과에 `groups` 추가)
@@ -93,7 +95,7 @@
 
 ### E2. 다음 달 예상 혜택 (`ranking[]` 원소에 `next_month` 추가)
 - 안: 시뮬레이션의 최근 3개월(9~11월) 월 혜택 평균 = 가정값 `next_month_forecast_method`(`avg_3m`)와 같은 방식. 항상 `assumed`. 마일 적립 카드는 마일 가치 환산분 포함(스카이패스는 월 혜택 0원이고 마일만 있음).
-- 미리 계산해 본 값(참고, 확정 아님): 트래블 약 25,211원, UntacT 20,880원, LIVING 20,805원, A 체크 8,005원.
+- 구현 결과(이소비, 1마일 15원, 대상 2027-01, 근거 9~11월): 트래블 25,211원, UntacT 20,880원, LIVING 20,805원, 스카이패스 11,860원(마일 환산), A 체크 8,005원. 1마일 30원이면 스카이패스 23,720원.
 - **확인할 점:** 새로 발급한 카드의 첫 달은 전월 실적이 없다. 시뮬레이션은 "지난달에도 이 카드로 썼다"고 가정한 정상 상태 값이다 → 화면에 "이 카드로 계속 결제한다고 가정" 표시. 상품안내장의 신규 발급 첫 달 실적 면제 조건은 모델링하지 않음(`unmodeled`로 기록).
 - 테스트: 3개월 평균 손 검산 1건, 마일 카드 1건, 혜택 0원 카드 1건.
 
@@ -107,7 +109,7 @@ S1-c 남은 금액은 `PerformanceResult.tier.shortfall`이 이미 있어 엔진
 | 시점 | 할 일 | 담당 |
 |---|---|---|
 | 12-08 (오늘) | 이 계획, 회의 요약, decisions, CLAUDE.md, qa_prep 초안 | Claude Code |
-| 12-09~10 | E1·E2 엔진 + 테스트 (기획 결과와 무관, 선택 필드라 화면 영향 없음) / X-2 문구 점검표 | Claude Code (밤 자율) |
+| 12-09~10 | ~~E1·E2 엔진~~ (12-09 완료) + 테스트 (기획 결과와 무관, 선택 필드라 화면 영향 없음) / X-2 문구 점검표 | Claude Code (밤 자율) |
 | 12-10 (목) 기획 회의 후 | "대기" 항목 결론 반영: 영역별 한도, 가정 바꾸기, 교통·특화 분류, S3 재설계 | 형석 → Claude Code |
 | 12-11~13 | 앱 틀(X-4) + S1·S2·S3 화면 재구성 + 디자인 시스템(X-3) | Claude Code |
 | 12-14 | 빌드·클릭 확인, 공유본 갱신 | Claude Code |
