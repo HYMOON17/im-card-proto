@@ -5,8 +5,9 @@
  *   node tools/check_dist.js dist/im-card-prototype_1208.html --shots docs/screens/share
  *
  * 하는 일
- *   - 파일을 file://로 열어 고객 3명 × 탭 3개, 각 화면의 ⓘ 바텀시트, 목록 → 상세, 결제 전 비교 → 옮기기,
- *     연말정산 슬라이더, 계산 기준 시트를 차례로 누른다.
+ *   - 파일을 file://로 열어 고객 3명 × 화면 5개(홈·상품, 홈 → 내 카드, 상품 → 추천, 홈 → 연말정산), 각 화면의 ⓘ 바텀시트,
+ *     목록 → 상세, 비활성 메뉴 토스트, 추천 "다른 카드도 보기", 결제 전 비교(숨은 화면) → 옮기기,
+ *     연말정산 슬라이더, 계산 기준 시트를 차례로 누른다. (5단계 앱 틀: 하단 탭 홈·상품·혜택·전체)
  *   - 콘솔 오류·경고, 페이지 오류, 파일 자신 밖으로 나가는 요청, 화면에 남은 {이름}·NaN·undefined, "목업" 표시를 센다.
  *   - --shots 폴더를 주면 휴대폰 너비 360px·390px에서 첫 화면 스크린샷을 남기고, 가로로 넘치는 글자가 있는지 본다.
  *   - 하나라도 있으면 종료 코드 1.
@@ -63,15 +64,20 @@ const url = "file://" + file;
     if (bad) errs.push("표시 이상 [" + label + "]: " + bad.join(","));
     if (await pg.isVisible("#mock")) errs.push("목업 표시 [" + label + "]");
   };
+  // 시연 고객 메뉴는 홈·상품 머리에만 있다: 하단 탭이 보이면 홈으로
+  const toHub = async () => { if (await pg.isVisible('nav.tabs button[data-tab="home"]')) await click('nav.tabs button[data-tab="home"]'); };
   const closeSheet = async () => { await pg.click("#sheetBg", { position: { x: 10, y: 10 } }); await pg.waitForTimeout(300); };
 
   await pg.goto(url);
   for (const pid of ["p1", "p2", "p3"]) {
-    await click("button[data-menu]");
+    await toHub(); await click("button[data-menu]");
     await click('#menu button[data-pid="' + pid + '"]');
-    for (const tab of ["my", "rec", "tax"]) {
-      await click('button[data-tab="' + tab + '"]');
+    for (const [tab, route] of [["home", ['button[data-tab="home"]']], ["product", ['button[data-tab="product"]']],
+      ["my", ['button[data-tab="home"]', 'button[data-goto="my"]']], ["rec", ['button[data-tab="product"]', 'button[data-goto="rec"]']],
+      ["tax", ['button[data-tab="home"]', 'button[data-goto="tax"]']]]) {
+      for (const sel of route) await click(sel);
       await check(pid + "/" + tab);
+      if (tab === "home" || tab === "product") continue;
       const info = await pg.$("#main button[data-basis]");
       if (info) { await info.click(); clicks++; await pg.waitForTimeout(300); await check(pid + "/" + tab + " 근거"); await closeSheet(); }
       const row = await pg.$("#main button[data-detail], #main button[data-s2], #main button[data-s3]");
@@ -84,9 +90,14 @@ const url = "file://" + file;
       }
     }
   }
-  // 김실적: 결제 전 비교 → 옮기기
-  await click("button[data-menu]"); await click('#menu button[data-pid="p1"]'); await click('button[data-tab="my"]');
-  await click('#cta button[data-go="compare"]');
+  // 비활성 메뉴: 토스트만
+  await click('nav.tabs button[data-off]');
+  if (!(await pg.isVisible("#toast.show"))) errs.push("비활성 메뉴 토스트 없음");
+  // 김실적: 홈 → A 체크(충족) 상세 → 다른 카드 안내의 결제 전 비교(숨은 화면) → 옮기기
+  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p1"]'); await click('button[data-tab="home"]');
+  await click('button[data-detail="C001"]');
+  await check("S1-2 A 체크");
+  await click('#main button[data-go="compare"]');
   await click(".chips button[data-merchant]");
   await click('button[data-add="10000"]');
   await click('#cta button[data-go="submit"]');
@@ -95,10 +106,12 @@ const url = "file://" + file;
   if (move) { await move.click(); clicks++; await pg.waitForTimeout(300); } else errs.push("옮기기 버튼 없음 (S1-4)");
   await check("S1-1 옮긴 뒤");
   // 이소비: 가정 바꾸기
-  await click("button[data-menu]"); await click('#menu button[data-pid="p2"]'); await click('button[data-tab="rec"]');
+  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p2"]'); await click('button[data-tab="product"]'); await click('button[data-goto="rec"]');
   await click('button[data-sheet="mile"]'); await click('button[data-mile="30"]'); await closeSheet(); await check("S2-2 마일 30");
+  await click('button[data-more="all"]'); await check("S2-2 다른 카드도 보기");
+  if ((await pg.$$("#main button[data-s2]")).length < 3) errs.push("S2-2 전체 카드 목록이 비어 있음");
   // 박연말: 슬라이더 + 계산 기준
-  await click("button[data-menu]"); await click('#menu button[data-pid="p3"]'); await click('button[data-tab="tax"]');
+  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p3"]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]');
   await click('button[data-s3="scenario"]');
   await pg.$eval("#s3slider", (el) => { el.value = 1500000; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await pg.waitForTimeout(200); clicks++;
@@ -115,7 +128,8 @@ const url = "file://" + file;
     fs.mkdirSync(shotsDir, { recursive: true });
     for (const w of [360, 390]) {
       const p = await newPage(w, 2);
-      for (const [q, name] of [["?p=p1&tab=my", "S1-1"], ["?p=p2&tab=rec", "S2-2"], ["?p=p3&tab=tax", "S3-1"]]) {
+      for (const [q, name] of [["?p=p1&tab=home", "H-home"], ["?p=p1&tab=my&s1=detail&card=C002", "S1-2"], ["?p=p2&tab=product", "H-product"],
+        ["?p=p2&tab=rec", "S2-2"], ["?p=p2&tab=rec&all=1", "S2-2_all"], ["?p=p2&s2=IM_TRAVEL", "S2-3"], ["?p=p3&tab=tax", "S3-1"]]) {
         await p.goto(url + q);
         await p.waitForTimeout(450);
         // 가로로 넘치는 요소(글자 잘림 후보): 자기 상자보다 내용이 넓은데 말줄임(ellipsis)이 아닌 것

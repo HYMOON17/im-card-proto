@@ -1,0 +1,53 @@
+<svg width="312" height="272" viewBox="0 0 312 272" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Theme / Logo">
+<g id="Logo List">
+<g id="Cell / Logo/Symbol Wordmark KR Vertical">
+<g id="Logo/Symbol Wordmark KR Vertical">
+<path id="Vector" d="M221.82 233.1H207.88V213.81H200.38V231.32H186.45V186.83H200.38V202.02H207.88V186.39H221.82V233.1ZM184.3 246.05C169.03 246.05 162.07 246.85 162.07 252.31C162.07 257.66 169.03 258.38 184.3 258.38C199.13 258.38 207.62 257.57 207.62 252.31C207.62 246.85 199.13 246.05 184.3 246.05ZM155.1 219.88H167.16V208.81H155.1V219.88ZM184.3 269.46C163.58 269.46 147.06 266.95 147.06 252.39C147.06 237.57 163.58 234.98 184.3 234.98C205.11 234.98 222.71 237.12 222.71 252.39C222.71 267.4 205.11 269.46 184.3 269.46ZM141.7 187.28H155.1V198.09H167.16V187.28H180.46V230.6H141.7V187.28Z" fill="#666666"/>
+<path id="Vector_2" d="M235.04 187.73H302.57V244.8H287.74V227.92H235.04V216.13H287.74V199.52H235.04V187.73ZM230.93 252.75H308.82V264.9H230.93V252.75Z" fill="#666666"/>
+<path id="Vector_3" d="M12.46 183.84C6.74001 183.84 2.44 187.96 2.44 193.42C2.44 198.89 6.74001 203.01 12.46 203.01C18.08 203.01 22.49 198.8 22.49 193.42C22.49 188.05 18.08 183.84 12.46 183.84Z" fill="#666666"/>
+<path id="Vector_4" d="M4.08002 265.24H20.62V209.17H4.08002V265.24Z" fill="#666666"/>
+<path id="Vector_5" d="M101.33 187.21L77.21 232.64L53.26 187.5L53.1 187.21H34.7V265.19H51.23V216.86L70.89 253.8L71.04 254.1H83.39L103.09 216.87V265.19H119.62V187.21H101.33Z" fill="#666666"/>
+<path id="Vector_6" d="M64.01 144.58H13.61V52.96H64.01V144.58Z" fill="#00C4A6"/>
+<g id="Clip path group">
+<mask id="mask0_2_4" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="64" y="2" width="143" height="143">
+<g id="clip-0">
+<path id="Vector_7" d="M64 2H207V145H64V2Z" fill="white"/>
+</g>
+</mask>
+<g mask="url(#mask0_2_4)">
+<g id="Group">
+<g id="Clip path group_2">
+<mask id="mask1_2_4" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="64" y="2" width="143" height="143">
+<g id="clip-1">
+<path id="Vector_8" d="M64.01 52.96C114.53 52.96 155.62 94.06 155.62 144.58H206.03V143.86C205.64 65.76 142.2 2.57001 64.01 2.57001V52.96Z" fill="white"/>
+</g>
+</mask>
+<g mask="url(#mask1_2_4)">
+<g id="Group_2">
+<path id="Vector_9" d="M64.01 144.58V2.57001H206.03V144.58H64.01Z" fill="url(#paint0_linear_2_4)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<path id="Vector_10" d="M297.64 2.56V52.96C247.12 52.96 206.03 94.06 206.03 144.58H155.62C155.62 66.14 219.21 2.56 297.64 2.56Z" fill="#00C4A6"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_2_4" x1="64.04" y1="73.54" x2="204.64" y2="73.54" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00C4A6"/>
+<stop offset="0.12" stop-color="#13C7A0"/>
+<stop offset="0.25" stop-color="#2ACC98"/>
+<stop offset="0.37" stop-color="#45D190"/>
+<stop offset="0.5" stop-color="#61D687"/>
+<stop offset="0.62" stop-color="#7FDC7D"/>
+<stop offset="0.75" stop-color="#9EE273"/>
+<stop offset="0.87" stop-color="#BEE869"/>
+<stop offset="1" stop-color="#DFEE5E"/>
+</linearGradient>
+</defs>
+</svg>
