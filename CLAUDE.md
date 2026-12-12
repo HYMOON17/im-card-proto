@@ -1,5 +1,7 @@
 # CLAUDE.md — iM뱅크 카드 서비스 프로토타입
 
+> 2026-12-12: 6단계(피그마 디자인 적용 + 새 기능) 계획은 `docs/step6_plan.md`, 의논 사항 반영 상태는 `docs/discussion_tracker.md`.
+
 > 2026-12-08, 3~4단계(화면·빌드) 완료 후 **팀 회의(12-08)로 기획 방향이 바뀌었다.** 다음은 5단계 — `docs/step5_plan.md`와 `docs/meetings/2026-12-08_team_meeting.md`부터 읽는다. 모듈 간 JSON 규격은 `docs/interfaces.md`(v1.0, 12-08 보완)가 유일한 기준이고, 아래 4장은 요약이다.
 
 ## 1. 프로젝트 목적
