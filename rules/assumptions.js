@@ -227,6 +227,13 @@ window.ASSUMPTIONS = {
       "note": "12-12 6단계 N8: 상위 N개 업종만 따로 보이고 나머지는 '그 밖의 업종' 한 묶음. 분류 못 한 결제는 따로"
     },
     {
+      "key": "tax_limit_near_ratio", "label": "공제 한도 거의 참 알림 기준 (기본 한도 대비)",
+      "value": 0.9, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0.5, "max": 0.99 },
+      "note": "12-12 6단계 N9: 카드 소득공제(기본 한도 안)가 기본 한도의 이 비율 이상이면 '공제 한도 거의 참' 알림. 한도를 다 채우면 알림 대신 홈 배너가 '다 채웠어요'로 바뀜"
+    },
+    {
       "key": "demo_asof", "label": "시연 기준일",
       "value": "2026-12-15T23:59:59", "unit": "", "status": "confirmed",
       "editable_by": ["planner"],

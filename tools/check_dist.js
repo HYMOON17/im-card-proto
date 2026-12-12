@@ -127,6 +127,27 @@ const url = "file://" + file;
   await click('button[data-sheet="taxbasis"]'); await check("S3-3"); await closeSheet();
   const pend = await pg.$('button[data-sheet="taxpending"]');
   if (pend) { await pend.click(); clicks++; await pg.waitForTimeout(300); await check("S3-1 판단 보류"); await closeSheet(); }
+
+  // 홈 알림함·추천 배너 (6단계 Batch 5 N7·N9): 김실적 실적 다 채움 → S1-2, 박연말 기준금액 넘음 → S3-1, 이소비 빈 상태
+  for (const [pid, expectTab] of [["p1", "my"], ["p3", "tax"], ["p2", null]]) {
+    await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="' + pid + '"]'); await click('button[data-tab="home"]');
+    await click('button[data-sheet="alerts"]'); await check(pid + " 알림함");
+    const al = await pg.$("button[data-alert]");
+    if (expectTab) {
+      if (!al) { errs.push(pid + " 알림이 있어야 함"); await closeSheet(); continue; }
+      await al.click(); clicks++; await pg.waitForTimeout(300);
+      if (expectTab === "my" && !(await pg.$("details.caps-fold"))) errs.push("p1 알림 → S1-2(혜택 영역별 한도 접힘)로 가야 함");
+      if (expectTab === "my") { await click("details.caps-fold summary"); await check("S1-2 한도 펼침"); }
+      if (expectTab === "tax" && !(await pg.$('button[data-sheet="taxbasis"]'))) errs.push("p3 알림 → 연말정산으로 가야 함");
+      await check(pid + " 알림 → 화면");
+    } else {
+      if (al) errs.push(pid + " 알림이 없어야 함");
+      await closeSheet();
+    }
+    await toHub(); await click('button[data-tab="home"]');
+    if (await pg.$('#main button.home-banner')) { await click('#main button.home-banner'); await check(pid + " 홈 추천 배너 → 추천"); }
+    else errs.push(pid + " 홈 추천 배너 없음");
+  }
   await pg.close();
 
   // ---------------------------------------------------------------- 휴대폰 너비 스크린샷·넘침 확인
@@ -136,7 +157,7 @@ const url = "file://" + file;
     for (const w of [360, 390]) {
       const p = await newPage(w, 2);
       for (const [q, name] of [["?p=p1&tab=home", "H-home"], ["?p=p1&tab=my&s1=detail&card=C002", "S1-2"], ["?p=p2&tab=product", "H-product"],
-        ["?p=p2&tab=rec", "S2-2"], ["?p=p2&tab=rec&all=1", "S2-2_all"], ["?p=p2&s2=IM_TRAVEL", "S2-3"], ["?p=p3&tab=tax", "S3-1"], ["?p=p3&s3=scenario", "S3-2"]]) {
+        ["?p=p2&tab=rec", "S2-2"], ["?p=p2&tab=rec&all=1", "S2-2_all"], ["?p=p2&s2=IM_TRAVEL", "S2-3"], ["?p=p3&tab=tax", "S3-1"], ["?p=p3&s3=scenario", "S3-2"], ["?p=p3&tab=home", "H-home_p3"], ["?p=p2&tab=home", "H-home_p2"]]) {
         await p.goto(url + q);
         await p.waitForTimeout(450);
         // 가로로 넘치는 요소(글자 잘림 후보): 자기 상자보다 내용이 넓은데 말줄임(ellipsis)이 아닌 것

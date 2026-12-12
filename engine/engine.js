@@ -1854,6 +1854,63 @@
     }
   }
 
+  // ====================================================================
+  // 10) homeNotices — 홈 배너 개인화·알림 3종 (6단계 N7·N9, 12-12)
+  //     이미 있는 계산(calcYearEndTax·calcPerformance·recommendCards)의 결과를 상태 코드로 모은다. 문장은 copy.js.
+  //     알림: TAX_THRESHOLD_PASSED(공제 기준금액 넘음) / PERF_MET(카드 실적 다 채움) / TAX_LIMIT_NEAR(기본 공제 한도 거의 참)
+  // ====================================================================
+  function homeNotices(customer, ctx) {
+    try {
+      var used = new Used();
+      var alerts = [];
+      var taxBanner = null;
+      var tax = calcYearEndTax(customer, ctx);
+      if (tax && tax.ok) {
+        var st = tax.stage;
+        var limit = tax.limits.base_limit;
+        var base = tax.deduction.base;
+        var ratio = used.add(ctx, "tax_limit_near_ratio");
+        var near = !tax.limits.base_hit && limit > 0 && typeof ratio === "number" && base >= limit * ratio;
+        var code = near ? "limit_near" : st.code;
+        taxBanner = { code: code, year: tax.year, threshold: tax.threshold, to_threshold: st.to_threshold, over_threshold: st.over_threshold, base_limit_left: st.base_limit_left, base_limit: limit, forecast_date: st.forecast ? st.forecast.date : null };
+        if (st.reached_date) alerts.push({ code: "TAX_THRESHOLD_PASSED", target: "tax", date: st.reached_date, certainty: "confirmed", params: { threshold: tax.threshold, over: st.over_threshold } });
+        if (near) alerts.push({ code: "TAX_LIMIT_NEAR", target: "tax", date: null, certainty: "confirmed", params: { limit: limit, left: st.base_limit_left, ratio: ratio } });
+      }
+      var month = monthOf(ctx.asof);
+      var txns = null;
+      (customer.cards || []).forEach(function (card) {
+        if (!card.product_code || !ruleOf(ctx, card.product_code)) return;
+        if (!txns) txns = normalize(customer, ctx).txns;
+        var p = calcPerformance(card, txns, month, ctx);
+        if (p && p.ok && p.state === "met") {
+          alerts.push({ code: "PERF_MET", target: "my", card_id: card.card_id, product_code: card.product_code, date: null, certainty: p.recognized.assumed ? "assumed" : "confirmed", params: { target: p.tier.current_min, recognized: amtTotal(p.recognized), month: month } });
+        }
+      });
+      // 홈 추천 배너 (B10): 아직 없는 iM 카드 중 연간 예상 순혜택이 가장 큰 카드
+      var recBanner = null;
+      var rec = recommendCards(customer, ctx);
+      if (rec && rec.ok) {
+        var best = (rec.ranking || []).filter(function (r) {
+          return r.ok !== false && !r.held && amtTotal(r.annual_net) > 0;
+        })[0];
+        if (best) recBanner = { product_code: best.product_code, name: best.name || null, type: best.type, annual_net: best.annual_net, period: rec.period };
+      }
+      return {
+        ok: true, feature: "home_notices", persona_id: customer.persona_id, asof: ctx.asof,
+        tax_banner: taxBanner,
+        rec_banner: recBanner,
+        alerts: alerts,
+        assumptions_used: used.list,
+        basis: used.list.map(function (u) {
+          return basis("ASSUMPTION_USED", u.value, "assumed", { key: u.key, value: u.value, source: u.source });
+        }),
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { message: String(e && e.message) });
+    }
+  }
+
   var Engine = {
     schema_version: SCHEMA_VERSION,
     normalize: normalize,
@@ -1870,6 +1927,7 @@
     frequentMerchants: frequentMerchants,
     summarizeSpending: summarizeSpending,
     calcFillBenefit: calcFillBenefit,
+    homeNotices: homeNotices,
     _internal: { weakest: weakest, addMonths: addMonths, normalizeScenario: normalizeScenario }
   };
 
