@@ -1887,11 +1887,13 @@
         }
       });
       // 홈 추천 배너 (B10): 아직 없는 iM 카드 중 연간 예상 순혜택이 가장 큰 카드
+      //   12-12 형석 결정: 가정 비중(assumption_ratio)이 home_banner_assumption_max 이상인 카드는 배너에서 뺀다. 상품 화면 추천에는 그대로 남음
       var recBanner = null;
       var rec = recommendCards(customer, ctx);
       if (rec && rec.ok) {
+        var maxA = used.add(ctx, "home_banner_assumption_max");
         var best = (rec.ranking || []).filter(function (r) {
-          return r.ok !== false && !r.held && amtTotal(r.annual_net) > 0;
+          return r.ok !== false && !r.held && !(typeof maxA === "number" && r.assumption_ratio >= maxA) && amtTotal(r.annual_net) > 0;
         })[0];
         if (best) recBanner = { product_code: best.product_code, name: best.name || null, type: best.type, annual_net: best.annual_net, period: rec.period };
       }

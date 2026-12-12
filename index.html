@@ -206,6 +206,7 @@ nav.tabs button.on { color: var(--label-strong); font-weight: var(--fw-bold); }
 .detail-hero .t-title { margin-top: var(--sp-16); }
 /* Product Hero (피그마 17:236): 연한 블루 바탕, 카드명 Display, 태그, 카드 자리표시 */
 .product-hero { margin: calc(-1 * var(--sp-8)) calc(-1 * var(--screen-pad)) 0; padding: var(--sp-32) var(--screen-pad) var(--sp-32); background: var(--analysis-background); text-align: center; }
+.product-hero .hero-tag { margin-bottom: var(--sp-8); font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--tone-accent-text); }
 .product-hero .hero-name { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-bold); letter-spacing: var(--ls-tight); color: var(--label-strong); }
 .product-hero .t-caption { margin-top: var(--sp-4); }
 .product-hero .face { margin-top: var(--sp-24); }
@@ -358,6 +359,8 @@ nav.tabs button.off { opacity: .6; }
 .donut-wrap { position: relative; width: 200px; height: 200px; margin: var(--sp-16) auto var(--sp-8); }
 .donut-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
 .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.donut-wrap.sm { width: 160px; height: 160px; margin-top: var(--sp-8); }
+.cap-top .lg-dot { display: inline-block; vertical-align: middle; margin-right: var(--sp-8); }
 .donut-center .t-title { font-variant-numeric: tabular-nums; }
 .lg-row { display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-12) 0; border-bottom: 1px solid var(--line-normal-normal); }
 .lg-row:last-child { border-bottom: 0; }
@@ -1212,6 +1215,18 @@ nav.tabs button.off { opacity: .6; }
     if (!tier) return tierId || "";
     return tier.min_prev_month ? t("s2_3.tier", { min: man(tier.min_prev_month) }) : t("s2_3.tier_none");
   }
+  // S2-3 혜택 한 줄 (D6, 피그마 Product Hero 위 블루 한 줄): 카드 규칙의 혜택 영역 앞 3개 이름 + 혜택 종류. 금액·비율은 넣지 않음
+  var KIND = { discount: "discount", flat: "discount", per_liter: "discount", cashback: "cashback", point: "point", mileage: "mileage" };
+  function benefitTagline(code) {
+    var rule = ruleOf(code), names = [], kinds = [];
+    ((rule && rule.benefits) || []).forEach(function (b) {
+      var n = benefitLabel(code, b.id);
+      if (names.indexOf(n) < 0) { names.push(n); if (names.length <= 3) kinds.push(KIND[b.benefit_type] || "mixed"); }
+    });
+    if (!names.length) return "";
+    var kind = kinds.every(function (k) { return k === kinds[0]; }) ? kinds[0] : "mixed";
+    return t(names.length > 3 ? "s2_3.tagline_more" : "s2_3.tagline", { areas: names.slice(0, 3).join("·"), kind: t("s2_3.kind_" + kind) });
+  }
   function renderS23() {
     var r = recResult();
     var x = (r.ranking || []).filter(function (k) { return k.product_code === state.s2.code; })[0];
@@ -1221,7 +1236,8 @@ nav.tabs button.off { opacity: .6; }
     var basisId = keepBasis(x.name + " · " + t("s2_2.annual_net"), (x.basis || []).filter(function (b) { return b.code !== "ASSUMPTION_USED"; }), x.assumptions_used, excludedLines(null, x.unmodeled), x.product_code);
     var items = x.items || {};
     // Product Hero (피그마 17:236): 연한 블루 바탕, 카드명, 유형·연회비, 배지, 카드 자리표시
-    var out = '<div class="product-hero">' +
+    var tagline = benefitTagline(x.product_code);
+    var out = '<div class="product-hero">' + (tagline ? '<div class="hero-tag">' + esc(tagline) + "</div>" : "") +
       '<div class="hero-name">' + esc(x.name) + "</div>" +
       '<div class="t-caption">' + esc(t("s2_3.summary_sub", { type: t(x.type === "check" ? "card.type_check" : "card.type_credit"), fee: Math.abs(items.annual_fee || 0) })) + "</div>" +
       (x.high_assumption ? '<div class="badges">' + badge(t("HIGH_ASSUMPTION"), "info") + "</div>" : "") + cardFace(x.product_code, x.type, "lg") + "</div>";
@@ -1261,9 +1277,14 @@ nav.tabs button.off { opacity: .6; }
     if (cats.length) {
       var cmax = amtTotal(cats[0].amount);
       var shown = state.s2.moreCat ? cats : cats.slice(0, DEMO.rec_cat_top);
-      out += '<div class="section-title"><span class="t-title">' + esc(t("s2_3.by_category_title")) + '</span></div><div class="panel">' + shown.map(function (k) {
+      // 도넛 (A7, 소비 분석 도넛 재사용): 상위 5개 + 그 밖. 조각 크기는 그리기용 비율만
+      var dParts = cats.slice(0, DONUT.length).map(function (k, i) { return { amount: amtTotal(k.amount), color: DONUT[i] }; });
+      if (cats.length > DONUT.length) dParts.push({ amount: cats.slice(DONUT.length).reduce(function (a, k) { return a + amtTotal(k.amount); }, 0), color: "var(--chart-others)" });
+      out += '<div class="section-title"><span class="t-title">' + esc(t("s2_3.by_category_title")) + '</span></div><div class="panel">' +
+        '<div class="donut-wrap sm">' + donut(dParts) + '<div class="donut-center"><span class="t-caption">' + esc(t("s2_3.donut_center")) + '</span><span class="t-body b">' + esc(catLabel(cats[0].category)) + "</span></div></div>" +
+        shown.map(function (k, i) {
         var v = amtTotal(k.amount);
-        return '<div class="cap-row"><div class="cap-top"><span>' + esc(catLabel(k.category)) + '</span><span class="t-body num">' + esc(won(v)) + "</span></div>" +
+        return '<div class="cap-row"><div class="cap-top"><span><span class="lg-dot" style="background:' + (DONUT[i] || "var(--chart-others)") + '"></span>' + esc(catLabel(k.category)) + '</span><span class="t-body num">' + esc(won(v)) + "</span></div>" +
           '<div class="bar thin"><span class="bar-c" style="width:' + pct(k.amount.confirmed, cmax) + '%"></span><span class="bar-a" style="width:' + pct(k.amount.assumed, cmax) + '%"></span></div></div>';
       }).join("") +
         (cats.length > DEMO.rec_cat_top ? '<button class="link-ic" data-more="cat">' + esc(state.s2.moreCat ? t("s2_3.cat_less") : t("s2_3.cat_more", { count: cats.length - DEMO.rec_cat_top })) + "</button>" : "") +

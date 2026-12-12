@@ -234,6 +234,13 @@ window.ASSUMPTIONS = {
       "note": "12-12 6단계 N9: 카드 소득공제(기본 한도 안)가 기본 한도의 이 비율 이상이면 '공제 한도 거의 참' 알림. 한도를 다 채우면 알림 대신 홈 배너가 '다 채웠어요'로 바뀜"
     },
     {
+      "key": "home_banner_assumption_max", "label": "홈 추천 배너에서 뺄 가정 비중 기준",
+      "value": 0.6, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 1, "step": 0.05 },
+      "note": "12-12 형석 결정: 연간 예상 혜택(연회비 제외) 중 가정분 비중이 이 값 이상인 카드(바우처·마일 위주)는 홈 추천 배너에 올리지 않음. 상품 화면 추천에는 그대로 남음. '가정 비중 높음' 표시(high_assumption_ratio 0.3)와 별개"
+    },
+    {
       "key": "demo_asof", "label": "시연 기준일",
       "value": "2026-12-15T23:59:59", "unit": "", "status": "confirmed",
       "editable_by": ["planner"],
