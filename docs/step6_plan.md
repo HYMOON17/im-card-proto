@@ -14,7 +14,7 @@
 | Batch 2 끝 | `f5636b4` | 피그마 디자인 적용, 엔진·문구 의미 그대로 |
 | Batch 3 끝 | `abfe8e7` | 연말정산 다시 만들기 N1~N6 |
 | Batch 4 끝 | `ff79972` | 소비 분석 N8 + 채우면 받는 혜택 N10 |
-| Batch 5 끝 | | |
+| Batch 5 끝 | (이 커밋) | 홈 배너·알림 N7·N9, 기본 제안 N11, 12-15 멘토 전달본 |
 
 ## 1. 피그마에 실제로 있는 자료 (12-12 확인)
 
@@ -122,6 +122,14 @@ docs/screens/compare/  피그마 시안 vs 우리 화면 나란히 (묶음마다
 - 화면: 홈에 MyData Summary "이번 달 소비" 파란 카드(D8 해소, 이번 달 결제가 없으면 월평균). 새 화면 "소비 분석"(분석 톤, 피그마 B S2-1 구조: 파란 띠 → "○○에 가장 많이 쓰셨어요" → 도넛 → 범례(비중·합계·월평균) → "○○에서 많이 쓰셨네요" 유형별 추천 신용·체크 각 1장(연간 순혜택·다음 달 예상·이유) → S2-3, 뒤로 가면 소비 분석). S1-2 실적 표에 "채우면 받는 혜택"(김실적 K-패스: 다음 달 월 7,016원, 지금 추세면 0원).
 - 피그마와 다르게 둔 것: 범례 점 색을 도넛 조각 색과 맞춤(시안은 모두 파랑), 상위 5개 + 그 밖 + 분류 못 한 결제(시안은 업종 8개 나열), 추천은 Accordion 대신 펼친 유형별 2장(12-08 회의 유형별 추천).
 - 확인: `check_dist.js` 클릭 107회·콘솔 오류 0·외부 요청 0·가로 넘침 0(소비 분석 경로 추가). 화면 `docs/screens/batch4/`, 비교 `docs/screens/compare/S2-1_spend.png`.
+
+## 6-5. Batch 5 결과 (12-12)
+
+- 엔진: `homeNotices`(새 계산 없음, calcYearEndTax·calcPerformance·recommendCards 결과를 상태 코드로) → `tax_banner`(before_threshold / over_threshold / limit_near / base_limit_hit), `rec_banner`(아직 없는 iM 카드 중 연간 예상 순혜택 최대), `alerts[]`(TAX_THRESHOLD_PASSED·PERF_MET·TAX_LIMIT_NEAR). 가정값 `tax_limit_near_ratio`(0.9). 규칙 테스트 NT1~NT4 + 통합 INT-HOME-NOTICES → 119건 통과. 기존 기대값 그대로. interfaces 2-11.
+- 화면: 홈 상단 종 아이콘(새 알림 빨간 점) → 알림함 바텀시트(피그마 Bottom Sheet + Empty State), 알림을 누르면 S1-2 / S3-1. 홈 연말정산 진입점 첫 줄을 공제 단계별 문구로, 홈 추천 배너("내 소비로 계산해 봤어요 · ○○라면 연 ○만 원 예상 혜택" → 유형별 추천). S1-2 혜택 영역별 한도 기본 접힘(A5). 계산 기준 시트 금액 줄바꿈 수정(`.kv .r` nowrap). 근거 창의 규칙 코드(T30·COFFEE)를 구간·영역 이름으로(copy_review W11·W12), 구간이 없을 때 `{tier_id}`가 보이던 문제도 고침.
+- 지금 데이터의 알림: 김실적 A 체크 실적 다 채움, 박연말 11/5 기준금액 넘음, 이소비 없음(빈 상태). 공제 한도 거의 참은 세 고객 모두 해당 없음(박연말 49.7만/300만) → 테스트로만 확인.
+- 전달본: `dist/im-card-prototype_1215.html` = `share/index.html` = `share/im-card-prototype_1215.html`(1208 사본 교체), kakao_message "꼭 눌러 볼 곳" 갱신. `check_dist.js`에 알림함·추천 배너·한도 펼침 경로 추가 → 클릭 133회·콘솔 오류 0·외부 요청 0·가로 넘침 0. 화면 `docs/screens/batch5/`.
+- 남은 것: 12-12 15시 회의 결과 반영, copy_review W1~W10·W13~W15(기획 확인 후), 피그마 시안 8장(D9).
 
 ## 7. 새 세션에서 이어받기 (Batch 2부터)
 

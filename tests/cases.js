@@ -741,6 +741,59 @@
   });
 
   // ======================================================================
+  // 6단계 N7·N9 (12-12): 홈 배너·알림 3종 (homeNotices)
+  // ======================================================================
+  function noticeCust(t, creditAmt) {
+    return t.cust([t.card("CR", null, "credit", { issuer: "OTHER" })], [["CR", "2026-06-10T12:00:00", creditAmt, "한식당 범어점"]], { annual_income: 48000000, children: 0 });
+  }
+  function alertOf(r, code) { return (r.alerts || []).filter(function (a) { return a.code === code; }); }
+
+  test("rule", "홈 알림", "NT1", "공제 한도 거의 참: 신용 3,100만 → (3,100−1,200)만×15% = 285만 ≥ 300만×0.9 → limit_near, 남은 15만. 2,900만이면 255만 < 270만 → over_threshold, 한도 알림 없음. 두 경우 모두 6/10 기준금액 넘음 알림", function (t) {
+    var r = t.E.homeNotices(noticeCust(t, 31000000), t.ctx());
+    t.eq("배너", r.tax_banner && r.tax_banner.code, "limit_near");
+    var near = alertOf(r, "TAX_LIMIT_NEAR")[0];
+    t.eq("한도 알림", near && [near.params.limit, near.params.left, near.target], [3000000, 150000, "tax"]);
+    var passed = alertOf(r, "TAX_THRESHOLD_PASSED")[0];
+    t.eq("기준금액 넘음", passed && [passed.date, passed.params.over], ["2026-06-10", 19000000]);
+    var r2 = t.E.homeNotices(noticeCust(t, 29000000), t.ctx());
+    t.eq("배너(2,900만)", r2.tax_banner && r2.tax_banner.code, "over_threshold");
+    t.eq("한도 알림 없음", alertOf(r2, "TAX_LIMIT_NEAR").length, 0);
+  });
+
+  test("rule", "홈 알림", "NT2", "기준 비율은 가정값: tax_limit_near_ratio 0.8이면 2,900만(255만 ≥ 240만)도 limit_near, 가정값 기록. 기본 한도를 넘으면(3,500만) base_limit_hit 배너, 한도 알림 없음", function (t) {
+    var r = t.E.homeNotices(noticeCust(t, 29000000), t.withA(t.ctx(), "tax_limit_near_ratio", 0.8));
+    t.eq("배너", r.tax_banner && r.tax_banner.code, "limit_near");
+    t.ok("가정값 기록", (r.assumptions_used || []).some(function (u) { return u.key === "tax_limit_near_ratio" && u.value === 0.8; }), JSON.stringify(r.assumptions_used));
+    var r2 = t.E.homeNotices(noticeCust(t, 35000000), t.ctx());
+    t.eq("배너(한도 넘음)", r2.tax_banner && r2.tax_banner.code, "base_limit_hit");
+    t.eq("한도 알림 없음", alertOf(r2, "TAX_LIMIT_NEAR").length, 0);
+  });
+
+  test("rule", "홈 알림", "NT3", "실적 다 채움: A 체크 12월 35만 ≥ 30만 → PERF_MET(목표 30만, 인정 35만). K-패스 신용 10만은 알림 없음. 문턱 전(1,200만 미만)이면 기준금액 알림 없음", function (t) {
+    t.needRule("IM_KPASS_CREDIT");
+    var c = t.cust([t.card("C1", "IM_A_CHECK", "check"), t.card("C2", "IM_KPASS_CREDIT", "credit")], [
+      ["C1", "2026-12-02T12:00:00", 350000, "한식당 범어점"],
+      ["C2", "2026-12-03T12:00:00", 100000, "한식당 범어점"]
+    ], { annual_income: 48000000, children: 0 });
+    var r = t.E.homeNotices(c, t.ctx({ ai: null }));
+    var met = alertOf(r, "PERF_MET");
+    t.eq("다 채운 카드", met.map(function (a) { return a.card_id; }), ["C1"]);
+    t.eq("목표·인정", met[0] && [met[0].params.target, met[0].params.recognized, met[0].target], [300000, 350000, "my"]);
+    t.eq("기준금액 알림 없음", alertOf(r, "TAX_THRESHOLD_PASSED").length, 0);
+    t.eq("배너", r.tax_banner && r.tax_banner.code, "before_threshold");
+  });
+
+  test("rule", "홈 알림", "NT4", "추천 배너는 아직 없는 카드만: 가진 카드는 rec_banner에 오지 않고, 연간 예상 순혜택은 recommendCards 값 그대로", function (t) {
+    var c = t.cust([t.card("C1", "IM_A_CHECK", "check")], [["C1", "2026-10-05T12:00:00", 300000, "한식당 범어점"], ["C1", "2026-11-05T12:00:00", 300000, "한식당 범어점"]]);
+    var ctx = t.ctx({ ai: null });
+    var r = t.E.homeNotices(c, ctx);
+    var rec = t.E.recommendCards(c, ctx);
+    var best = (rec.ranking || []).filter(function (x) { return x.ok !== false && !x.held && x.annual_net.confirmed + x.annual_net.assumed > 0; })[0];
+    t.ok("가진 카드 아님", !r.rec_banner || r.rec_banner.product_code !== "IM_A_CHECK", r.rec_banner && r.rec_banner.product_code);
+    t.eq("같은 카드·금액", r.rec_banner && [r.rec_banner.product_code, r.rec_banner.annual_net], best ? [best.product_code, best.annual_net] : null);
+  });
+
+  // ======================================================================
   // 규칙 단위 — P1/P2 카드 8종 (cards.js에 규칙이 생기면 자동 실행)
   // ======================================================================
   //    → tests/cases_cards.js 에서 TEST_CASES.add(...)로 등록
@@ -942,6 +995,22 @@
       t.eq("김실적 1위", p1.top[0].category, "RESTAURANT");
       t.ok("김실적 이번 달 결제", p1.this_month.amount > 0, p1.this_month.amount);
       t.eq("이소비 이번 달", t.E.summarizeSpending(custOf(t.env, cache, "p2"), t.ctx({ ai: null })).this_month.amount, 0);
+    } },
+    { id: "INT-HOME-NOTICES", title: "홈 배너·알림(12-12 N7·N9): 김실적 A 체크 실적 다 채움 알림·문턱 전, 이소비 알림 없음·추천 배너 트래블, 박연말 11/5 기준금액 넘음 알림·넘은 단계. 공제 한도 거의 참은 세 고객 모두 없음", fn: function (t, cache) {
+      var ctx = t.ctx({ ai: null });
+      var r1 = t.E.homeNotices(custOf(t.env, cache, "p1"), ctx);
+      t.eq("김실적 알림", (r1.alerts || []).map(function (a) { return a.code + ":" + (a.product_code || ""); }), ["PERF_MET:IM_A_CHECK"]);
+      t.eq("김실적 배너", r1.tax_banner && r1.tax_banner.code, "before_threshold");
+      var r2 = t.E.homeNotices(custOf(t.env, cache, "p2"), ctx);
+      t.eq("이소비 알림", (r2.alerts || []).length, 0);
+      t.eq("이소비 추천 배너", r2.rec_banner && r2.rec_banner.product_code, "IM_TRAVEL");
+      var r3 = t.E.homeNotices(custOf(t.env, cache, "p3"), ctx);
+      t.eq("박연말 알림", (r3.alerts || []).map(function (a) { return a.code + ":" + (a.date || ""); }), ["TAX_THRESHOLD_PASSED:2026-11-05"]);
+      t.eq("박연말 배너", r3.tax_banner && r3.tax_banner.code, "over_threshold");
+      [r1, r2, r3].forEach(function (r, i) {
+        var held = (custOf(t.env, cache, "p" + (i + 1)).cards || []).map(function (k) { return k.product_code; });
+        t.ok("p" + (i + 1) + " 추천 배너는 없는 카드", !r.rec_banner || held.indexOf(r.rec_banner.product_code) < 0, r.rec_banner && r.rec_banner.product_code);
+      });
     } },
     { id: "INT-P1-FILL", title: "김실적 K-패스(12-12 N10): 월말 예상 25~28만 < 30만이라 fill_needed, 채우면 다음 달 예상 혜택 > 0, 지금 추세면 0. A 체크는 올라갈 구간 없음", fn: function (t, cache) {
       t.needRule("IM_KPASS_CREDIT");

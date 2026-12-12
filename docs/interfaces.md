@@ -555,6 +555,18 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
   - `if_met`·`if_trend`: 다음 달 구간을 각각 "다음 구간 기준만큼 채움" / "월말 예상 인정 실적"으로 두고, 기준월 직전 `next_month_avg_months`(3)개월 이 카드 거래를 그대로 다시 쓴 월 혜택 평균(버림). 전부 `assumed`. `delta` = max(0, 차).
   - 근거 코드 `FILL_TARGET`(tier_id, shortfall), `FILL_TREND`(tier_id), `FILL_NEXT_MONTH`(method, months, if_met, if_trend).
 
+### 2-11. 홈 배너·알림 (6단계 Batch 5 보완, 12-12, 함수 추가라 schema_version `1.0` 유지)
+
+- `homeNotices(customer, ctx)` → `{ ok, feature: "home_notices", tax_banner, rec_banner, alerts: [], assumptions_used, basis }`
+  - 새 계산은 없다. `calcYearEndTax`·`calcPerformance`(기준월)·`recommendCards` 결과를 상태 코드로 모은다. 문장은 `copy.js`(`home.tax_banner_*`, `alert.*`).
+  - `tax_banner`: `{ code, year, threshold, to_threshold, over_threshold, base_limit_left, base_limit, forecast_date }`. `code` = `before_threshold` / `over_threshold` / `limit_near` / `base_limit_hit`. `limit_near`는 기본 한도 안 공제액 ≥ 기본 한도 × `tax_limit_near_ratio`(0.9)이고 아직 넘지 않았을 때.
+  - `rec_banner`: 아직 없는 iM 카드 중 연간 예상 순혜택(`annual_net`, 확정 + 가정)이 가장 큰 카드 `{ product_code, name, type, annual_net, period }`. 0원 이하면 null.
+  - `alerts[]`: `{ code, target, date, certainty, params, card_id?, product_code? }`. `target`은 누르면 갈 화면(`tax`/`my`).
+    - `TAX_THRESHOLD_PASSED`(date = 공제 기준금액을 넘은 결제일, params threshold·over)
+    - `PERF_MET`(이번 달 첫 실적 구간 충족 카드마다, params target·recognized·month, date null — 충족일은 계산하지 않음)
+    - `TAX_LIMIT_NEAR`(params limit·left·ratio)
+
+
 ---
 
 ## 3. 손 검산 (규격이 계산을 담을 수 있는지 확인)
