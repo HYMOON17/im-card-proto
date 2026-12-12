@@ -76,7 +76,7 @@ def build(mmdd):
         if not os.path.isfile(os.path.join(ROOT, rel)):
             log["missing"].append(rel)
             return "<!-- 빌드: " + rel + " 없음 (건너뜀) -->"
-        css = read(rel)
+        css = inline_css_urls(read(rel), rel, log)
         log["inlined"].append((rel, len(css.encode("utf-8"))))
         return "<style>/* " + rel + " */\n" + css.replace("</style", "<\\/style") + "\n</style>"
 
@@ -112,6 +112,31 @@ def build(mmdd):
         print("[경고] 없는 파일 건너뜀: " + rel)
     print("완료: %s (%s bytes)" % (os.path.relpath(out, ROOT), format(os.path.getsize(out), ",")))
     return out
+
+
+MIME = {".woff2": "font/woff2", ".woff": "font/woff", ".svg": "image/svg+xml", ".png": "image/png"}
+
+
+def inline_css_urls(css, rel, log):
+    """CSS 안의 상대 url(…)(글꼴 등)을 data: 주소(base64)로 바꾼다. 없는 파일은 실패."""
+    base = os.path.dirname(os.path.join(ROOT, rel))
+
+    def sub(m):
+        ref = m.group(2)
+        if ref.startswith(("data:", "#")):
+            return m.group(0)
+        if re.match(r"^(https?:)?//", ref):
+            raise SystemExit("[실패] CSS 외부 주소: " + ref)
+        path = os.path.normpath(os.path.join(base, ref))
+        ext = os.path.splitext(path)[1].lower()
+        if not os.path.isfile(path) or ext not in MIME:
+            raise SystemExit("[실패] CSS가 가리키는 파일 없음/형식 미지원: " + ref)
+        with open(path, "rb") as f:
+            data = f.read()
+        log["inlined"].append((os.path.relpath(path, ROOT).replace(os.sep, "/"), len(data)))
+        return "url(\"data:" + MIME[ext] + ";base64," + base64.b64encode(data).decode("ascii") + "\")"
+
+    return re.sub(r"url\(\s*(['\"]?)([^)'\"]+)\1\s*\)", sub, css)
 
 
 def card_images():

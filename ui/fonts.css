@@ -1,0 +1,5 @@
+/* Pretendard (피그마 지정 글꼴, OFL: assets/fonts/Pretendard-LICENSE.txt)
+   개발 중에는 파일을 읽고, 전달본은 tools/build.py가 data: 주소(base64)로 바꿔 넣는다 (외부 요청 없음). */
+@font-face { font-family: "Pretendard"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/Pretendard-Regular.subset.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fonts/Pretendard-Medium.subset.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 700; font-style: normal; font-display: swap; src: url("../assets/fonts/Pretendard-Bold.subset.woff2") format("woff2"); }
