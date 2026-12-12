@@ -213,6 +213,20 @@ window.ASSUMPTIONS = {
       "note": "12-12 6단계 N5: 예상 소득공제액 × 이 세율 = 줄어드는 세금 추정(근거 창에만). 기본 16.5% = 과세표준 1,400만~5,000만 원 구간 15% + 지방소득세 10%. 실제 세액·환급액과 다름"
     },
     {
+      "key": "spending_basis_months", "label": "소비 분석 기간",
+      "value": 6, "unit": "개월", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 12 },
+      "note": "12-12 6단계 N8: 소비 분석(summarizeSpending)은 기준월을 뺀 최근 N개월 완료된 달의 결제로 업종별 합계·월평균을 낸다. 카드 추천 기간(simulation_basis_months)과 같게 둠"
+    },
+    {
+      "key": "spending_top_n", "label": "소비 분석 도넛에 따로 보이는 업종 수",
+      "value": 5, "unit": "개", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 8 },
+      "note": "12-12 6단계 N8: 상위 N개 업종만 따로 보이고 나머지는 '그 밖의 업종' 한 묶음. 분류 못 한 결제는 따로"
+    },
+    {
       "key": "demo_asof", "label": "시연 기준일",
       "value": "2026-12-15T23:59:59", "unit": "", "status": "confirmed",
       "editable_by": ["planner"],

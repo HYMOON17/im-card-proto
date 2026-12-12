@@ -1669,6 +1669,191 @@
     }
   }
 
+  // ====================================================================
+  // 8) summarizeSpending — 소비 분석 (12-12 6단계 N8, D8). 카드 규칙과 별개.
+  //    기준월을 뺀 최근 spending_basis_months개월(완료된 달) 관측 결제를 업종(categories.js 코드)별로 묶는다.
+  //    분류 못 한 결제(UNCLASSIFIED)는 순위에 넣지 않고 따로. 상위 spending_top_n개 밖은 others 한 묶음.
+  //    비중(share_pct)은 정수 %, 최대 나머지 방식으로 합계 100. 이번 달(기준일까지) 합계는 홈 요약 카드용.
+  // ====================================================================
+  function sharePcts(amounts, total) {
+    if (!(total > 0)) return amounts.map(function () { return 0; });
+    var raw = amounts.map(function (a) { return (a * 100) / total; });
+    var out = raw.map(function (r) { return Math.floor(r + 1e-9); });
+    var left = 100 - out.reduce(function (a, b) { return a + b; }, 0);
+    var order = raw.map(function (r, i) { return { i: i, f: r - Math.floor(r + 1e-9) }; }).sort(function (x, y) {
+      return y.f - x.f || x.i - y.i;
+    });
+    for (var k = 0; k < order.length && left > 0; k++, left--) out[order[k].i] += 1;
+    return out;
+  }
+
+  function summarizeSpending(customer, ctx) {
+    try {
+      ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
+      var used = new Used();
+      var n = used.add(ctx, "spending_basis_months") || 6;
+      var topN = used.add(ctx, "spending_top_n") || 4;
+      var cur = monthOf(ctx.asof);
+      var to = addMonths(cur, -1);
+      var win = [];
+      for (var i = n - 1; i >= 0; i--) win.push(addMonths(to, -i));
+      var all = normalize(customer, ctx).txns;
+      var txns = all.filter(function (t) {
+        return !t.is_scenario && observable(t, ctx) && t.amount > 0;
+      });
+      var cancelled = { count: 0, amount: 0 };
+      all.forEach(function (t) {
+        if (t.is_scenario || !observable(t, ctx) || t.status !== "cancelled") return;
+        if (win.indexOf(t.month) < 0) return;
+        cancelled.count += 1;
+        cancelled.amount += t.original_amt || 0;
+      });
+      // 데이터가 시작된 달부터만 센다 (가입 전 달을 0원으로 평균에 넣지 않음)
+      var first = null;
+      txns.forEach(function (t) {
+        if (win.indexOf(t.month) >= 0 && (first === null || t.month < first)) first = t.month;
+      });
+      var months = first === null ? [] : win.filter(function (m) { return m >= first; });
+      var monthly = {}, by = {}, order = [];
+      months.forEach(function (m) { monthly[m] = { month: m, amount: 0, count: 0 }; });
+      var total = 0, count = 0, unc = { count: 0, amount: 0, refs: [] };
+      var thisMonth = { month: cur, amount: 0, count: 0, asof_date: String(ctx.asof).slice(0, 10) };
+      txns.forEach(function (t) {
+        if (t.month === cur) {
+          thisMonth.amount += t.amount;
+          thisMonth.count += 1;
+          return;
+        }
+        if (!monthly[t.month]) return;
+        monthly[t.month].amount += t.amount;
+        monthly[t.month].count += 1;
+        total += t.amount;
+        count += 1;
+        var code = t.category.code;
+        if (code === "UNCLASSIFIED" || t.category.certainty === "unknown") {
+          unc.count += 1;
+          unc.amount += t.amount;
+          unc.refs.push(t.approval_id);
+          return;
+        }
+        if (!by[code]) {
+          by[code] = { category: code, amount: 0, count: 0 };
+          order.push(code);
+        }
+        by[code].amount += t.amount;
+        by[code].count += 1;
+      });
+      var nm = months.length;
+      function avg(a) { return nm ? Math.floor(a / nm + 1e-9) : 0; }
+      var cats = order.map(function (k) { return by[k]; }).sort(function (x, y) {
+        return y.amount - x.amount || (x.category < y.category ? -1 : 1);
+      });
+      var top = cats.slice(0, topN), rest = cats.slice(topN);
+      var others = { category_count: rest.length, amount: 0, count: 0 };
+      rest.forEach(function (c) {
+        others.amount += c.amount;
+        others.count += c.count;
+      });
+      // 비중: 상위 업종 + 그 밖 + 분류 못 함 = 100
+      var parts = top.map(function (c) { return c.amount; }).concat([others.amount, unc.amount]);
+      var pcts = sharePcts(parts, total);
+      var byCategory = cats.map(function (c, idx) {
+        return { category: c.category, rank: idx + 1, amount: c.amount, count: c.count, monthly_avg: avg(c.amount), share_pct: idx < topN ? pcts[idx] : null };
+      });
+      others.monthly_avg = avg(others.amount);
+      others.share_pct = pcts[top.length];
+      var unclassified = { count: unc.count, amount: unc.amount, monthly_avg: avg(unc.amount), share_pct: pcts[top.length + 1], certainty: "unknown" };
+      var b = [
+        basis("SPEND_PERIOD", nm, "confirmed", { from: months[0] || null, to: months[nm - 1] || null, months: nm }),
+        basis("SPEND_TOTAL", total, "confirmed", { count: count, monthly_avg: avg(total) })
+      ];
+      if (unc.count) b.push(basis("SPEND_UNCLASSIFIED", unc.amount, "unknown", { count: unc.count }, unc.refs));
+      if (cancelled.count) b.push(basis("SPEND_CANCELLED", cancelled.amount, "confirmed", { count: cancelled.count }));
+      used.list.forEach(function (u) {
+        b.push(basis("ASSUMPTION_USED", u.value, "assumed", { key: u.key, value: u.value, source: u.source }));
+      });
+      return {
+        ok: true, feature: "spending", persona_id: customer.persona_id, asof: ctx.asof,
+        period: { from: months[0] || null, to: months[nm - 1] || null, months: nm },
+        total: total, count: count, monthly_avg: avg(total),
+        monthly: months.map(function (m) { return monthly[m]; }),
+        by_category: byCategory,
+        top: byCategory.slice(0, topN),
+        others: others,
+        unclassified: unclassified,
+        cancelled: { count: cancelled.count, amount: cancelled.amount },
+        this_month: thisMonth,
+        assumptions_used: used.list,
+        basis: b,
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { message: String(e && e.message) });
+    }
+  }
+
+  // ====================================================================
+  // 9) calcFillBenefit — 실적 화면 "채우면 받는 혜택" (12-12 6단계 N10, B15)
+  //    이번 달 인정 실적이 다음 구간 기준을 채우면 다음 달 구간이 바뀐다.
+  //    다음 달 소비 = 기준월 직전 next_month_avg_months개월 이 카드 거래를 그대로 다시 쓴 월평균(전부 assumed).
+  //    if_met: 다음 구간 기준만큼 채웠을 때 / if_trend: 월말 예상 인정 실적(지금 추세) 그대로일 때 / delta = 차이.
+  // ====================================================================
+  function calcFillBenefit(card, txns, month, ctx) {
+    try {
+      var rule = ruleOf(ctx, card.product_code);
+      if (!rule) return err("NO_RULE_FOR_PRODUCT", { card_id: card.card_id, product_code: card.product_code });
+      var used = new Used();
+      var core = perfCore(rule, card.card_id, txns, month, ctx);
+      var recNow = amtTotal(core.recognized);
+      var next = null;
+      tiersAsc(rule).forEach(function (tr) {
+        if (!next && tr.min_prev_month > recNow) next = tr;
+      });
+      if (!next) {
+        return { ok: true, feature: "fill_benefit", card_id: card.card_id, product_code: card.product_code, month: month, state: "no_next_tier", target_tier_id: null, basis: [], assumptions_used: [], warnings: schemaWarnings(ctx) };
+      }
+      var trend = ctx.asof && month === monthOf(ctx.asof) ? forecastFromCore(core, rule, card, txns, month, ctx).month_end_recognized : recNow;
+      var nAvg = used.add(ctx, "next_month_avg_months") || 3;
+      var months = [];
+      for (var i = nAvg; i >= 1; i--) months.push(addMonths(month, -i));
+      function replay(prevTotal) {
+        var s = 0;
+        months.forEach(function (m) {
+          var c = benefitCore(rule, card.card_id, txns, m, amt(0, prevTotal), ctx, used);
+          s += amtTotal(c.total);
+        });
+        return months.length ? Math.floor(s / months.length + 1e-9) : 0;
+      }
+      var ifMet = replay(next.min_prev_month);
+      var ifTrend = replay(trend);
+      var trendTier = tierFor(rule, amt(0, trend)).tier;
+      var state = trend >= next.min_prev_month ? "on_track" : "fill_needed";
+      var b = [
+        basis("FILL_TARGET", next.min_prev_month, "confirmed", { tier_id: next.id, shortfall: Math.max(0, next.min_prev_month - recNow) }),
+        basis("FILL_TREND", trend, "assumed", { tier_id: trendTier ? trendTier.id : null }),
+        basis("FILL_NEXT_MONTH", ifMet - ifTrend, "assumed", { method: "avg_recent_months", months: months.length, if_met: ifMet, if_trend: ifTrend })
+      ];
+      used.list.forEach(function (u) {
+        b.push(basis("ASSUMPTION_USED", u.value, "assumed", { key: u.key, value: u.value, source: u.source }));
+      });
+      return {
+        ok: true, feature: "fill_benefit", card_id: card.card_id, product_code: card.product_code, month: month,
+        state: state,
+        target_tier_id: next.id, target: next.min_prev_month,
+        recognized: recNow, shortfall: Math.max(0, next.min_prev_month - recNow),
+        trend_recognized: trend, trend_tier_id: trendTier ? trendTier.id : null,
+        next_month: addMonths(month, 1),
+        if_met: amt(0, ifMet), if_trend: amt(0, ifTrend), delta: amt(0, Math.max(0, ifMet - ifTrend)),
+        basis_months: months, method: "avg_recent_months",
+        assumptions_used: used.list,
+        basis: b,
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { card_id: card && card.card_id, message: String(e && e.message) });
+    }
+  }
+
   var Engine = {
     schema_version: SCHEMA_VERSION,
     normalize: normalize,
@@ -1683,6 +1868,8 @@
     calcYearEndTax: calcYearEndTax,
     taxScenarios: taxScenarios,
     frequentMerchants: frequentMerchants,
+    summarizeSpending: summarizeSpending,
+    calcFillBenefit: calcFillBenefit,
     _internal: { weakest: weakest, addMonths: addMonths, normalizeScenario: normalizeScenario }
   };
 

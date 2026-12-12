@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-12 · b0a9f7f+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-12 · 43f116c+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -33,6 +33,7 @@
   --status-positive-text: #068640; --status-positive-bg: #E6F6EE;
   --status-cautionary-text: #9F4800; --status-cautionary-icon: #EF6C00; --status-cautionary-bg: #FFF4E0;
   --analysis-text: #0874B2;
+  --chart-step-4: #C9D3DC; --chart-step-5: #E0E0E0; --chart-others: #ECECEC; --chart-unknown: #F5F5F5;   /* 소비 분석 도넛 4~5위·그 밖·분류 못 함 (피그마 Donut 21:235: 1위 블루 → 연블루 → 회색) */
   --app-outside: #E0E0E0;   /* PC에서 폰 틀 바깥 (Neutral/90) */
   /* 톤 변수: 기본 톤(틸). 분석 톤은 .tone-analysis에서 블루로 바뀜 (Overview 원칙 ②) */
   --tone-bg: var(--background-normal-alternative);
@@ -335,6 +336,29 @@ nav.tabs button.off { opacity: .6; }
 .hub-head .t-body.b { font-size: var(--fs-body1); line-height: var(--lh-body1); color: var(--label-strong); }
 .hub-head button { border: 0; background: none; padding: 0; display: inline-flex; align-items: center; gap: var(--sp-2); cursor: pointer; min-height: 40px; }
 .hub-card.off { opacity: .55; }
+/* 홈 MyData Summary · Spend (피그마 17:208): 파란 카드, 누르면 소비 분석 */
+.spend-card { display: block; width: 100%; border: 0; text-align: left; cursor: pointer; background: var(--analysis-chart); color: var(--static-white); border-radius: var(--radius-card); padding: var(--sp-16) var(--card-pad) var(--sp-20); margin-top: var(--item-gap); }
+.spend-card .sc-top { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--fw-medium); }
+.spend-card .sc-go { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-caption); background: rgba(255,255,255,.22); border-radius: var(--radius-chip); padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-12); }
+.spend-card .sc-go .chev { color: var(--static-white); display: inline-flex; }
+.spend-card .sc-go .chev svg { width: 16px; height: 16px; }
+.spend-card .sc-amt { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-bold); letter-spacing: var(--ls-tight); font-variant-numeric: tabular-nums; margin-top: var(--sp-8); }
+.spend-card .sc-amt.none { font-size: var(--fs-body1); line-height: var(--lh-body1); }
+.spend-card .sc-sub { font-size: var(--fs-caption); line-height: var(--lh-caption); margin-top: var(--sp-4); }
+/* 소비 분석 (6단계 N8, 피그마 B S2-1) */
+.spend-band { margin: 0 calc(-1 * var(--screen-pad)); background: var(--analysis-normal); color: var(--static-white); text-align: center; padding: var(--sp-12) var(--screen-pad); font-size: var(--fs-heading); line-height: var(--lh-heading); font-weight: var(--fw-bold); }
+.donut-wrap { position: relative; width: 200px; height: 200px; margin: var(--sp-16) auto var(--sp-8); }
+.donut-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.donut-center .t-title { font-variant-numeric: tabular-nums; }
+.lg-row { display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-12) 0; border-bottom: 1px solid var(--line-normal-normal); }
+.lg-row:last-child { border-bottom: 0; }
+.lg-row .lg-name { flex: 1; min-width: 0; }
+.lg-row .lg-pct { width: 44px; text-align: right; color: var(--label-alternative); font-variant-numeric: tabular-nums; }
+.lg-row .lg-amt { min-width: 104px; text-align: right; font-variant-numeric: tabular-nums; }
+.lg-dot { width: 10px; height: 10px; border-radius: var(--radius-chip); flex: none; }
+.lg-dot.unknown { box-shadow: inset 0 0 0 1px var(--line-normal-normal); }
+.rec-type { display: block; margin-top: var(--sp-16); }
 .asof { display: inline-flex; align-items: center; gap: var(--sp-4); white-space: nowrap; }
 .asof svg { width: 14px; height: 14px; }
 /* 홈 카드 행의 [실적] 버튼: Button Solid Assistive Small (피그마 2 Action) */
@@ -2097,6 +2121,20 @@ window.ASSUMPTIONS = {
       "editable_by": ["planner", "customer"],
       "ui": { "screen": "planner", "control": "number", "min": 0, "max": 0.495, "step": 0.011 },
       "note": "12-12 6단계 N5: 예상 소득공제액 × 이 세율 = 줄어드는 세금 추정(근거 창에만). 기본 16.5% = 과세표준 1,400만~5,000만 원 구간 15% + 지방소득세 10%. 실제 세액·환급액과 다름"
+    },
+    {
+      "key": "spending_basis_months", "label": "소비 분석 기간",
+      "value": 6, "unit": "개월", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 12 },
+      "note": "12-12 6단계 N8: 소비 분석(summarizeSpending)은 기준월을 뺀 최근 N개월 완료된 달의 결제로 업종별 합계·월평균을 낸다. 카드 추천 기간(simulation_basis_months)과 같게 둠"
+    },
+    {
+      "key": "spending_top_n", "label": "소비 분석 도넛에 따로 보이는 업종 수",
+      "value": 5, "unit": "개", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 8 },
+      "note": "12-12 6단계 N8: 상위 N개 업종만 따로 보이고 나머지는 '그 밖의 업종' 한 묶음. 분류 못 한 결제는 따로"
     },
     {
       "key": "demo_asof", "label": "시연 기준일",
@@ -29868,6 +29906,13 @@ window.COPY = {
     "TAX_LIMIT": { "text": "공제 한도 {limit}원 (도달 여부: {hit})", "where": "S3-3 근거" },
     "TAX_REACHED": { "text": "공제 대상 사용액이 {value}에 기준금액 {threshold}원을 넘었어요", "where": "S3-1 근거 (6단계 N2, 관측)" },
     "TAX_REACH_FORECAST": { "text": "남은 {left}원을 최근 {months}개월 월평균 {monthly_avg}원 속도로 채우면 {value}쯤 넘어요", "where": "S3-1 근거 (6단계 N2, 가정)" },
+    "SPEND_PERIOD": { "text": "{from} ~ {to} 완료된 {months}개월의 결제로 계산했어요 (이번 달은 빼요)", "where": "소비 분석 근거 (6단계 N8)" },
+    "SPEND_TOTAL": { "text": "결제 {count}건, 합계 {value}원, 월평균 {monthly_avg}원", "where": "소비 분석 근거 (6단계 N8)" },
+    "SPEND_UNCLASSIFIED": { "text": "업종을 알 수 없는 {count}건 {value}원은 '분류 못 한 결제'로 따로 모았어요", "where": "소비 분석 근거 (6단계 N8)" },
+    "SPEND_CANCELLED": { "text": "취소된 결제 {count}건 {value}원은 소비에서 뺐어요", "where": "소비 분석 근거 (6단계 N8)" },
+    "FILL_TARGET": { "text": "다음 구간 기준 {value}원, 지금 {shortfall}원 남았어요", "where": "S1-2 채우면 받는 혜택 근거 (6단계 N10)" },
+    "FILL_TREND": { "text": "지금 추세로 본 월말 예상 인정 실적 {value}원", "where": "S1-2 채우면 받는 혜택 근거 (6단계 N10)" },
+    "FILL_NEXT_MONTH": { "text": "최근 {months}개월 이 카드 결제를 다음 달에도 그대로 한다고 가정하면, 채웠을 때 월 {if_met}원 · 지금 추세면 {if_trend}원 → 차이 {value}원", "where": "S1-2 채우면 받는 혜택 근거 (6단계 N10)" },
     "TAX_SAVING": { "text": "예상 소득공제액 {deduction}원 × 세율 {rate} = 줄어드는 세금 약 {value}원 (환급액과 달라요)", "where": "S3-1 근거 (6단계 N5, 가정)" }
   },
 
@@ -30264,7 +30309,36 @@ window.COPY = {
     "s3_3.saving_title": { "text": "줄어드는 세금 (추정)", "where": "S3-3 계산 기준 (N5, 근거 창에만)" },
     "s3_3.saving_line": { "text": "예상 소득공제 {deduction}원 × 세율 {rate}(가정) ≈ {amount}원", "where": "S3-3 계산 기준" },
     "s3_3.saving_note": { "text": "과세표준 구간 세율(지방소득세 포함)을 가정한 값이라 실제 세액·환급액과 달라요", "where": "S3-3 계산 기준" },
-    "s3_3.reach_assumption": { "text": "기준금액을 넘는 시점은 최근 {months}개월 일평균 사용 속도로 추정했어요", "where": "S3-3 가정" }
+    "s3_3.reach_assumption": { "text": "기준금액을 넘는 시점은 최근 {months}개월 일평균 사용 속도로 추정했어요", "where": "S3-3 가정" },
+
+    "home.spend_title": { "text": "이번 달 소비", "where": "홈 MyData Summary(Spend) 카드 제목 (6단계 N8·D8)" },
+    "home.spend_asof": { "text": "{date} 기준 · 연결된 모든 카드", "where": "홈 이번 달 소비 카드 아래 한 줄 (this_month)" },
+    "home.spend_none": { "text": "이번 달 결제 내역이 아직 없어요", "where": "홈 이번 달 소비 카드 (this_month.count = 0)" },
+    "home.spend_avg": { "text": "최근 {months}개월 월평균 {amount}", "where": "홈 이번 달 소비 카드 아래 (monthly_avg, 만 원 표기)" },
+    "home.spend_go": { "text": "소비 분석", "where": "홈 이번 달 소비 카드 오른쪽 (누르면 소비 분석)" },
+    "spend.title": { "text": "소비 분석", "where": "소비 분석 상단 바 제목 (6단계 N8)" },
+    "spend.band": { "text": "최근 {months}개월 업종별 소비", "where": "소비 분석 파란 띠 (피그마 B S2-1)" },
+    "spend.head_1": { "text": "에", "where": "소비 분석 헤드라인 1줄 (강조 = 1위 업종 이름)" },
+    "spend.head_2": { "text": "가장 많이 쓰셨어요", "where": "소비 분석 헤드라인 2줄" },
+    "spend.head_sub": { "text": "{from}월 ~ {to}월 승인내역 기준 · 월평균 {avg}원", "where": "소비 분석 헤드라인 아래 회색 기준 문구" },
+    "spend.total": { "text": "{months}개월 합계 {amount}원", "where": "소비 분석 도넛 가운데 아래 줄" },
+    "spend.center": { "text": "월평균", "where": "소비 분석 도넛 가운데 윗줄" },
+    "spend.others": { "text": "그 밖의 업종 {count}개", "where": "소비 분석 범례 (others)" },
+    "spend.unclassified": { "text": "분류 못 한 결제", "where": "소비 분석 범례 (unclassified, 업종을 알 수 없음)" },
+    "spend.legend_avg": { "text": "월 {amount}", "where": "소비 분석 범례 금액 아래 (monthly_avg, 만 원 표기)" },
+    "spend.rec_title": { "text": "{category}에서 많이 쓰셨네요", "where": "소비 분석 추천 묶음 제목 (B14, 피그마 Accordion)" },
+    "spend.rec_sub": { "text": "이 소비로 계산한 iM 카드를 유형별로 골라 봤어요", "where": "소비 분석 추천 묶음 설명 (유형별, 순위 강요 없음)" },
+    "spend.rec_type_credit": { "text": "신용카드라면", "where": "소비 분석 추천 카드 위 유형" },
+    "spend.rec_type_check": { "text": "체크카드라면", "where": "소비 분석 추천 카드 위 유형" },
+    "spend.rec_reason": { "text": "{categories} 소비에서 혜택이 가장 커요", "where": "소비 분석 추천 카드 이유 (by_category 상위 2개)" },
+    "spend.rec_net": { "text": "연간 예상 순혜택 {amount}", "where": "소비 분석 추천 카드 금액 (만 원 표기, annual_net)" },
+    "spend.rec_held": { "text": "가지고 있는 카드", "where": "소비 분석 추천 카드 배지 (held)" },
+    "spend.rec_more": { "text": "유형별 추천 전체 보기", "where": "소비 분석 추천 묶음 아래 (S2-2로)" },
+    "spend.note": { "text": "현재 카드 조건을 지난 6개월 소비에 적용한 가상 계산이에요. 실제 결과와 다를 수 있어요", "where": "소비 분석 추천 묶음 아래" },
+    "spend.empty": { "text": "분석할 결제 내역이 없어요", "where": "소비 분석 빈 상태" },
+    "s1_2.fill_label": { "text": "채우면 받는 혜택", "where": "S1-2 실적 표 남은 금액 아래 (6단계 N10, calcFillBenefit)" },
+    "s1_2.fill_value": { "text": "다음 달 월 {amount}원", "where": "S1-2 채우면 받는 혜택 값 (if_met, 가정)" },
+    "s1_2.fill_sub": { "text": "지금 추세면 {amount}원 (가정)", "where": "S1-2 채우면 받는 혜택 아래 (if_trend)" }
   }
 };
 
@@ -32202,6 +32276,191 @@ window.ICONS = {
     }
   }
 
+  // ====================================================================
+  // 8) summarizeSpending — 소비 분석 (12-12 6단계 N8, D8). 카드 규칙과 별개.
+  //    기준월을 뺀 최근 spending_basis_months개월(완료된 달) 관측 결제를 업종(categories.js 코드)별로 묶는다.
+  //    분류 못 한 결제(UNCLASSIFIED)는 순위에 넣지 않고 따로. 상위 spending_top_n개 밖은 others 한 묶음.
+  //    비중(share_pct)은 정수 %, 최대 나머지 방식으로 합계 100. 이번 달(기준일까지) 합계는 홈 요약 카드용.
+  // ====================================================================
+  function sharePcts(amounts, total) {
+    if (!(total > 0)) return amounts.map(function () { return 0; });
+    var raw = amounts.map(function (a) { return (a * 100) / total; });
+    var out = raw.map(function (r) { return Math.floor(r + 1e-9); });
+    var left = 100 - out.reduce(function (a, b) { return a + b; }, 0);
+    var order = raw.map(function (r, i) { return { i: i, f: r - Math.floor(r + 1e-9) }; }).sort(function (x, y) {
+      return y.f - x.f || x.i - y.i;
+    });
+    for (var k = 0; k < order.length && left > 0; k++, left--) out[order[k].i] += 1;
+    return out;
+  }
+
+  function summarizeSpending(customer, ctx) {
+    try {
+      ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
+      var used = new Used();
+      var n = used.add(ctx, "spending_basis_months") || 6;
+      var topN = used.add(ctx, "spending_top_n") || 4;
+      var cur = monthOf(ctx.asof);
+      var to = addMonths(cur, -1);
+      var win = [];
+      for (var i = n - 1; i >= 0; i--) win.push(addMonths(to, -i));
+      var all = normalize(customer, ctx).txns;
+      var txns = all.filter(function (t) {
+        return !t.is_scenario && observable(t, ctx) && t.amount > 0;
+      });
+      var cancelled = { count: 0, amount: 0 };
+      all.forEach(function (t) {
+        if (t.is_scenario || !observable(t, ctx) || t.status !== "cancelled") return;
+        if (win.indexOf(t.month) < 0) return;
+        cancelled.count += 1;
+        cancelled.amount += t.original_amt || 0;
+      });
+      // 데이터가 시작된 달부터만 센다 (가입 전 달을 0원으로 평균에 넣지 않음)
+      var first = null;
+      txns.forEach(function (t) {
+        if (win.indexOf(t.month) >= 0 && (first === null || t.month < first)) first = t.month;
+      });
+      var months = first === null ? [] : win.filter(function (m) { return m >= first; });
+      var monthly = {}, by = {}, order = [];
+      months.forEach(function (m) { monthly[m] = { month: m, amount: 0, count: 0 }; });
+      var total = 0, count = 0, unc = { count: 0, amount: 0, refs: [] };
+      var thisMonth = { month: cur, amount: 0, count: 0, asof_date: String(ctx.asof).slice(0, 10) };
+      txns.forEach(function (t) {
+        if (t.month === cur) {
+          thisMonth.amount += t.amount;
+          thisMonth.count += 1;
+          return;
+        }
+        if (!monthly[t.month]) return;
+        monthly[t.month].amount += t.amount;
+        monthly[t.month].count += 1;
+        total += t.amount;
+        count += 1;
+        var code = t.category.code;
+        if (code === "UNCLASSIFIED" || t.category.certainty === "unknown") {
+          unc.count += 1;
+          unc.amount += t.amount;
+          unc.refs.push(t.approval_id);
+          return;
+        }
+        if (!by[code]) {
+          by[code] = { category: code, amount: 0, count: 0 };
+          order.push(code);
+        }
+        by[code].amount += t.amount;
+        by[code].count += 1;
+      });
+      var nm = months.length;
+      function avg(a) { return nm ? Math.floor(a / nm + 1e-9) : 0; }
+      var cats = order.map(function (k) { return by[k]; }).sort(function (x, y) {
+        return y.amount - x.amount || (x.category < y.category ? -1 : 1);
+      });
+      var top = cats.slice(0, topN), rest = cats.slice(topN);
+      var others = { category_count: rest.length, amount: 0, count: 0 };
+      rest.forEach(function (c) {
+        others.amount += c.amount;
+        others.count += c.count;
+      });
+      // 비중: 상위 업종 + 그 밖 + 분류 못 함 = 100
+      var parts = top.map(function (c) { return c.amount; }).concat([others.amount, unc.amount]);
+      var pcts = sharePcts(parts, total);
+      var byCategory = cats.map(function (c, idx) {
+        return { category: c.category, rank: idx + 1, amount: c.amount, count: c.count, monthly_avg: avg(c.amount), share_pct: idx < topN ? pcts[idx] : null };
+      });
+      others.monthly_avg = avg(others.amount);
+      others.share_pct = pcts[top.length];
+      var unclassified = { count: unc.count, amount: unc.amount, monthly_avg: avg(unc.amount), share_pct: pcts[top.length + 1], certainty: "unknown" };
+      var b = [
+        basis("SPEND_PERIOD", nm, "confirmed", { from: months[0] || null, to: months[nm - 1] || null, months: nm }),
+        basis("SPEND_TOTAL", total, "confirmed", { count: count, monthly_avg: avg(total) })
+      ];
+      if (unc.count) b.push(basis("SPEND_UNCLASSIFIED", unc.amount, "unknown", { count: unc.count }, unc.refs));
+      if (cancelled.count) b.push(basis("SPEND_CANCELLED", cancelled.amount, "confirmed", { count: cancelled.count }));
+      used.list.forEach(function (u) {
+        b.push(basis("ASSUMPTION_USED", u.value, "assumed", { key: u.key, value: u.value, source: u.source }));
+      });
+      return {
+        ok: true, feature: "spending", persona_id: customer.persona_id, asof: ctx.asof,
+        period: { from: months[0] || null, to: months[nm - 1] || null, months: nm },
+        total: total, count: count, monthly_avg: avg(total),
+        monthly: months.map(function (m) { return monthly[m]; }),
+        by_category: byCategory,
+        top: byCategory.slice(0, topN),
+        others: others,
+        unclassified: unclassified,
+        cancelled: { count: cancelled.count, amount: cancelled.amount },
+        this_month: thisMonth,
+        assumptions_used: used.list,
+        basis: b,
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { message: String(e && e.message) });
+    }
+  }
+
+  // ====================================================================
+  // 9) calcFillBenefit — 실적 화면 "채우면 받는 혜택" (12-12 6단계 N10, B15)
+  //    이번 달 인정 실적이 다음 구간 기준을 채우면 다음 달 구간이 바뀐다.
+  //    다음 달 소비 = 기준월 직전 next_month_avg_months개월 이 카드 거래를 그대로 다시 쓴 월평균(전부 assumed).
+  //    if_met: 다음 구간 기준만큼 채웠을 때 / if_trend: 월말 예상 인정 실적(지금 추세) 그대로일 때 / delta = 차이.
+  // ====================================================================
+  function calcFillBenefit(card, txns, month, ctx) {
+    try {
+      var rule = ruleOf(ctx, card.product_code);
+      if (!rule) return err("NO_RULE_FOR_PRODUCT", { card_id: card.card_id, product_code: card.product_code });
+      var used = new Used();
+      var core = perfCore(rule, card.card_id, txns, month, ctx);
+      var recNow = amtTotal(core.recognized);
+      var next = null;
+      tiersAsc(rule).forEach(function (tr) {
+        if (!next && tr.min_prev_month > recNow) next = tr;
+      });
+      if (!next) {
+        return { ok: true, feature: "fill_benefit", card_id: card.card_id, product_code: card.product_code, month: month, state: "no_next_tier", target_tier_id: null, basis: [], assumptions_used: [], warnings: schemaWarnings(ctx) };
+      }
+      var trend = ctx.asof && month === monthOf(ctx.asof) ? forecastFromCore(core, rule, card, txns, month, ctx).month_end_recognized : recNow;
+      var nAvg = used.add(ctx, "next_month_avg_months") || 3;
+      var months = [];
+      for (var i = nAvg; i >= 1; i--) months.push(addMonths(month, -i));
+      function replay(prevTotal) {
+        var s = 0;
+        months.forEach(function (m) {
+          var c = benefitCore(rule, card.card_id, txns, m, amt(0, prevTotal), ctx, used);
+          s += amtTotal(c.total);
+        });
+        return months.length ? Math.floor(s / months.length + 1e-9) : 0;
+      }
+      var ifMet = replay(next.min_prev_month);
+      var ifTrend = replay(trend);
+      var trendTier = tierFor(rule, amt(0, trend)).tier;
+      var state = trend >= next.min_prev_month ? "on_track" : "fill_needed";
+      var b = [
+        basis("FILL_TARGET", next.min_prev_month, "confirmed", { tier_id: next.id, shortfall: Math.max(0, next.min_prev_month - recNow) }),
+        basis("FILL_TREND", trend, "assumed", { tier_id: trendTier ? trendTier.id : null }),
+        basis("FILL_NEXT_MONTH", ifMet - ifTrend, "assumed", { method: "avg_recent_months", months: months.length, if_met: ifMet, if_trend: ifTrend })
+      ];
+      used.list.forEach(function (u) {
+        b.push(basis("ASSUMPTION_USED", u.value, "assumed", { key: u.key, value: u.value, source: u.source }));
+      });
+      return {
+        ok: true, feature: "fill_benefit", card_id: card.card_id, product_code: card.product_code, month: month,
+        state: state,
+        target_tier_id: next.id, target: next.min_prev_month,
+        recognized: recNow, shortfall: Math.max(0, next.min_prev_month - recNow),
+        trend_recognized: trend, trend_tier_id: trendTier ? trendTier.id : null,
+        next_month: addMonths(month, 1),
+        if_met: amt(0, ifMet), if_trend: amt(0, ifTrend), delta: amt(0, Math.max(0, ifMet - ifTrend)),
+        basis_months: months, method: "avg_recent_months",
+        assumptions_used: used.list,
+        basis: b,
+        warnings: schemaWarnings(ctx)
+      };
+    } catch (e) {
+      return err("CALC_ERROR", { card_id: card && card.card_id, message: String(e && e.message) });
+    }
+  }
+
   var Engine = {
     schema_version: SCHEMA_VERSION,
     normalize: normalize,
@@ -32216,6 +32475,8 @@ window.ICONS = {
     calcYearEndTax: calcYearEndTax,
     taxScenarios: taxScenarios,
     frequentMerchants: frequentMerchants,
+    summarizeSpending: summarizeSpending,
+    calcFillBenefit: calcFillBenefit,
     _internal: { weakest: weakest, addMonths: addMonths, normalizeScenario: normalizeScenario }
   };
 
@@ -32411,7 +32672,7 @@ window.ICONS = {
   function ruleOf(code) { return ((window.CARD_RULES || {}).cards || []).filter(function (r) { return r.product_code === code; })[0] || null; }
 
   // ---------------------------------------------------------------- 공통 틀 (앱 구조: 홈·상품·혜택·전체, 12-08 회의 X-4)
-  var NAV_TAB = { home: "home", my: "home", tax: "home", product: "product", rec: "product" }; // 기능 화면이 어느 하단 탭 아래인지
+  var NAV_TAB = { home: "home", my: "home", tax: "home", spend: "home", product: "product", rec: "product" }; // 기능 화면이 어느 하단 탭 아래인지
   // 조회 기준 시각 "26.12.15 23:59 기준 ⟳" (값은 DEMO.asof = demo_asof, 표시 형식만)
   function asofLine() {
     var a = DEMO.asof;
@@ -32456,10 +32717,10 @@ window.ICONS = {
     state.mockUsed = false;
     state.warnings = [];
     BASIS = {};
-    var view = state.tab === "home" ? renderHome() : state.tab === "product" ? renderProduct() : state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : renderTax();
+    var view = state.tab === "home" ? renderHome() : state.tab === "product" ? renderProduct() : state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : state.tab === "spend" ? renderSpend() : renderTax();
     if (typeof view === "string") view = { html: view };
     // 두 가지 톤 (Overview 원칙 ②): 실적·연말정산 = 분석 톤, 그 밖(홈·상품·추천·카드 상세) = 기본 톤
-    document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" ? "tone-analysis" : "tone-base");
+    document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" || state.tab === "spend" ? "tone-analysis" : "tone-base");
     renderTop(view.title !== undefined ? view.title : null);
     renderTabs(view.title !== undefined && !view.keepTabs);
     renderMenu();
@@ -32490,6 +32751,7 @@ window.ICONS = {
   function renderHome() {
     var c = customer(state.pid);
     var out = '<div class="hub-card off"><div class="hub-head"><span class="t-body b">' + esc(t("home.accounts_title")) + '</span></div><div class="t-caption">' + esc(t("home.accounts_note")) + "</div></div>";
+    out += spendCard(c);
     // 내 카드 묶음: 제목 ›(S1-1) + 조회 기준 시각, 카드 행 = 세로 카드 그림 + 이름 + 이번 달 이용액 + [실적]
     out += '<div class="hub-card"><div class="hub-head"><button data-goto="my"><span class="t-body b">' + esc(t("home.my_cards")) + '</span><span class="chev">' + ICON.chevron + "</span></button>" + asofLine() + "</div>";
     var cards = (c && c.cards) || [];
@@ -32508,6 +32770,70 @@ window.ICONS = {
     // 연말정산 진입점 (앱에 이미 있는 자리, R4)
     out += '<button class="action-row tall" data-goto="tax"><span><span class="t-caption" style="display:block">' + esc(t("home.tax_q", { year: DEMO.asof.slice(0, 4) })) + '</span><span class="t-body b">' + esc(t("home.tax_go")) + '</span></span><span class="right"><span class="chev">' + ICON.chevron + "</span></span></button>";
     return { html: out };
+  }
+
+  // 홈 이번 달 소비 (MyData Summary · Spend, D8): 값은 엔진 summarizeSpending.this_month 그대로
+  function spendOf() { return c_spend[state.pid] || (c_spend[state.pid] = call("summarizeSpending", [customer(state.pid), ctx()], "spending") || {}); }
+  var c_spend = {};
+  function spendCard(c) {
+    if (!c) return "";
+    var r = spendOf();
+    if (!r || !r.ok) return "";
+    var tm = r.this_month || {};
+    return '<button class="spend-card" data-goto="spend"><span class="sc-top"><span>' + esc(t("home.spend_title")) + '</span><span class="sc-go">' + esc(t("home.spend_go")) + '<span class="chev">' + ICON.chevron + "</span></span></span>" +
+      (tm.count ? '<span class="sc-amt" style="display:block">' + esc(won(tm.amount)) + "</span>" : '<span class="sc-amt none" style="display:block">' + esc(t("home.spend_none")) + "</span>") +
+      '<span class="sc-sub" style="display:block">' + esc(tm.count ? t("home.spend_asof", { date: mdText(tm.asof_date) }) : t("home.spend_avg", { months: r.period.months, amount: man(r.monthly_avg) })) + "</span></button>";
+  }
+
+  // ---------------------------------------------------------------- 소비 분석 (6단계 N8, 피그마 B S2-1): 띠 → 헤드라인 → 도넛 → 범례 → 유형별 추천 카드(B14)
+  var DONUT = ["var(--analysis-chart)", "var(--analysis-chart-light)", "var(--analysis-chart-pale)", "var(--chart-step-4)", "var(--chart-step-5)"];
+  function donut(parts) {
+    var total = parts.reduce(function (a, x) { return a + x.amount; }, 0), r = 15.915, acc = 0; // 둘레 100인 원: 비율(%) = 호 길이 (그리기용, Q23)
+    var arcs = parts.filter(function (x) { return x.amount > 0; }).map(function (x) {
+      var len = pct(x.amount, total), off = -acc;
+      acc += len;
+      return '<circle cx="21" cy="21" r="' + r + '" fill="none" stroke="' + x.color + '" stroke-width="6" stroke-dasharray="' + len.toFixed(3) + " " + (100 - len).toFixed(3) + '" stroke-dashoffset="' + off.toFixed(3) + '"></circle>';
+    }).join("");
+    return '<svg viewBox="0 0 42 42" aria-hidden="true">' + arcs + "</svg>";
+  }
+  function renderSpend() {
+    var c = customer(state.pid), r = spendOf();
+    var title = t("spend.title");
+    if (!r || !r.ok || !r.total) return { html: '<div class="panel t-caption">' + esc(t("spend.empty")) + "</div>", title: title, keepTabs: true, foot: true };
+    var bb = keepBasis(title, r.basis.filter(function (b) { return b.code !== "ASSUMPTION_USED"; }), r.assumptions_used, []);
+    var top = r.top || [], p = r.period;
+    var parts = top.map(function (x, i) { return { label: catLabel(x.category), amount: x.amount, avg: x.monthly_avg, pct: x.share_pct, color: DONUT[i] || DONUT[DONUT.length - 1] }; });
+    if (r.others.amount) parts.push({ label: t("spend.others", { count: r.others.category_count }), amount: r.others.amount, avg: r.others.monthly_avg, pct: r.others.share_pct, color: "var(--chart-others)" });
+    if (r.unclassified.amount) parts.push({ label: t("spend.unclassified"), amount: r.unclassified.amount, avg: r.unclassified.monthly_avg, pct: r.unclassified.share_pct, color: "var(--chart-unknown)", unknown: true });
+    var out = '<div class="spend-band">' + esc(t("spend.band", { months: p.months })) + "</div>";
+    out += aHead(catLabel(top[0].category), t("spend.head_1"), t("spend.head_2"),
+      esc(t("spend.head_sub", { from: Number(p.from.slice(5)), to: Number(p.to.slice(5)), avg: r.monthly_avg })) + infoBtn(bb), "");
+    out += '<div class="donut-wrap">' + donut(parts) + '<div class="donut-center"><span class="t-caption">' + esc(t("spend.center")) + '</span><span class="t-title">' + esc(won(r.monthly_avg)) + "</span></div></div>";
+    out += '<div class="t-caption" style="text-align:center">' + esc(t("spend.total", { months: p.months, amount: r.total })) + "</div>";
+    out += '<div class="panel flush" style="margin-top:var(--sp-8)">' + parts.map(function (x) {
+      return '<div class="lg-row"><span class="lg-dot' + (x.unknown ? " unknown" : "") + '" style="background:' + x.color + '"></span><span class="lg-name t-body">' + esc(x.label) + '</span><span class="lg-pct t-body">' + esc(x.pct + "%") + "</span>" +
+        '<span class="lg-amt"><span class="t-body b" style="display:block">' + esc(won(x.amount)) + '</span><span class="t-caption">' + esc(t("spend.legend_avg", { amount: man(x.avg) })) + "</span></span></div>";
+    }).join("") + "</div>";
+    // 유형별 추천 (B14, 12-08 회의: 순위 강요 없이 신용·체크 각 1장). 금액·이유는 recommendCards 결과 그대로
+    var rec = recResult();
+    var rows = (rec.groups || []).map(function (g) {
+      var x = g.best ? (rec.ranking || []).filter(function (k) { return k.product_code === g.best; })[0] : null;
+      if (!x) return "";
+      var cats = (x.by_category || []).slice(0, DEMO.rec_reason_top).map(function (k) { return catLabel(k.category); }).join("·");
+      return '<span class="t-caption b rec-type">' + esc(t("spend.rec_type_" + g.group_id)) + "</span>" +
+        '<button class="li" data-s2="' + esc(x.product_code) + '" data-from="spend">' + cardFace(x.product_code, x.type, "sm") +
+        '<span class="li-main"><span class="li-top"><span class="li-name t-body b">' + esc(x.name || x.product_code) + "</span>" + (x.held ? badge(t("spend.rec_held"), "ok") : "") + "</span>" +
+        (cats ? '<span class="t-caption">' + esc(t("spend.rec_reason", { categories: cats })) + "</span>" : "") +
+        '<span class="t-caption c-primary">' + esc(t("spend.rec_net", { amount: man(amtTotal(x.annual_net)) })) + " · " + esc(t("s2_2.next_month_short", { amount: man(amtTotal(x.next_month && x.next_month.amount)) })) + "</span></span>" +
+        '<span class="chev">' + ICON.chevron + "</span></button>";
+    }).join("");
+    if (rows) {
+      out += '<div class="section-title"><span class="t-title">' + esc(t("spend.rec_title", { category: catLabel(top[0].category) })) + "</span></div>" +
+        '<div class="t-caption">' + esc(t("spend.rec_sub")) + "</div>" + rows +
+        '<button class="action-row" data-goto="rec"><span class="t-body b">' + esc(t("spend.rec_more")) + '</span><span class="right"><span class="chev">' + ICON.chevron + "</span></span></button>" +
+        '<div class="t-caption" style="margin-top:var(--sp-8)">' + esc(t("spend.note")) + "</div>";
+    }
+    return { html: out, title: title, keepTabs: true, foot: true };
   }
 
   // ---------------------------------------------------------------- 상품 탭 → 카드 → 내 소비에 맞는 카드
@@ -32663,6 +32989,13 @@ window.ICONS = {
         '<div class="kv"><span class="b">' + esc(t("s1_2.remaining")) + '</span><span class="r b' + (p.tier && p.tier.shortfall ? " c-primary" : "") + '">' + esc(p.tier && p.tier.shortfall ? won(p.tier.shortfall) : t("s1_2.met_line")) + "</span></div>" +
         (!met && fc ? '<div class="kv"><span>' + esc(t("s1_2.forecast")) + '</span><span class="r">' + esc(won(fc)) +
           (p.forecast && p.forecast.method !== "ai" && !a ? '<div class="t-caption">' + esc(t("SIMPLE_ESTIMATE")) + "</div>" : "") + "</span></div>" : "");
+      // 채우면 받는 혜택 (6단계 N10, B15): 엔진 calcFillBenefit 그대로. 지금 추세로 못 채울 때만
+      var fb = !met && !a ? call("calcFillBenefit", [card, txns(state.pid), month(), ctx()], "fill_benefit") : null;
+      if (fb && fb.ok && fb.state === "fill_needed" && amtTotal(fb.delta) > 0) {
+        var fbb = keepBasis(card.card_name + " · " + t("s1_2.fill_label"), fb.basis.filter(function (x) { return x.code !== "ASSUMPTION_USED"; }), fb.assumptions_used, []);
+        out += '<div class="kv"><span class="row-ic" style="white-space:nowrap">' + esc(t("s1_2.fill_label")) + infoBtn(fbb) + '</span><span class="r"><span class="b c-primary">' + esc(t("s1_2.fill_value", { amount: amtTotal(fb.if_met) })) + "</span>" +
+          '<div class="t-caption">' + esc(t("s1_2.fill_sub", { amount: amtTotal(fb.if_trend), months: (fb.basis_months || []).length })) + "</div></span></div>";
+      }
     }
     out += "</div></div>";
     // 충족된 카드: 다른 보유 카드 안내 (부족 예상인 보유 iM 카드가 있을 때, decisions 12-08). 결제 전 비교는 여기서만 들어가는 숨은 화면 (S1-e)
@@ -33239,10 +33572,11 @@ window.ICONS = {
   // 뒤로: 기능 상세 → 기능 첫 화면 → 홈/상품 탭
   function goBack() {
     if (state.tab === "rec") {
-      if (state.s2.view === "detail" && state.s2.from === "tax") { state.s2.view = "list"; state.s2.from = null; state.tab = "tax"; } // 연말정산 추천 카드에서 들어온 경우
+      if (state.s2.view === "detail" && (state.s2.from === "tax" || state.s2.from === "spend")) { state.tab = state.s2.from; state.s2.view = "list"; state.s2.from = null; } // 연말정산·소비 분석 추천 카드에서 들어온 경우
       else if (state.s2.view === "detail") state.s2.view = "list"; else state.tab = "product";
     }
     else if (state.tab === "tax") { if (state.s3.view !== "main") state.s3.view = "main"; else state.tab = "home"; }
+    else if (state.tab === "spend") state.tab = "home";
     else if (state.tab === "my") {
       if (state.s1.view === "result") state.s1.view = "compare";
       else if (state.s1.view === "compare") state.s1.view = state.s1.card_id ? "detail" : "list";
@@ -33283,7 +33617,7 @@ window.ICONS = {
     else if (d.more === "all") { state.s2.all = !state.s2.all; }
     else if (d.more === "cat") { state.s2.moreCat = !state.s2.moreCat; }
     else if (d.back) { readForm(); goBack(); scrollTop = true; }
-    else if (d.s2) { if (d.from === "tax") { state.tab = "rec"; state.s2.from = "tax"; } state.s2.view = "detail"; state.s2.code = d.s2; state.s2.moreCat = false; state.nav = "push"; scrollTop = true; }
+    else if (d.s2) { if (d.from === "tax" || d.from === "spend") { state.tab = "rec"; state.s2.from = d.from; } state.s2.view = "detail"; state.s2.code = d.s2; state.s2.moreCat = false; state.nav = "push"; scrollTop = true; }
     else if (d.s3income === "reset") { state.s3.income = null; }
     else if (d.s3) { state.s3.view = d.s3; state.nav = "push"; scrollTop = true; }
     else if (d.detail) { state.tab = "my"; state.s1.view = "detail"; state.s1.card_id = d.detail; state.s1.from = d.from || "list"; state.s1.txTab = "rec"; state.nav = "push"; scrollTop = true; }

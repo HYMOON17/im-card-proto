@@ -543,6 +543,18 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 
 코드를 추가하면 `COPY.basis`에 같은 키를 함께 추가한다. 통합 테스트 `INT-COPY-COVERAGE`가 세 고객 전체 계산에서 나온 코드·`{이름}`이 copy.js에 모두 있는지 확인한다. copy에 없는 코드는 화면이 코드 이름을 그대로 보여준다(누락이 눈에 띄도록).
 
+### 2-10. 소비 분석·채우면 받는 혜택 (6단계 Batch 4 보완, 12-12, 함수 추가라 schema_version `1.0` 유지)
+
+- `summarizeSpending(customer, ctx)` → `{ ok, feature: "spending", period: { from, to, months }, total, count, monthly_avg, monthly: [ { month, amount, count } ], by_category: [ { category, rank, amount, count, monthly_avg, share_pct } ], top, others: { category_count, amount, count, monthly_avg, share_pct }, unclassified: { count, amount, monthly_avg, share_pct, certainty: "unknown" }, cancelled: { count, amount }, this_month: { month, amount, count, asof_date }, assumptions_used, basis }`
+  - 카드 규칙과 별개. 기준월을 뺀 최근 `spending_basis_months`(6)개월 중 결제가 처음 나온 달부터 센다. 금액은 취소·정정 반영 금액(0 이하 제외), 시나리오·기준일 이후 제외.
+  - 업종은 `categories.js` 코드. 분류 못 한 결제(UNCLASSIFIED·unknown)는 순위 밖 `unclassified`로. `top` = 상위 `spending_top_n`(5)개, 나머지는 `others`. `share_pct`는 top + others + unclassified 합이 100인 정수 %(최대 나머지 방식). top 밖 업종의 `share_pct`는 null.
+  - `this_month`: 기준월 1일~기준일 결제(홈 "이번 달 소비" 카드).
+  - 근거 코드 `SPEND_PERIOD`(from, to, months), `SPEND_TOTAL`(count, monthly_avg), `SPEND_UNCLASSIFIED`(count), `SPEND_CANCELLED`(count).
+- `calcFillBenefit(card, txns, month, ctx)` → `{ ok, feature: "fill_benefit", state, target_tier_id, target, recognized, shortfall, trend_recognized, trend_tier_id, next_month, if_met, if_trend, delta, basis_months, method: "avg_recent_months", assumptions_used, basis }`
+  - `state`: `fill_needed`(월말 예상 < 다음 구간 기준) / `on_track` / `no_next_tier`(올라갈 구간 없음, 나머지 필드 없음).
+  - `if_met`·`if_trend`: 다음 달 구간을 각각 "다음 구간 기준만큼 채움" / "월말 예상 인정 실적"으로 두고, 기준월 직전 `next_month_avg_months`(3)개월 이 카드 거래를 그대로 다시 쓴 월 혜택 평균(버림). 전부 `assumed`. `delta` = max(0, 차).
+  - 근거 코드 `FILL_TARGET`(tier_id, shortfall), `FILL_TREND`(tier_id), `FILL_NEXT_MONTH`(method, months, if_met, if_trend).
+
 ---
 
 ## 3. 손 검산 (규격이 계산을 담을 수 있는지 확인)

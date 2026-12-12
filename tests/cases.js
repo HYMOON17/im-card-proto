@@ -658,6 +658,89 @@
   });
 
   // ======================================================================
+  // 6단계 N8·N10 (12-12): 소비 분석(summarizeSpending)·채우면 받는 혜택(calcFillBenefit)
+  // ======================================================================
+  function spendCust(t) {
+    return t.cust([t.card("C1", "IM_A_CHECK", "check")], [
+      ["C1", "2026-10-05T12:00:00", 30000, "스타벅스 범어점"],
+      ["C1", "2026-10-20T12:00:00", 20000, "효자청과"],
+      ["C1", "2026-11-10T12:00:00", 100000, "한식당 범어점"],
+      ["C1", "2026-11-12T12:00:00", 50000, "한식당 범어점", { status: "cancelled", trans_dtime: "2026-11-13T09:00:00" }],
+      ["C1", "2026-12-03T12:00:00", 40000, "한식당 범어점"],
+      ["C1", "2026-12-20T12:00:00", 99000, "한식당 범어점"]
+    ]);
+  }
+
+  test("rule", "소비 분석", "SP1", "6개월 창(6~11월) 중 데이터가 시작된 10월부터 2개월: 합계 15만(취소 5만 제외), 월평균 7.5만, 식당 10만(월 5만)·카페 3만, 미분류 2만은 따로, 비중 67/20/0/13 = 100, 이번 달은 기준일까지 4만(12/20 결제 제외)", function (t) {
+    var r = t.E.summarizeSpending(spendCust(t), t.ctx());
+    t.eq("기간", r.period, { from: "2026-10", to: "2026-11", months: 2 });
+    t.eq("합계", r.total, 150000);
+    t.eq("월평균", r.monthly_avg, 75000);
+    t.eq("1위", r.top && r.top[0] && [r.top[0].category, r.top[0].amount, r.top[0].monthly_avg, r.top[0].share_pct], ["RESTAURANT", 100000, 50000, 67]);
+    t.eq("2위", r.top && r.top[1] && [r.top[1].category, r.top[1].amount, r.top[1].share_pct], ["CAFE", 30000, 20]);
+    t.eq("미분류", r.unclassified && [r.unclassified.count, r.unclassified.amount, r.unclassified.share_pct, r.unclassified.certainty], [1, 20000, 13, "unknown"]);
+    t.eq("그 밖", r.others && [r.others.category_count, r.others.amount, r.others.share_pct], [0, 0, 0]);
+    t.eq("취소", r.cancelled, { count: 1, amount: 50000 });
+    t.eq("이번 달", r.this_month && [r.this_month.amount, r.this_month.count], [40000, 1]);
+    t.eq("월별", (r.monthly || []).map(function (m) { return m.amount; }), [50000, 100000]);
+  });
+
+  test("rule", "소비 분석", "SP2", "상위 업종 수 1(spending_top_n): 카페 3만은 '그 밖' 1개 업종·20%, 가정값 기록", function (t) {
+    var r = t.E.summarizeSpending(spendCust(t), t.withA(t.ctx(), "spending_top_n", 1));
+    t.eq("상위", (r.top || []).map(function (x) { return x.category; }), ["RESTAURANT"]);
+    t.eq("그 밖", r.others && [r.others.category_count, r.others.amount, r.others.monthly_avg, r.others.share_pct], [1, 30000, 15000, 20]);
+    t.eq("전체 목록은 그대로", (r.by_category || []).length, 2);
+    t.ok("가정값 기록", (r.assumptions_used || []).some(function (u) { return u.key === "spending_top_n" && u.value === 1; }), JSON.stringify(r.assumptions_used));
+  });
+
+  test("rule", "소비 분석", "SP3", "결제가 없으면 0원·0개월, 오류 없음", function (t) {
+    var r = t.E.summarizeSpending(t.cust([t.card("C1", "IM_A_CHECK", "check")], []), t.ctx());
+    t.eq("ok", r.ok, true);
+    t.eq("합계·월평균", [r.total, r.monthly_avg, r.period.months], [0, 0, 0]);
+    t.eq("비중", r.unclassified.share_pct, 0);
+  });
+
+  function fillCust(t, decAmt) {
+    var rows = [];
+    ["09", "10", "11"].forEach(function (m) { rows.push(["C2", "2026-" + m + "-05T00:00:00", 30000, "후불교통(버스)", { status: "no_approval" }]); });
+    rows.push(["C2", "2026-12-02T12:00:00", decAmt, "한식당 범어점"]);
+    return t.cust([t.card("C2", "IM_KPASS_CREDIT", "credit")], rows);
+  }
+
+  test("rule", "채우면 받는 혜택", "F1", "K-패스 신용: 12/15까지 10만 → 월말 예상 floor(10만/15×31) = 206,666 < 30만(부족 20만). 채우면 다음 달 = 9~11월 교통 3만×10% = 3,000 평균, 지금 추세면 구간 없음 0 → 차이 3,000(가정)", function (t) {
+    t.needRule("IM_KPASS_CREDIT");
+    var c = fillCust(t, 100000);
+    var ctx = t.ctx({ ai: null });
+    var r = t.E.calcFillBenefit(c.cards[0], t.txns(c, ctx), "2026-12", ctx);
+    t.eq("상태", r.state, "fill_needed");
+    t.eq("목표 구간", [r.target_tier_id, r.target, r.shortfall], ["T30", 300000, 200000]);
+    t.eq("월말 예상", r.trend_recognized, 206666);
+    t.eq("채우면", r.if_met, { confirmed: 0, assumed: 3000 });
+    t.eq("지금 추세", r.if_trend, { confirmed: 0, assumed: 0 });
+    t.eq("차이", r.delta, { confirmed: 0, assumed: 3000 });
+    t.eq("다음 달", r.next_month, "2027-01");
+    t.eq("평균 달", r.basis_months, ["2026-09", "2026-10", "2026-11"]);
+  });
+
+  test("rule", "채우면 받는 혜택", "F2", "월말 예상이 기준을 넘으면 on_track: 12/15까지 20만 → floor(20만/15×31) = 413,333 ≥ 30만, 두 경우 모두 T30이라 차이 0", function (t) {
+    t.needRule("IM_KPASS_CREDIT");
+    var c = fillCust(t, 200000);
+    var ctx = t.ctx({ ai: null });
+    var r = t.E.calcFillBenefit(c.cards[0], t.txns(c, ctx), "2026-12", ctx);
+    t.eq("상태", r.state, "on_track");
+    t.eq("추세 구간", r.trend_tier_id, "T30");
+    t.eq("차이", r.delta, { confirmed: 0, assumed: 0 });
+  });
+
+  test("rule", "채우면 받는 혜택", "F3", "A 체크(구간 T30 하나): 이번 달 35만이면 더 올라갈 구간이 없어 no_next_tier", function (t) {
+    var c = t.cust([t.card("C1", "IM_A_CHECK", "check")], [["C1", "2026-12-02T12:00:00", 350000, "한식당 범어점"]]);
+    var ctx = t.ctx({ ai: null });
+    var r = t.E.calcFillBenefit(c.cards[0], t.txns(c, ctx), "2026-12", ctx);
+    t.eq("상태", r.state, "no_next_tier");
+    t.eq("목표 없음", r.target_tier_id, null);
+  });
+
+  // ======================================================================
   // 규칙 단위 — P1/P2 카드 8종 (cards.js에 규칙이 생기면 자동 실행)
   // ======================================================================
   //    → tests/cases_cards.js 에서 TEST_CASES.add(...)로 등록
@@ -784,9 +867,9 @@
           ["2026-10", "2026-11", "2026-12"].forEach(function (m) {
             out.push(t.E.calcPerformance(card, txns, m, ctx), t.E.calcBenefit(card, txns, m, ctx));
           });
-          out.push(t.E.forecastMonthEnd(card, txns, ctx));
+          out.push(t.E.forecastMonthEnd(card, txns, ctx), t.E.calcFillBenefit(card, txns, "2026-12", ctx));
         });
-        out.push(t.E.recommendCards(c, ctx), t.E.calcYearEndTax(c, ctx));
+        out.push(t.E.recommendCards(c, ctx), t.E.calcYearEndTax(c, ctx), t.E.summarizeSpending(c, ctx));
       });
       out.push(t.E.compareAtCheckout(custOf(t.env, cache, "p1"), { merchant_name: "배달의민족", amount: 36000, dtime: "2026-12-16T19:00:00", mode: "shift", baseline_card_id: "C001" }, ctx));
       walk(out);
@@ -845,6 +928,32 @@
       var best = g && (rec.ranking || []).filter(function (x) { return x.product_code === g.best; })[0];
       t.eq("체크 1위", g && g.best, "IM_A_CHECK");
       t.eq("이미 가진 카드", best && best.held, true);
+    } },
+    { id: "INT-SPEND", title: "소비 분석(12-12 N8): 세 고객 모두 6개월, 비중 합 100, 월별 합 = 합계, 상위 5개 이하. 김실적 1위 식당·이번 달 결제 있음, 이소비 이번 달 0원(데이터 11월까지)", fn: function (t, cache) {
+      ["p1", "p2", "p3"].forEach(function (pid) {
+        var r = t.E.summarizeSpending(custOf(t.env, cache, pid), t.ctx({ ai: null }));
+        var pct = (r.top || []).reduce(function (a, x) { return a + x.share_pct; }, 0) + r.others.share_pct + r.unclassified.share_pct;
+        t.eq(pid + " 기간", r.period && r.period.months, 6);
+        t.eq(pid + " 비중 합", pct, 100);
+        t.eq(pid + " 월별 합", (r.monthly || []).reduce(function (a, m) { return a + m.amount; }, 0), r.total);
+        t.ok(pid + " 상위 5개 이하", (r.top || []).length <= 5, (r.top || []).length);
+      });
+      var p1 = t.E.summarizeSpending(custOf(t.env, cache, "p1"), t.ctx({ ai: null }));
+      t.eq("김실적 1위", p1.top[0].category, "RESTAURANT");
+      t.ok("김실적 이번 달 결제", p1.this_month.amount > 0, p1.this_month.amount);
+      t.eq("이소비 이번 달", t.E.summarizeSpending(custOf(t.env, cache, "p2"), t.ctx({ ai: null })).this_month.amount, 0);
+    } },
+    { id: "INT-P1-FILL", title: "김실적 K-패스(12-12 N10): 월말 예상 25~28만 < 30만이라 fill_needed, 채우면 다음 달 예상 혜택 > 0, 지금 추세면 0. A 체크는 올라갈 구간 없음", fn: function (t, cache) {
+      t.needRule("IM_KPASS_CREDIT");
+      var c = custOf(t.env, cache, "p1");
+      var ctx = t.ctx({ ai: null });
+      var txns = t.txns(c, ctx);
+      var r = t.E.calcFillBenefit(byId(c.cards, "product_code", "IM_KPASS_CREDIT"), txns, "2026-12", ctx);
+      t.eq("상태", r.state, "fill_needed");
+      t.range("월말 예상", r.trend_recognized, 250000, 280000);
+      t.ok("채우면 > 0", r.if_met.assumed > 0, r.if_met.assumed);
+      t.eq("지금 추세", r.if_trend.assumed, 0);
+      t.eq("A 체크", t.E.calcFillBenefit(byId(c.cards, "product_code", "IM_A_CHECK"), txns, "2026-12", ctx).state, "no_next_tier");
     } },
     { id: "INT-P2-OCT-TIER", title: "이소비 9월 고액 소비 → K-패스 신용 10월 60만 구간 (V3 2-4 C)", fn: function (t, cache) {
       t.needRule("IM_KPASS_CREDIT");
