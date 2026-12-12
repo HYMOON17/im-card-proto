@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-12 · 40dc4be+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-12 · d14ce6a+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -214,6 +214,7 @@ nav.tabs button.on { color: var(--label-strong); font-weight: var(--fw-bold); }
 .detail-hero .t-title { margin-top: var(--sp-16); }
 /* Product Hero (피그마 17:236): 연한 블루 바탕, 카드명 Display, 태그, 카드 자리표시 */
 .product-hero { margin: calc(-1 * var(--sp-8)) calc(-1 * var(--screen-pad)) 0; padding: var(--sp-32) var(--screen-pad) var(--sp-32); background: var(--analysis-background); text-align: center; }
+.product-hero .hero-tag { margin-bottom: var(--sp-8); font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--tone-accent-text); }
 .product-hero .hero-name { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-bold); letter-spacing: var(--ls-tight); color: var(--label-strong); }
 .product-hero .t-caption { margin-top: var(--sp-4); }
 .product-hero .face { margin-top: var(--sp-24); }
@@ -366,6 +367,8 @@ nav.tabs button.off { opacity: .6; }
 .donut-wrap { position: relative; width: 200px; height: 200px; margin: var(--sp-16) auto var(--sp-8); }
 .donut-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
 .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.donut-wrap.sm { width: 160px; height: 160px; margin-top: var(--sp-8); }
+.cap-top .lg-dot { display: inline-block; vertical-align: middle; margin-right: var(--sp-8); }
 .donut-center .t-title { font-variant-numeric: tabular-nums; }
 .lg-row { display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-12) 0; border-bottom: 1px solid var(--line-normal-normal); }
 .lg-row:last-child { border-bottom: 0; }
@@ -2158,6 +2161,13 @@ window.ASSUMPTIONS = {
       "editable_by": ["planner"],
       "ui": { "screen": "planner", "control": "number", "min": 0.5, "max": 0.99 },
       "note": "12-12 6단계 N9: 카드 소득공제(기본 한도 안)가 기본 한도의 이 비율 이상이면 '공제 한도 거의 참' 알림. 한도를 다 채우면 알림 대신 홈 배너가 '다 채웠어요'로 바뀜"
+    },
+    {
+      "key": "home_banner_assumption_max", "label": "홈 추천 배너에서 뺄 가정 비중 기준",
+      "value": 0.6, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 1, "step": 0.05 },
+      "note": "12-12 형석 결정: 연간 예상 혜택(연회비 제외) 중 가정분 비중이 이 값 이상인 카드(바우처·마일 위주)는 홈 추천 배너에 올리지 않음. 상품 화면 추천에는 그대로 남음. '가정 비중 높음' 표시(high_assumption_ratio 0.3)와 별개"
     },
     {
       "key": "demo_asof", "label": "시연 기준일",
@@ -30283,6 +30293,14 @@ window.COPY = {
     "s2_3.next_month_note": { "text": "이 카드로 계속 결제한다고 가정 · 최근 {count}개월({from}~{to}월) 평균", "where": "S2-3 다음 달 예상 혜택 아래" },
     "s2_3.cat_more": { "text": "업종 {count}개 더보기", "where": "S2-3 업종별 예상 혜택 (상위만 보이고 나머지 접음, S2-f)" },
     "s2_3.cat_less": { "text": "접기", "where": "S2-3 업종별 예상 혜택" },
+    "s2_3.tagline": { "text": "{areas} {kind}", "where": "S2-3 카드 이름 위 혜택 한 줄 (12-12 Batch 6 D6, 카드 규칙의 혜택 영역 앞 3개)" },
+    "s2_3.tagline_more": { "text": "{areas} 등 {kind}", "where": "S2-3 혜택 한 줄 (혜택 영역이 4개 이상일 때)" },
+    "s2_3.kind_discount": { "text": "할인", "where": "S2-3 혜택 한 줄 (혜택 종류)" },
+    "s2_3.kind_cashback": { "text": "캐시백", "where": "S2-3 혜택 한 줄 (혜택 종류)" },
+    "s2_3.kind_point": { "text": "포인트 적립", "where": "S2-3 혜택 한 줄 (혜택 종류)" },
+    "s2_3.kind_mileage": { "text": "마일 적립", "where": "S2-3 혜택 한 줄 (혜택 종류)" },
+    "s2_3.kind_mixed": { "text": "혜택", "where": "S2-3 혜택 한 줄 (영역마다 혜택 종류가 다를 때)" },
+    "s2_3.donut_center": { "text": "가장 큰 업종", "where": "S2-3 업종별 예상 혜택 도넛 가운데 (12-12 Batch 6 A7)" },
     "s3_1.app_title": { "text": "연말정산 준비하기", "where": "S3-1 상단 바 (홈 진입점과 같은 이름)" },
     "s3_1.scope": { "text": "카드 사용분 소득공제만 계산해요. 실제 연말정산 결과와 다를 수 있어요.", "where": "S3-1 맨 위 범위 고지 (12-08 회의 S3-b)" },
     "s3_1.info_title": { "text": "이 계산의 범위", "where": "S3-1 쓴 정보·뺀 정보·가정 묶음 제목" },
@@ -32540,11 +32558,13 @@ window.ICONS = {
         }
       });
       // 홈 추천 배너 (B10): 아직 없는 iM 카드 중 연간 예상 순혜택이 가장 큰 카드
+      //   12-12 형석 결정: 가정 비중(assumption_ratio)이 home_banner_assumption_max 이상인 카드는 배너에서 뺀다. 상품 화면 추천에는 그대로 남음
       var recBanner = null;
       var rec = recommendCards(customer, ctx);
       if (rec && rec.ok) {
+        var maxA = used.add(ctx, "home_banner_assumption_max");
         var best = (rec.ranking || []).filter(function (r) {
-          return r.ok !== false && !r.held && amtTotal(r.annual_net) > 0;
+          return r.ok !== false && !r.held && !(typeof maxA === "number" && r.assumption_ratio >= maxA) && amtTotal(r.annual_net) > 0;
         })[0];
         if (best) recBanner = { product_code: best.product_code, name: best.name || null, type: best.type, annual_net: best.annual_net, period: rec.period };
       }
@@ -33395,6 +33415,18 @@ window.ICONS = {
     if (!tier) return tierId || "";
     return tier.min_prev_month ? t("s2_3.tier", { min: man(tier.min_prev_month) }) : t("s2_3.tier_none");
   }
+  // S2-3 혜택 한 줄 (D6, 피그마 Product Hero 위 블루 한 줄): 카드 규칙의 혜택 영역 앞 3개 이름 + 혜택 종류. 금액·비율은 넣지 않음
+  var KIND = { discount: "discount", flat: "discount", per_liter: "discount", cashback: "cashback", point: "point", mileage: "mileage" };
+  function benefitTagline(code) {
+    var rule = ruleOf(code), names = [], kinds = [];
+    ((rule && rule.benefits) || []).forEach(function (b) {
+      var n = benefitLabel(code, b.id);
+      if (names.indexOf(n) < 0) { names.push(n); if (names.length <= 3) kinds.push(KIND[b.benefit_type] || "mixed"); }
+    });
+    if (!names.length) return "";
+    var kind = kinds.every(function (k) { return k === kinds[0]; }) ? kinds[0] : "mixed";
+    return t(names.length > 3 ? "s2_3.tagline_more" : "s2_3.tagline", { areas: names.slice(0, 3).join("·"), kind: t("s2_3.kind_" + kind) });
+  }
   function renderS23() {
     var r = recResult();
     var x = (r.ranking || []).filter(function (k) { return k.product_code === state.s2.code; })[0];
@@ -33404,7 +33436,8 @@ window.ICONS = {
     var basisId = keepBasis(x.name + " · " + t("s2_2.annual_net"), (x.basis || []).filter(function (b) { return b.code !== "ASSUMPTION_USED"; }), x.assumptions_used, excludedLines(null, x.unmodeled), x.product_code);
     var items = x.items || {};
     // Product Hero (피그마 17:236): 연한 블루 바탕, 카드명, 유형·연회비, 배지, 카드 자리표시
-    var out = '<div class="product-hero">' +
+    var tagline = benefitTagline(x.product_code);
+    var out = '<div class="product-hero">' + (tagline ? '<div class="hero-tag">' + esc(tagline) + "</div>" : "") +
       '<div class="hero-name">' + esc(x.name) + "</div>" +
       '<div class="t-caption">' + esc(t("s2_3.summary_sub", { type: t(x.type === "check" ? "card.type_check" : "card.type_credit"), fee: Math.abs(items.annual_fee || 0) })) + "</div>" +
       (x.high_assumption ? '<div class="badges">' + badge(t("HIGH_ASSUMPTION"), "info") + "</div>" : "") + cardFace(x.product_code, x.type, "lg") + "</div>";
@@ -33444,9 +33477,14 @@ window.ICONS = {
     if (cats.length) {
       var cmax = amtTotal(cats[0].amount);
       var shown = state.s2.moreCat ? cats : cats.slice(0, DEMO.rec_cat_top);
-      out += '<div class="section-title"><span class="t-title">' + esc(t("s2_3.by_category_title")) + '</span></div><div class="panel">' + shown.map(function (k) {
+      // 도넛 (A7, 소비 분석 도넛 재사용): 상위 5개 + 그 밖. 조각 크기는 그리기용 비율만
+      var dParts = cats.slice(0, DONUT.length).map(function (k, i) { return { amount: amtTotal(k.amount), color: DONUT[i] }; });
+      if (cats.length > DONUT.length) dParts.push({ amount: cats.slice(DONUT.length).reduce(function (a, k) { return a + amtTotal(k.amount); }, 0), color: "var(--chart-others)" });
+      out += '<div class="section-title"><span class="t-title">' + esc(t("s2_3.by_category_title")) + '</span></div><div class="panel">' +
+        '<div class="donut-wrap sm">' + donut(dParts) + '<div class="donut-center"><span class="t-caption">' + esc(t("s2_3.donut_center")) + '</span><span class="t-body b">' + esc(catLabel(cats[0].category)) + "</span></div></div>" +
+        shown.map(function (k, i) {
         var v = amtTotal(k.amount);
-        return '<div class="cap-row"><div class="cap-top"><span>' + esc(catLabel(k.category)) + '</span><span class="t-body num">' + esc(won(v)) + "</span></div>" +
+        return '<div class="cap-row"><div class="cap-top"><span><span class="lg-dot" style="background:' + (DONUT[i] || "var(--chart-others)") + '"></span>' + esc(catLabel(k.category)) + '</span><span class="t-body num">' + esc(won(v)) + "</span></div>" +
           '<div class="bar thin"><span class="bar-c" style="width:' + pct(k.amount.confirmed, cmax) + '%"></span><span class="bar-a" style="width:' + pct(k.amount.assumed, cmax) + '%"></span></div></div>';
       }).join("") +
         (cats.length > DEMO.rec_cat_top ? '<button class="link-ic" data-more="cat">' + esc(state.s2.moreCat ? t("s2_3.cat_less") : t("s2_3.cat_more", { count: cats.length - DEMO.rec_cat_top })) + "</button>" : "") +

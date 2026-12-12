@@ -793,6 +793,24 @@
     t.eq("같은 카드·금액", r.rec_banner && [r.rec_banner.product_code, r.rec_banner.annual_net], best ? [best.product_code, best.annual_net] : null);
   });
 
+  test("rule", "홈 알림", "NT5", "추천 배너는 가정 비중이 home_banner_assumption_max(0.6) 이상인 카드를 뺀다(12-12 형석 결정): 기준 1.01이면 NT4와 같은 1위, 0.6이면 비중 0.6 미만 중 1위, 0이면 배너 없음. 가정값 기록", function (t) {
+    var c = t.cust([t.card("C1", "IM_A_CHECK", "check")], [["C1", "2026-09-05T12:00:00", 400000, "한식당 범어점"], ["C1", "2026-10-05T12:00:00", 400000, "대한항공"], ["C1", "2026-11-05T12:00:00", 400000, "스타벅스 동성로점"]]);
+    var ctx = t.ctx({ ai: null });
+    var rec = t.E.recommendCards(c, ctx);
+    function pick(maxA) {
+      return (rec.ranking || []).filter(function (x) { return x.ok !== false && !x.held && x.assumption_ratio < maxA && x.annual_net.confirmed + x.annual_net.assumed > 0; })[0] || null;
+    }
+    [1.01, 0.6, 0].forEach(function (m) {
+      var r = t.E.homeNotices(c, t.withA(ctx, "home_banner_assumption_max", m));
+      var best = pick(m);
+      t.eq("기준 " + m, r.rec_banner && r.rec_banner.product_code, best ? best.product_code : null);
+      t.ok("기준 " + m + " 가정값 기록", (r.assumptions_used || []).some(function (u) { return u.key === "home_banner_assumption_max" && u.value === m; }), JSON.stringify(r.assumptions_used));
+    });
+    var r6 = t.E.homeNotices(c, ctx);
+    var hit = (rec.ranking || []).filter(function (x) { return r6.rec_banner && x.product_code === r6.rec_banner.product_code; })[0];
+    t.ok("기본 0.6: 배너 카드 비중 < 0.6", !hit || hit.assumption_ratio < 0.6, hit && hit.assumption_ratio);
+  });
+
   // ======================================================================
   // 규칙 단위 — P1/P2 카드 8종 (cards.js에 규칙이 생기면 자동 실행)
   // ======================================================================
@@ -996,7 +1014,7 @@
       t.ok("김실적 이번 달 결제", p1.this_month.amount > 0, p1.this_month.amount);
       t.eq("이소비 이번 달", t.E.summarizeSpending(custOf(t.env, cache, "p2"), t.ctx({ ai: null })).this_month.amount, 0);
     } },
-    { id: "INT-HOME-NOTICES", title: "홈 배너·알림(12-12 N7·N9): 김실적 A 체크 실적 다 채움 알림·문턱 전, 이소비 알림 없음·추천 배너 트래블, 박연말 11/5 기준금액 넘음 알림·넘은 단계. 공제 한도 거의 참은 세 고객 모두 없음", fn: function (t, cache) {
+    { id: "INT-HOME-NOTICES", title: "홈 배너·알림(12-12 N7·N9): 김실적 A 체크 실적 다 채움 알림·문턱 전, 이소비 알림 없음·추천 배너 트래블, 박연말 11/5 기준금액 넘음 알림·넘은 단계·추천 배너 트래블(ZENITH는 가정 비중 기준으로 빠짐). 공제 한도 거의 참은 세 고객 모두 없음", fn: function (t, cache) {
       var ctx = t.ctx({ ai: null });
       var r1 = t.E.homeNotices(custOf(t.env, cache, "p1"), ctx);
       t.eq("김실적 알림", (r1.alerts || []).map(function (a) { return a.code + ":" + (a.product_code || ""); }), ["PERF_MET:IM_A_CHECK"]);
@@ -1007,6 +1025,7 @@
       var r3 = t.E.homeNotices(custOf(t.env, cache, "p3"), ctx);
       t.eq("박연말 알림", (r3.alerts || []).map(function (a) { return a.code + ":" + (a.date || ""); }), ["TAX_THRESHOLD_PASSED:2026-11-05"]);
       t.eq("박연말 배너", r3.tax_banner && r3.tax_banner.code, "over_threshold");
+      t.eq("박연말 추천 배너(ZENITH 바우처 가정 67%라 빠짐)", r3.rec_banner && r3.rec_banner.product_code, "IM_TRAVEL");
       [r1, r2, r3].forEach(function (r, i) {
         var held = (custOf(t.env, cache, "p" + (i + 1)).cards || []).map(function (k) { return k.product_code; });
         t.ok("p" + (i + 1) + " 추천 배너는 없는 카드", !r.rec_banner || held.indexOf(r.rec_banner.product_code) < 0, r.rec_banner && r.rec_banner.product_code);
