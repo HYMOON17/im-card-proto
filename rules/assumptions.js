@@ -199,6 +199,20 @@ window.ASSUMPTIONS = {
       "note": "12-08 회의: 다음 달 예상 혜택 = 시뮬레이션 최근 N개월 월 혜택(마일 환산 포함) 평균. 이 카드로 계속 결제한다고 가정한 값이라 항상 가정분(step5_plan E2)"
     },
     {
+      "key": "tax_reach_avg_months", "label": "공제 문턱 도달 예상에 쓰는 최근 개월 수",
+      "value": 3, "unit": "개월", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 6 },
+      "note": "12-12 6단계 N2: 문턱 전이면 기준월을 뺀 최근 N개월 공제 대상 사용액의 일평균으로 남은 금액을 채우는 날짜를 추정(가정). 추가 소비를 권하지 않고 지금 속도를 보여 주는 용도"
+    },
+    {
+      "key": "marginal_tax_rate", "label": "절세액 추정 세율 (지방소득세 포함)",
+      "value": 0.165, "unit": "", "status": "temporary",
+      "editable_by": ["planner", "customer"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 0.495, "step": 0.011 },
+      "note": "12-12 6단계 N5: 예상 소득공제액 × 이 세율 = 줄어드는 세금 추정(근거 창에만). 기본 16.5% = 과세표준 1,400만~5,000만 원 구간 15% + 지방소득세 10%. 실제 세액·환급액과 다름"
+    },
+    {
       "key": "demo_asof", "label": "시연 기준일",
       "value": "2026-12-15T23:59:59", "unit": "", "status": "confirmed",
       "editable_by": ["planner"],
