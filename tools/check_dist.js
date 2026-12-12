@@ -74,7 +74,7 @@ const url = "file://" + file;
     await click('#menu button[data-pid="' + pid + '"]');
     for (const [tab, route] of [["home", ['button[data-tab="home"]']], ["product", ['button[data-tab="product"]']],
       ["my", ['button[data-tab="home"]', 'button[data-goto="my"]']], ["rec", ['button[data-tab="product"]', 'button[data-goto="rec"]']],
-      ["tax", ['button[data-tab="home"]', 'button[data-goto="tax"]']]]) {
+      ["tax", ['button[data-tab="home"]', 'button[data-goto="tax"]']], ["spend", ['button[data-tab="home"]', 'button[data-goto="spend"]']]]) {
       for (const sel of route) await click(sel);
       await check(pid + "/" + tab);
       if (tab === "home" || tab === "product") continue;
