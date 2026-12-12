@@ -1088,7 +1088,8 @@
   }
 
   // items(선택): 판단 보류 거래 목록을 모을 배열 (12-08 보완, calcYearEndTax.pending_items)
-  function addTaxUsage(usage, pending, txns, year, ctx, income, yr, items) {
+  // timeline(선택): 공제 대상 사용액 거래 { dtime, amount } (12-12, 6단계 N1·N2 문턱 도달일·도달 예상)
+  function addTaxUsage(usage, pending, txns, year, ctx, income, yr, items, timeline) {
     function hold(t, reason) {
       pending.count += 1;
       pending.amount += t.amount;
@@ -1103,12 +1104,15 @@
         else {
           usage.undetermined += t.amount;
           hold(t, "TAX_PAY_TYPE_UNKNOWN");
+          return;
         }
+        if (timeline) timeline.push({ dtime: t.dtime, amount: t.amount });
         return;
       }
       var key = CLASS_KEY[cls] || "undetermined";
       usage[key] += t.amount;
       if (key === "undetermined") hold(t, "TAX_CLASS_UNDETERMINED");
+      else if (key !== "excluded" && timeline) timeline.push({ dtime: t.dtime, amount: t.amount });
     });
   }
 
@@ -1165,25 +1169,109 @@
     };
   }
 
-  function calcYearEndTax(customer, ctx) {
+  // 총급여: opts.annual_income(12-12, N4 총급여 슬라이더)이 양의 정수면 그 값, 아니면 profile 값
+  function taxIncome(customer, opts) {
+    var v = opts && opts.annual_income;
+    if (typeof v === "number" && v > 0) return Math.floor(v);
+    return customer.profile.annual_income;
+  }
+
+  // 날짜 계산 (기준일 문자열만 씀, 현재 시각 쓰지 않음)
+  function dayNum(ymd) {
+    return Math.floor(Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)) / 86400000);
+  }
+  function ymdOf(n) {
+    var d = new Date(n * 86400000);
+    var m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+    return d.getUTCFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (dd < 10 ? "0" : "") + dd;
+  }
+  function daysInMonth(ym) {
+    return dayNum(addMonths(ym, 1) + "-01") - dayNum(ym + "-01");
+  }
+
+  // 공제 단계 (12-12, 6단계 N1~N3): before_threshold / over_threshold / base_limit_hit
+  // - reached_date: 공제 대상 사용액 누적이 문턱을 처음 넘은 날 (관측)
+  // - forecast: 문턱 전이면 최근 N개월(기준월 제외) 일평균으로 남은 금액을 채우는 날짜 (가정). 올해를 넘기면 within_year=false
+  // - base_limit_left: 기본 한도까지 남은 공제액 (사용액이 아니라 공제액 기준)
+  function taxStage(r, timeline, ctx, used, year) {
+    var code = r.limits.base_hit ? "base_limit_hit" : r.usage_eligible >= r.threshold ? "over_threshold" : "before_threshold";
+    var reached = null;
+    if (r.usage_eligible >= r.threshold && r.threshold >= 0) {
+      var cum = 0;
+      var tl = timeline.slice().sort(byDtime);
+      for (var i = 0; i < tl.length; i++) {
+        cum += tl[i].amount;
+        if (cum >= r.threshold) {
+          reached = tl[i].dtime.slice(0, 10);
+          break;
+        }
+      }
+    }
+    var forecast = null;
+    if (code === "before_threshold") {
+      var n = used.add(ctx, "tax_reach_avg_months") || 3;
+      var asofM = monthOf(ctx.asof);
+      var months = [];
+      for (var k = n; k >= 1; k--) months.push(addMonths(asofM, -k));
+      var sum = 0, days = 0;
+      months.forEach(function (m) {
+        days += daysInMonth(m);
+      });
+      timeline.forEach(function (t) {
+        if (months.indexOf(t.dtime.slice(0, 7)) >= 0) sum += t.amount;
+      });
+      var left = r.threshold - r.usage_eligible;
+      var date = null, within = false;
+      if (sum > 0 && days > 0) {
+        var need = Math.ceil((left * days) / sum - 1e-9);
+        date = ymdOf(dayNum(ctx.asof.slice(0, 10)) + need);
+        within = date.slice(0, 4) === year;
+      }
+      forecast = {
+        date: date, within_year: within,
+        monthly_avg: Math.floor(sum / months.length + 1e-9),
+        basis_months: months, method: "avg_recent_months", certainty: "assumed"
+      };
+    }
+    return {
+      code: code,
+      to_threshold: Math.max(0, r.threshold - r.usage_eligible),
+      over_threshold: Math.max(0, r.usage_eligible - r.threshold),
+      reached_date: reached,
+      forecast: forecast,
+      base_limit_left: Math.max(0, r.limits.base_limit - r.deduction.base)
+    };
+  }
+
+  // opts(선택, 12-12): { annual_income } — 총급여를 바꿔 다시 계산 (N4)
+  function calcYearEndTax(customer, ctx, opts) {
     try {
       ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
       var ty = taxYear(ctx);
       if (!ty.rules) return err("RULE_UNSUPPORTED", { year: ty.year, file: "TAX_RULES" });
       var yr = ty.rules;
-      var income = customer.profile.annual_income;
+      var income = taxIncome(customer, opts);
       var children = customer.profile.children || 0;
       var usage = emptyUsage();
       var pending = { count: 0, amount: 0 };
       var pendingItems = [];
-      addTaxUsage(usage, pending, normalize(customer, ctx).txns, ty.year, ctx, income, yr, pendingItems);
+      var timeline = [];
+      var used = new Used();
+      addTaxUsage(usage, pending, normalize(customer, ctx).txns, ty.year, ctx, income, yr, pendingItems, timeline);
       pendingItems.sort(byDtime);
       var r = taxCompute(usage, income, children, yr);
+      var stage = taxStage(r, timeline, ctx, used, ty.year);
+      // 세율 가정 절세액 (N5): 예상 소득공제액 × 한계세율(가정). 근거 창에만 보임. 환급액이 아님
+      var mtr = used.add(ctx, "marginal_tax_rate") || 0;
+      var saving = Math.floor(r.deduction.total * mtr + 1e-9);
       var b = [basis("TAX_THRESHOLD", r.threshold, "confirmed", { income: income, rate: yr.threshold_rate })];
       Object.keys(r.raw_by_class).forEach(function (c) {
         if (usage[c]) b.push(basis("TAX_CLASS_SUM", Math.floor(r.raw_by_class[c] + 1e-9), "confirmed", { class: c, amount: usage[c], rate: yr.rates[c] }));
       });
       b.push(basis("TAX_LIMIT", r.deduction.total, "confirmed", { limit: r.limits.base_limit, hit: r.limits.base_hit }));
+      if (stage.reached_date) b.push(basis("TAX_REACHED", stage.reached_date, "confirmed", { threshold: r.threshold }));
+      if (stage.forecast) b.push(basis("TAX_REACH_FORECAST", stage.forecast.date, "assumed", { left: stage.to_threshold, monthly_avg: stage.forecast.monthly_avg, months: stage.forecast.basis_months.length }));
+      b.push(basis("TAX_SAVING", saving, "assumed", { deduction: r.deduction.total, rate: mtr }));
       return {
         ok: true, feature: "tax", persona_id: customer.persona_id, year: ty.year, asof: ctx.asof,
         income: income, children: children,
@@ -1196,8 +1284,11 @@
         limits: r.limits,
         pending: pending,
         pending_items: pendingItems,
+        stage: stage,
+        tax_saving: { confirmed: 0, assumed: saving, rate: mtr },
+        income_source: opts && typeof opts.annual_income === "number" && opts.annual_income > 0 ? "input" : "profile",
         rules_status: yr.status || null,
-        assumptions_used: [],
+        assumptions_used: used.list,
         basis: b,
         warnings: schemaWarnings(ctx)
       };
@@ -1235,7 +1326,7 @@
       var ty = taxYear(ctx);
       if (!ty.rules) return err("RULE_UNSUPPORTED", { year: ty.year, file: "TAX_RULES" });
       var yr = ty.rules;
-      var income = customer.profile.annual_income;
+      var income = taxIncome(customer, opts);
       var children = customer.profile.children || 0;
       var baseUsage = emptyUsage();
       var basePending = { count: 0, amount: 0 };
@@ -1496,8 +1587,13 @@
         var d = amtTotal(b.annual_net) - amtTotal(a.annual_net);
         return d !== 0 ? d : b.annual_net.confirmed - a.annual_net.confirmed;
       });
+      // held(12-12, N6): 고객이 이미 가진 카드인지 (연말정산 "앞으로 이렇게 쓰면"에서 새 카드 발급이 필요한지 구분)
+      var heldCodes = (customer.cards || []).map(function (c) {
+        return c.product_code;
+      });
       okList.forEach(function (r, idx) {
         r.rank = idx + 1;
+        r.held = heldCodes.indexOf(r.product_code) >= 0;
       });
       var failed = ranking.filter(function (r) {
         return !r.ok;

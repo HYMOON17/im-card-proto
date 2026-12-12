@@ -596,6 +596,67 @@
     t.eq("공제액 변화 없음", r.deduction && r.deduction.total, 499000);
   });
 
+  // 6단계 N1~N5 (12-12): 공제 단계·문턱 도달일·도달 예상·기본 한도까지 남은 공제액·세율 가정 절세액·총급여 바꾸기
+  test("rule", "세법", "X7", "공제 단계(N1·N3): 박연말 손 입력은 문턱을 넘은 상태, 넘은 금액 1,352만−1,200만 = 152만, 6/10 신용 결제로 문턱 도달, 기본 한도까지 남은 공제액 300만−49.9만 = 250.1만", function (t) {
+    var r = t.E.calcYearEndTax(parkHand(t), t.ctx());
+    var st = r.stage || {};
+    t.eq("단계", st.code, "over_threshold");
+    t.eq("넘은 금액", st.over_threshold, 1520000);
+    t.eq("남은 문턱", st.to_threshold, 0);
+    t.eq("문턱 도달일(관측)", st.reached_date, "2026-06-10");
+    t.eq("기본 한도까지 남은 공제액", st.base_limit_left, 2501000);
+    t.eq("도달 예상 없음", st.forecast, null);
+  });
+
+  function reachCust(t, juneAmt) {
+    return t.cust([t.card("CR", null, "credit", { issuer: "OTHER" })], [
+      ["CR", "2026-06-10T12:00:00", juneAmt, "한식당 범어점"],
+      ["CR", "2026-09-10T12:00:00", 1000000, "한식당 범어점"],
+      ["CR", "2026-10-10T12:00:00", 1000000, "한식당 범어점"],
+      ["CR", "2026-11-10T12:00:00", 1000000, "한식당 범어점"]
+    ], { annual_income: 48000000, children: 0 });
+  }
+
+  test("rule", "세법", "X8", "도달 예상(N2): 문턱까지 50만 남음, 9~11월 300만/91일 → ceil(50만×91/300만)=16일 → 12/15+16일 = 12/31(올해 안). 남은 금액 100만이면 31일 → 2027-01-15(올해 넘김)", function (t) {
+    var r = t.E.calcYearEndTax(reachCust(t, 8500000), t.ctx());
+    var st = r.stage || {};
+    t.eq("단계", st.code, "before_threshold");
+    t.eq("남은 문턱", st.to_threshold, 500000);
+    t.eq("월평균", st.forecast && st.forecast.monthly_avg, 1000000);
+    t.eq("예상일", st.forecast && st.forecast.date, "2026-12-31");
+    t.eq("올해 안", st.forecast && st.forecast.within_year, true);
+    t.eq("가정", st.forecast && st.forecast.certainty, "assumed");
+    var r2 = t.E.calcYearEndTax(reachCust(t, 8000000), t.ctx());
+    t.eq("예상일(100만 남음)", r2.stage && r2.stage.forecast && r2.stage.forecast.date, "2027-01-15");
+    t.eq("올해 넘김", r2.stage && r2.stage.forecast && r2.stage.forecast.within_year, false);
+  });
+
+  test("rule", "세법", "X9", "기본 한도 도달 단계: 신용 3,500만이면 base_limit_hit, 남은 공제액 0", function (t) {
+    var r = t.E.calcYearEndTax(limitCust(t, false), t.ctx());
+    t.eq("단계", r.stage && r.stage.code, "base_limit_hit");
+    t.eq("남은 공제액", r.stage && r.stage.base_limit_left, 0);
+  });
+
+  test("rule", "세법", "X10", "세율 가정 절세액(N5): 499,000 × 16.5% = 82,335 (가정분). 고객 입력 6.6%면 32,934", function (t) {
+    var r = t.E.calcYearEndTax(parkHand(t), t.ctx());
+    t.eq("절세액", r.tax_saving, { confirmed: 0, assumed: 82335, rate: 0.165 });
+    t.ok("가정값 기록", (r.assumptions_used || []).some(function (u) { return u.key === "marginal_tax_rate"; }), JSON.stringify(r.assumptions_used));
+    var c = parkHand(t);
+    c.profile.inputs = { marginal_tax_rate: 0.066 };
+    t.eq("고객 입력 세율", t.E.calcYearEndTax(c, t.ctx()).tax_saving.assumed, 32934);
+  });
+
+  test("rule", "세법", "X11", "총급여 바꾸기(N4, opts.annual_income): 6,000만이면 문턱 1,500만 → 공제 0, 문턱 전, 시나리오 기준도 0. 입력 객체는 그대로", function (t) {
+    var c = parkHand(t);
+    var r = t.E.calcYearEndTax(c, t.ctx(), { annual_income: 60000000 });
+    t.eq("문턱", r.threshold, 15000000);
+    t.eq("공제액", r.deduction && r.deduction.total, 0);
+    t.eq("단계", r.stage && r.stage.code, "before_threshold");
+    t.eq("총급여 출처", r.income_source, "input");
+    t.eq("시나리오 기준", t.E.taxScenarios(c, t.ctx(), { annual_income: 60000000 }).base_total, 0);
+    t.eq("profile 그대로", c.profile.annual_income, 48000000);
+  });
+
   // ======================================================================
   // 규칙 단위 — P1/P2 카드 8종 (cards.js에 규칙이 생기면 자동 실행)
   // ======================================================================
@@ -773,6 +834,17 @@
       t.eq("건수", items.length, r.pending.count);
       t.eq("금액", items.reduce(function (a, x) { return a + x.amount; }, 0), r.pending.amount);
       t.eq("문턱 통과", r.threshold_passed, true);
+    } },
+    { id: "INT-P3-STAGE", title: "박연말 공제 단계(12-12 N1·N6): 문턱 넘음, 도달일 관측, 체크 유형 추천 1위가 이미 가진 iM A 체크(held)", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p3");
+      var r = t.E.calcYearEndTax(c, t.ctx({ ai: null }));
+      t.eq("단계", r.stage && r.stage.code, "over_threshold");
+      t.ok("도달일 있음", !!(r.stage && r.stage.reached_date), r.stage && r.stage.reached_date);
+      var rec = t.E.recommendCards(c, t.ctx());
+      var g = (rec.groups || []).filter(function (x) { return x.group_id === "check"; })[0];
+      var best = g && (rec.ranking || []).filter(function (x) { return x.product_code === g.best; })[0];
+      t.eq("체크 1위", g && g.best, "IM_A_CHECK");
+      t.eq("이미 가진 카드", best && best.held, true);
     } },
     { id: "INT-P2-OCT-TIER", title: "이소비 9월 고액 소비 → K-패스 신용 10월 60만 구간 (V3 2-4 C)", fn: function (t, cache) {
       t.needRule("IM_KPASS_CREDIT");

@@ -484,6 +484,12 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 - `usage_eligible`(12-08, 3단계 문턱 게이지용): 공제 대상 사용액 합계(제외·미확정 빼고). 화면이 더하지 않도록 엔진이 준다.
 - `threshold_passed`(12-08 보완): `usage_eligible >= threshold`. 화면은 비교하지 않고 이 값으로 "공제 문턱 넘었어요" 배지를 정한다.
 - `pending_items`(12-08 보완): 판단 보류 거래 목록 `[ { approval_id, card_id, dtime, merchant_name, amount, reason_code } ]`(승인일시 순). `reason_code`: `TAX_PAY_TYPE_UNKNOWN`(신용·체크 불명), `TAX_CLASS_UNDETERMINED`(분류표에서 보류). 건수·금액 합은 `pending`과 같다.
+- **6단계 Batch 3 보완(12-12, 선택 필드만 추가라 schema_version `1.0` 유지)**
+  - `calcYearEndTax(customer, ctx, opts)`·`taxScenarios(customer, ctx, opts)`의 `opts.annual_income`(선택, N4 총급여 슬라이더): 양의 정수면 profile 대신 이 총급여로 계산. 결과 `income_source`: `profile` / `input`.
+  - `stage`: `{ code, to_threshold, over_threshold, reached_date, forecast, base_limit_left }`. `code`: `before_threshold`(문턱 전) / `over_threshold`(문턱 넘음) / `base_limit_hit`(기본 한도 도달). `reached_date`: 공제 대상 사용액 누적이 문턱을 처음 넘은 날(관측, `YYYY-MM-DD`). `forecast`(문턱 전일 때만): `{ date, within_year, monthly_avg, basis_months, method: "avg_recent_months", certainty: "assumed" }` — 기준월을 뺀 최근 `tax_reach_avg_months`개월 일평균으로 남은 금액을 채우는 날. `base_limit_left`: 기본 한도 − 기본 공제액(공제액 기준).
+  - `tax_saving`: `{ confirmed: 0, assumed, rate }` = 예상 소득공제액 × `marginal_tax_rate`(가정, 버림). 근거 창에만 표시, 환급액 아님.
+  - `assumptions_used`에 `marginal_tax_rate`(+ 문턱 전이면 `tax_reach_avg_months`). 근거 코드 `TAX_REACHED`, `TAX_REACH_FORECAST`, `TAX_SAVING` 추가.
+  - `recommendCards` ranking 항목 `held`(boolean): 고객이 이미 가진 상품인지(S3-1 "앞으로 이렇게 쓰면" 추천 체크카드 배지).
 - `taxScenarios(customer, ctx, opts)`의 `opts.remaining_amount`(선택, 12-08 보완, S3-2 슬라이더): 각 시나리오의 결제 합계를 이 금액으로 비례 조정한다(가맹점 구성 유지, 거래별 버림 후 남는 원은 마지막 거래에). 없으면 `Customer.scenarios` 그대로. 결과에 `remaining_amount`(없으면 null)를 함께 돌려준다.
 - 공제 분류 우선순위: `EXCLUDED`·`UNDETERMINED` → `MARKET`·`TRANSIT`·`CULTURE` → 결제수단(신용/체크)별 일반.
 - `TaxScenarioResult`: `{ ok, feature: "tax_scenarios", base_total, remaining_amount, scenarios: [ { scenario_id, deduction_total, delta_vs_base, delta_vs_first, usage_added } ] }`. 시나리오 소비는 `Customer.scenarios`에서만 가져온다.

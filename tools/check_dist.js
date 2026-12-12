@@ -113,10 +113,17 @@ const url = "file://" + file;
   // 박연말: 슬라이더 + 계산 기준
   await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p3"]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]');
   await click('button[data-s3="scenario"]');
-  await pg.$eval("#s3slider", (el) => { el.value = 1500000; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  // 총급여 슬라이더 (6단계 N4): 6,000만이면 문턱 전 → 단계 줄이 바뀌어야 함
+  await pg.$eval("#s3slider", (el) => { el.value = 60000000; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await pg.waitForTimeout(200); clicks++;
-  await check("S3-2 슬라이더");
+  await check("S3-2 총급여 슬라이더");
+  if (!/남았어요/.test(await pg.$eval("#s3stage", (el) => el.innerText))) errs.push("S3-2 총급여 6,000만에서 '남았어요' 단계 줄이 안 보임");
+  await click('button[data-s3income="reset"]');
   await click("button[data-back]");
+  // 앞으로 이렇게 쓰면: 추천 체크카드 → S2-3 → 뒤로 → 연말정산 (N6)
+  await click('#main button[data-s2][data-from="tax"]'); await check("S3-1 → S2-3 추천 체크카드");
+  await click("button[data-back]");
+  if (!(await pg.$('button[data-sheet="taxbasis"]'))) errs.push("S2-3에서 뒤로 가면 연말정산으로 돌아와야 함");
   await click('button[data-sheet="taxbasis"]'); await check("S3-3"); await closeSheet();
   const pend = await pg.$('button[data-sheet="taxpending"]');
   if (pend) { await pend.click(); clicks++; await pg.waitForTimeout(300); await check("S3-1 판단 보류"); await closeSheet(); }
@@ -129,7 +136,7 @@ const url = "file://" + file;
     for (const w of [360, 390]) {
       const p = await newPage(w, 2);
       for (const [q, name] of [["?p=p1&tab=home", "H-home"], ["?p=p1&tab=my&s1=detail&card=C002", "S1-2"], ["?p=p2&tab=product", "H-product"],
-        ["?p=p2&tab=rec", "S2-2"], ["?p=p2&tab=rec&all=1", "S2-2_all"], ["?p=p2&s2=IM_TRAVEL", "S2-3"], ["?p=p3&tab=tax", "S3-1"]]) {
+        ["?p=p2&tab=rec", "S2-2"], ["?p=p2&tab=rec&all=1", "S2-2_all"], ["?p=p2&s2=IM_TRAVEL", "S2-3"], ["?p=p3&tab=tax", "S3-1"], ["?p=p3&s3=scenario", "S3-2"]]) {
         await p.goto(url + q);
         await p.waitForTimeout(450);
         // 가로로 넘치는 요소(글자 잘림 후보): 자기 상자보다 내용이 넓은데 말줄임(ellipsis)이 아닌 것
