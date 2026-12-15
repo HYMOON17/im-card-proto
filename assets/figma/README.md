@@ -43,3 +43,18 @@
 ## 사용
 
 `tools/build.py`가 이 폴더의 SVG를 전달본 HTML 안에 넣는다(Batch 2에서 연결). 외부 주소로 불러오지 않는다.
+
+## 12-15 추가: .fig에서 뽑은 페이지 (Screens v2 등)
+
+`node tools/fig_extract.js "<파일>.fig" [--png <섹션 PNG 폴더>]`로 만든다. 손으로 고치지 않는다(다시 뽑으면 덮어씀).
+
+| 폴더 | 피그마 페이지 |
+|---|---|
+| [screens_v2/](screens_v2/README.md) | Screens v2 (12.14 기준 화면) — 지금 반영 기준 |
+| [flowchart_ia/](flowchart_ia/README.md) | 플로우차트 및 IA (그림은 실제 앱 캡처라 안 올림, 글·연결만) |
+| [screens_prototype_1208/](screens_prototype_1208/README.md) | Screens – Prototype (12.08 버전) |
+| [video_page1/](video_page1/README.md) | 힉스필드 영상 page1 |
+| [updates/](updates/README.md) | Updates |
+| [images/](images/) | 원본 그림 (페이지별) |
+
+뽑은 기록: [extract_log.md](extract_log.md). 어느 자료가 구버전인지는 나중에 `status.md`로 정한다.

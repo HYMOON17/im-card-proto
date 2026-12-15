@@ -1,0 +1,1724 @@
+[
+ {
+  "screen": "B1 정보 제공 동의",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B1 정보 제공 동의",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1 정보 제공 동의",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B1 정보 제공 동의",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1 정보 제공 동의",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1 정보 제공 동의",
+  "layer": "Icon/Chevron Right",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1 정보 제공 동의",
+  "layer": "Icon/Chevron Right",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1 정보 제공 동의",
+  "layer": "Secondary Button (Button/Bottom CTA 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-2 직접 입력"
+ },
+ {
+  "screen": "B1 정보 제공 동의",
+  "layer": "Primary Button (Button/Bottom CTA 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-1 소득 유형 확인"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Info",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기준금액 안내"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Chip 근로소득",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-2 직접 입력"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Banner 체크카드 둘러보기",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "A2 내 소비에 맞는 카드"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Row 개인형 IRP",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "Row 주택청약종합저축",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B2 연말정산 · 기준금액 전",
+  "layer": "안내사항",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 안내사항"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Info",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기준금액 안내"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Chip 근로소득",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-2 직접 입력"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "추가 · 남은 12월 배너",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B4 남은 12월 결제"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Frame",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B4 남은 12월 결제"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Frame",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 분류 못한 결제"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Row 개인형 IRP",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Row 주택청약종합저축",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "안내사항",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 안내사항"
+ },
+ {
+  "screen": "B4 남은 12월 결제",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B4 남은 12월 결제",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B4 남은 12월 결제",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B4 남은 12월 결제",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B4 남은 12월 결제",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B4 남은 12월 결제",
+  "layer": "Textinput/Select Box",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 결제 금액 선택"
+ },
+ {
+  "screen": "B4 남은 12월 결제",
+  "layer": "Icon (Textinput/Select Box 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 결제 금액 선택"
+ },
+ {
+  "screen": "B4 남은 12월 결제",
+  "layer": "Secondary Button (Button/Bottom CTA 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "A2 내 소비에 맞는 카드"
+ },
+ {
+  "screen": "B4 남은 12월 결제",
+  "layer": "Primary Button (Button/Bottom CTA 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B1-1 소득 유형 확인",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B1-1 소득 유형 확인",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1 소득 유형 확인",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B1-1 소득 유형 확인",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1 소득 유형 확인",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1 소득 유형 확인",
+  "layer": "Option 사업소득자",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-1b 사업소득자 안내"
+ },
+ {
+  "screen": "B1-1 소득 유형 확인",
+  "layer": "Option 근로 + 사업소득",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-1a 근로 + 사업소득 선택"
+ },
+ {
+  "screen": "B1-1 소득 유형 확인",
+  "layer": "Primary Button (Button/Bottom CTA 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B3 연말정산 · 기준금액 넘은 뒤"
+ },
+ {
+  "screen": "B1-1a 근로 + 사업소득 선택",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B1-1a 근로 + 사업소득 선택",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1a 근로 + 사업소득 선택",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B1-1a 근로 + 사업소득 선택",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1a 근로 + 사업소득 선택",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1a 근로 + 사업소득 선택",
+  "layer": "Option 근로소득자",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-1 소득 유형 확인"
+ },
+ {
+  "screen": "B1-1a 근로 + 사업소득 선택",
+  "layer": "Option 사업소득자",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-1b 사업소득자 안내"
+ },
+ {
+  "screen": "B1-1a 근로 + 사업소득 선택",
+  "layer": "Primary Button (Button/Bottom CTA 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B3 연말정산 · 기준금액 넘은 뒤"
+ },
+ {
+  "screen": "B1-1b 사업소득자 안내",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B1-1b 사업소득자 안내",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1b 사업소득자 안내",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B1-1b 사업소득자 안내",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1b 사업소득자 안내",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1b 사업소득자 안내",
+  "layer": "Row 사업용 카드",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-1b 사업소득자 안내",
+  "layer": "Link 근로소득도 있어요",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-1a 근로 + 사업소득 선택"
+ },
+ {
+  "screen": "B1-1b 사업소득자 안내",
+  "layer": "Secondary Button (Button/Bottom CTA 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B1-1b 사업소득자 안내",
+  "layer": "Primary Button (Button/Bottom CTA 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B1-2 직접 입력",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B1-2 직접 입력",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-2 직접 입력",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B1-2 직접 입력",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-2 직접 입력",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B1-2 직접 입력",
+  "layer": "Option 사업소득자",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-1b 사업소득자 안내"
+ },
+ {
+  "screen": "B1-2 직접 입력",
+  "layer": "Option 근로 + 사업소득",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-1a 근로 + 사업소득 선택"
+ },
+ {
+  "screen": "B1-2 직접 입력",
+  "layer": "Primary Button (Button/Bottom CTA 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B2 연말정산 · 기준금액 전"
+ },
+ {
+  "screen": "시트 · 기준금액 안내",
+  "layer": "Dim (닫기)",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 기준금액 안내",
+  "layer": "Close",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 기준금액 안내",
+  "layer": "Button 닫기",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 안내사항",
+  "layer": "Dim (닫기)",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 안내사항",
+  "layer": "Close",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 안내사항",
+  "layer": "Button 닫기",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 분류 못한 결제",
+  "layer": "Dim (닫기)",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 분류 못한 결제",
+  "layer": "Close",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 분류 못한 결제",
+  "layer": "Button 닫기",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 결제 금액 선택",
+  "layer": "Dim (닫기)",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 결제 금액 선택",
+  "layer": "Close",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 결제 금액 선택",
+  "layer": "Amount 300,000원",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 결제 금액 선택",
+  "layer": "Amount 600,000원",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 결제 금액 선택",
+  "layer": "Amount 900,000원",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "B2-s 연말정산 · 기준금액 전 (심플)",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B2-s 연말정산 · 기준금액 전 (심플)",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B2-s 연말정산 · 기준금액 전 (심플)",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B2-s 연말정산 · 기준금액 전 (심플)",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B2-s 연말정산 · 기준금액 전 (심플)",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B2-s 연말정산 · 기준금액 전 (심플)",
+  "layer": "Row 올해 카드 사용금액",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B2 연말정산 · 기준금액 전"
+ },
+ {
+  "screen": "B2-s 연말정산 · 기준금액 전 (심플)",
+  "layer": "Button 내 소비에 맞는 카드 보기",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "A1 AI 소비 분석 중"
+ },
+ {
+  "screen": "B3-s 연말정산 · 기준금액 넘은 뒤 (심플)",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "B3-s 연말정산 · 기준금액 넘은 뒤 (심플)",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B3-s 연말정산 · 기준금액 넘은 뒤 (심플)",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "B3-s 연말정산 · 기준금액 넘은 뒤 (심플)",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B3-s 연말정산 · 기준금액 넘은 뒤 (심플)",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "B3-s 연말정산 · 기준금액 넘은 뒤 (심플)",
+  "layer": "체크카드 제안",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B4 남은 12월 결제"
+ },
+ {
+  "screen": "B3-s 연말정산 · 기준금액 넘은 뒤 (심플)",
+  "layer": "Row 올해 카드 사용금액",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B3 연말정산 · 기준금액 넘은 뒤"
+ },
+ {
+  "screen": "B3-s 연말정산 · 기준금액 넘은 뒤 (심플)",
+  "layer": "Button 결제 비교해 보기",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B4 남은 12월 결제"
+ },
+ {
+  "screen": "C1 내 카드 실적",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "C1 내 카드 실적",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1 내 카드 실적",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "C1 내 카드 실적",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1 내 카드 실적",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1 내 카드 실적",
+  "layer": "Card Block",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "C2 카드 실적 상세"
+ },
+ {
+  "screen": "C1 내 카드 실적",
+  "layer": "Card Block",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "C2 카드 실적 상세"
+ },
+ {
+  "screen": "C2 카드 실적 상세",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "C2 카드 실적 상세",
+  "layer": "Icon/Chevron Down (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C2 카드 실적 상세",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "C2 카드 실적 상세",
+  "layer": "Icon/Heart (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C2 카드 실적 상세",
+  "layer": "List/Cell",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 실적에서 빠진 결제"
+ },
+ {
+  "screen": "C2 카드 실적 상세",
+  "layer": "List/Cell",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 혜택 영역별 한도"
+ },
+ {
+  "screen": "C2 카드 실적 상세",
+  "layer": "Link Row",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "A2 내 소비에 맞는 카드"
+ },
+ {
+  "screen": "시트 · 실적에서 빠진 결제",
+  "layer": "Dim (닫기)",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 실적에서 빠진 결제",
+  "layer": "Close",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 실적에서 빠진 결제",
+  "layer": "Button 닫기",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 혜택 영역별 한도",
+  "layer": "Dim (닫기)",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 혜택 영역별 한도",
+  "layer": "Close",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 혜택 영역별 한도",
+  "layer": "Button 닫기",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=K-Pass, Layout=Horizontal, Side=Flip to Back"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드",
+  "layer": "Row iM K-패스 카드",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "C2 카드 실적 상세"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=A Check, Layout=Horizontal, Side=Flip to Back"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드",
+  "layer": "Row iM A 체크카드",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=K-Pass, Layout=Vertical, Side=Flip to Back"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드",
+  "layer": "Row iM K-패스 카드",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "C2 카드 실적 상세"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=A Check, Layout=Vertical, Side=Flip to Back"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드",
+  "layer": "Row iM A 체크카드",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=K-Pass, Layout=Horizontal, Side=Flip to Front"
+ },
+ {
+  "screen": "C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=A Check, Layout=Horizontal, Side=Flip to Back"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=K-Pass, Layout=Vertical, Side=Flip to Front"
+ },
+ {
+  "screen": "C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=A Check, Layout=Vertical, Side=Flip to Back"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=K-Pass, Layout=Vertical, Side=Flip to Back"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Row iM K-패스 카드",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "C2 카드 실적 상세"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Card/Flip Card",
+  "trig": "누르기",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Card=A Check, Layout=Vertical, Side=Flip to Back"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Row iM A 체크카드",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "C1-c 내 카드 실적 · 심플",
+  "layer": "Button K-패스 실적 자세히",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "C2 카드 실적 상세"
+ },
+ {
+  "screen": "Loading/AI Analysis Hero",
+  "layer": "Step=1",
+  "trig": "자동(0.01초 뒤)",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Step=2"
+ },
+ {
+  "screen": "Loading/AI Analysis Hero",
+  "layer": "Step=2",
+  "trig": "자동(0.01초 뒤)",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Step=3"
+ },
+ {
+  "screen": "Loading/AI Analysis Hero",
+  "layer": "Step=3",
+  "trig": "자동(0.01초 뒤)",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Step=4"
+ },
+ {
+  "screen": "Loading/AI Analysis Hero",
+  "layer": "Step=4",
+  "trig": "자동(0.01초 뒤)",
+  "act": "모양 바꾸기(변형)",
+  "dest": "Step=1"
+ },
+ {
+  "screen": "A1 로딩 · 프로토타입 재생용",
+  "layer": "A1 로딩 · 프로토타입 재생용",
+  "trig": "자동(3.5초 뒤)",
+  "act": "화면 이동",
+  "dest": "A2 내 소비에 맞는 카드"
+ },
+ {
+  "screen": "A1 AI 소비 분석 중",
+  "layer": "A1 AI 소비 분석 중",
+  "trig": "자동(3.5초 뒤)",
+  "act": "화면 이동",
+  "dest": "A2 내 소비에 맞는 카드"
+ },
+ {
+  "screen": "A1 AI 소비 분석 중",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "A1 AI 소비 분석 중",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "A2 내 소비에 맞는 카드",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "A2 내 소비에 맞는 카드",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "A2 내 소비에 맞는 카드",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "A2 내 소비에 맞는 카드",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "A2 내 소비에 맞는 카드",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "A2 내 소비에 맞는 카드",
+  "layer": "Recommend Card",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "A3 추천 카드 상세"
+ },
+ {
+  "screen": "A2 내 소비에 맞는 카드",
+  "layer": "Recommend Card",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "A3 추천 카드 상세"
+ },
+ {
+  "screen": "A2 내 소비에 맞는 카드",
+  "layer": "More Cards",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H2 카드 상품몰"
+ },
+ {
+  "screen": "A3 추천 카드 상세",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "A3 추천 카드 상세",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "A3 추천 카드 상세",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "A3 추천 카드 상세",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "A3 추천 카드 상세",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "A3 추천 카드 상세",
+  "layer": "List/Cell",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 혜택 자세히 보기"
+ },
+ {
+  "screen": "A3 추천 카드 상세",
+  "layer": "추가 · 계산 근거",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 예상 혜택 계산"
+ },
+ {
+  "screen": "A3 추천 카드 상세",
+  "layer": "Button/Bottom CTA",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "시트 · 혜택 자세히 보기",
+  "layer": "Dim (닫기)",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 혜택 자세히 보기",
+  "layer": "Close",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 혜택 자세히 보기",
+  "layer": "Button 상품설명서",
+  "trig": "누르기",
+  "act": "창 바꾸기",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "시트 · 혜택 자세히 보기",
+  "layer": "Button 닫기",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 예상 혜택 계산",
+  "layer": "Dim (닫기)",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 예상 혜택 계산",
+  "layer": "Close",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 예상 혜택 계산",
+  "layer": "Button 닫기",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Account",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Icon/Settings",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Tile 전체계좌조회하기",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Tile 거래내역조회하기",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Tile 모임라운지입장하기",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Tile 투자라운지입장하기",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Entry 카드 실적",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "C1 내 카드 실적"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Banner 연말정산",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1 정보 제공 동의"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Row ETF한눈에",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Row 햇살론통합조회",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Row 아이 맞춤 상품",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Row 사장님이라면",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Row 금리인하 자동신청",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Tab / 상품 (Navigation/Bottom Navigation 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H1 상품 탭"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Tab / 혜택 (Navigation/Bottom Navigation 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H0 iM뱅크 홈",
+  "layer": "Tab / 전체 (Navigation/Bottom Navigation 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Back",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Icon/Chevron Down",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Home",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Icon/Chatbot",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Icon/Heart",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Promo Card iM A 체크카드",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "A3 추천 카드 상세"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Button 내게 맞는 혜택 찾기",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "A1 AI 소비 분석 중"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Tab 신용카드",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Tab 체크카드",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Tab 프리미엄",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Card Row ZENITH 카드",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "Card Row iM 트래블 카드",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H2 카드 상품몰",
+  "layer": "FAB 비교하기",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Icon/Search",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Icon/Heart",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item 입출금",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item 예적금",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item 외환",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item 대출",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item 카드",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H2 카드 상품몰"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item 투자",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item 사업자",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item 보험/노란우산",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item 우리아이",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Item iM금융상품",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Chip",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Promo 내 집 마련",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Tab / 홈 (Navigation/Bottom Navigation 안)",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Tab / 혜택 (Navigation/Bottom Navigation 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "H1 상품 탭",
+  "layer": "Tab / 전체 (Navigation/Bottom Navigation 안)",
+  "trig": "누르기",
+  "act": "아래에서 올라오는 창(시트)",
+  "dest": "시트 · 기존 화면"
+ },
+ {
+  "screen": "시트 · 기존 화면",
+  "layer": "Dim (닫기)",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 기존 화면",
+  "layer": "Close",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "시트 · 기존 화면",
+  "layer": "Button 닫기",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ }
+]
