@@ -590,7 +590,8 @@ nav.tabs button.off { opacity: .6; }
     toast_ms: 2400,
     loading_step_ms: 750,     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 (12-14 피드백, 보여주기용. 계산은 이미 끝나 있음)
     start: { p1: "home", p2: "rec", p3: "home" }, // 고객별 시작 화면 (step5_plan 1장)
-    hero_chip_top: 2,         // A3 카드 이름 아래 혜택 영역 칩 수 (피그마 A3)
+    hero_chip_top: 2,
+    remain_options: [300000, 600000, 900000], // B4 남은 12월 결제할 금액 고르기 (피그마 시트, 보여주기용 선택지)         // A3 카드 이름 아래 혜택 영역 칩 수 (피그마 A3)
     rec_spend_top: 3,         // A2 한 달 평균 소비 블록에 따로 보이는 업종 수 (피그마 A2: 3개 + 기타)
     rec_cat_top: 3            // S2-3 업종별 예상 혜택 기본으로 보이는 업종 수 (S2-f)
   };
@@ -1567,8 +1568,14 @@ nav.tabs button.off { opacity: .6; }
     return renderS3Simple();
   }
   function taxOpts() { return state.s3.income === null ? undefined : { annual_income: state.s3.income }; }
+  // 남은 12월 시나리오 옵션: 총급여 + 결제할 금액(피그마 B4 선택, 엔진 opts.remaining_amount)
+  function scenarioOpts() {
+    var o = taxOpts() || {};
+    if (state.s3.remain !== undefined && state.s3.remain !== null) o.remaining_amount = state.s3.remain;
+    return Object.keys(o).length ? o : undefined;
+  }
   function taxNow() { return call("calcYearEndTax", [customer(state.pid), ctx(), taxOpts()], "tax") || {}; }
-  function scenariosNow() { return call("taxScenarios", [customer(state.pid), ctx(), taxOpts()], "tax_scenarios") || {}; }
+  function scenariosNow() { return call("taxScenarios", [customer(state.pid), ctx(), scenarioOpts()], "tax_scenarios") || {}; }
   function scenarioDelta(s) { var sc = (s && s.scenarios) || []; return sc[1] ? sc[1].delta_vs_first : null; }
   function mdText(ymd) { return ymd ? Number(ymd.slice(5, 7)) + "월 " + Number(ymd.slice(8, 10)) + "일" : ""; }
 
@@ -1763,6 +1770,7 @@ nav.tabs button.off { opacity: .6; }
   }
 
   // S3-2 남은 12월 시나리오: 결론 + 2열 막대 + 총급여 슬라이더(N4, 입력만 넘김)
+  // 피그마 B4: 가운데 결론(소득공제 +○, 줄어드는 세금 약 ○) + 2열 막대 + 결제할 금액 선택 상자(시트)
   function scenarioBlock() {
     var s = scenariosNow();
     var sc = s.scenarios || [];
@@ -1774,9 +1782,19 @@ nav.tabs button.off { opacity: .6; }
       return '<div class="col' + (hi ? " hi" : "") + '"><div class="t-body b num">' + esc(won(x.deduction_total)) + '</div><div class="col-bar"><span style="height:' + pct(x.deduction_total, max) + '%"></span></div><div class="t-caption">' + esc(label) + "</div></div>";
     }
     var A0 = A.usage_added || {};
-    return '<div class="headline"><div class="t-title">' + esc(t("s3_2.headline")) + '</div><div class="t-amount ' + (d >= 0 ? "c-primary" : "c-neg") + '">' + esc(won(d, true)) + "</div></div>" +
-      '<div class="panel"><div class="cols">' + col(A, t("s3_2.keep"), false) + (B ? col(B, t("s3_2.switch"), true) : "") + "</div>" +
-      '<div class="t-caption" style="margin-top:var(--sp-8)">' + esc(t("s3_2.base_note", { amount: A0.credit || A0.check || 0 })) + "</div></div>";
+    var amt = A0.credit || A0.check || 0;
+    var save = B && B.tax_saving_vs_first ? amtTotal(B.tax_saving_vs_first) : 0;
+    return '<div class="b4-head"><div class="b4-1">' + esc(t("s3_2.headline")) + '</div><div class="b4-2' + (d >= 0 ? "" : " c-neg") + '">' + esc(t("s3_2.ded_delta", { amount: (d > 0 ? "+" : "") + man(d) })) + "</div>" +
+      (save > 0 ? '<div class="b4-3">' + esc(t("s3_2.tax_less", { amount: man(save) })) + "</div>" : "") + "</div>" +
+      '<div class="b4-cols"><div class="cols">' + col(A, t("s3_2.keep"), false) + (B ? col(B, t("s3_2.switch"), true) : "") + "</div></div>" +
+      '<button class="b4-select" data-sheet="remain"><span class="li-main"><span class="b4-sl">' + esc(t("s3_2.remain_label", { month: Number(DEMO.asof.slice(5, 7)) })) + '</span><span class="b4-sv">' + esc(won(amt)) + '</span></span><span class="chev">' + ICON.chevronDown + "</span></button>";
+  }
+  // 시트: 남은 12월에 결제할 금액 (피그마 시트 · 결제 금액 선택). 고르면 엔진에 remaining_amount로 넘김
+  function openRemain() {
+    var A = (scenariosNow().scenarios || [])[0] || {};
+    var A0 = A.usage_added || {}, cur = A0.credit || A0.check || 0;
+    showSheet(sheetHeadX(t("s3_2.remain_label", { month: Number(DEMO.asof.slice(5, 7)) }), t("s3_2.remain_sub", { month: Number(DEMO.asof.slice(5, 7)) })) +
+      DEMO.remain_options.map(function (v) { return '<button class="b4-opt' + (v === cur ? " on" : "") + '" data-remain="' + v + '"><span>' + esc(won(v)) + "</span>" + (v === cur ? ICON.check : "") + "</button>"; }).join(""));
   }
   function incomeStageLine() {
     var r = taxNow(), yr = taxYearRules(r) || {}, st = r.stage || {};
@@ -1794,7 +1812,8 @@ nav.tabs button.off { opacity: .6; }
       '<div class="t-caption" style="margin-top:var(--sp-4)">' + esc(t("s3_2.income_note")) + "</div>" +
       '<button id="s3reset" class="link-ic" data-s3income="reset"' + (state.s3.income === null ? " hidden" : "") + ">" + esc(t("s3_2.income_reset")) + "</button></div>";
     out += '<div class="footnote t-caption"><span>' + esc(t("s3_3.persona_assumption")) + "</span></div>";
-    return { html: out, title: t("s3_2.app_title") };
+    var cta = '<div class="b4-cta"><button class="btn-secondary" data-goto="cards" data-ckind="check">' + esc(t("s3_2.other_check")) + '</button><button class="btn-primary" data-back="1">' + esc(t("s3_2.ok")) + "</button></div>";
+    return { html: out, title: t("s3_2.app_title"), hideTitle: true, bg: "white", cta: cta };
   }
   function onSlider(v) {
     state.s3.income = v;
@@ -2023,6 +2042,8 @@ nav.tabs button.off { opacity: .6; }
     if (d.sheet === "caps") return openCaps();
     if (d.sheet === "cardben") return openCardBen();
     if (d.sheet === "cardcalc") return openCardCalc();
+    if (d.sheet === "remain") return openRemain();
+    if (d.remain) { state.s3.remain = Number(d.remain); BASIS = {}; closeSheet(); document.getElementById("s3block").innerHTML = scenarioBlock(); return; }
     if (d.sheet === "alerts") { if (state.menu) { state.menu = false; renderMenu(); } return openAlerts(); }
     if (d.alert !== undefined) return goAlert(d.alert);
     if (d.menu) { state.menu = !menuWasOpen; return renderMenu(); }
@@ -2044,7 +2065,7 @@ nav.tabs button.off { opacity: .6; }
     if (d.pid) { state.pid = d.pid; resetPersona(); state.tab = DEMO.start[d.pid] || "home"; scrollTop = true; }
     else if (d.tab) { state.tab = d.tab; state.s1.view = "list"; state.s2.view = "list"; state.s3.view = "main"; scrollTop = true; }
     else if (d.goto === "tax" && !state.s3.consented) { state.tab = "tax"; state.s3.view = "consent"; state.nav = "push"; scrollTop = true; }
-    else if (d.goto) { if (d.goto === "cards") state.cardsFrom = state.tab === "cards" ? state.cardsFrom : state.tab; state.tab = d.goto === "rec_all" ? "rec" : d.goto; state.s1.view = "list"; state.s2.view = "list"; state.s2.all = d.goto === "rec_all"; state.s3.view = "main"; state.nav = "push"; scrollTop = true; }
+    else if (d.goto) { if (d.goto === "cards") state.cardsFrom = state.tab === "cards" ? state.cardsFrom : state.tab; state.tab = d.goto === "rec_all" ? "rec" : d.goto; state.s1.view = "list"; state.s2.view = "list"; state.s2.all = d.goto === "rec_all"; state.s3.view = "main"; if (d.ckind) state.cards.kind = d.ckind; state.nav = "push"; scrollTop = true; }
     else if (d.more === "all") { state.s2.all = !state.s2.all; }
     else if (d.more === "cat") { state.s2.moreCat = !state.s2.moreCat; }
     else if (d.back) { readForm(); goBack(); scrollTop = true; }

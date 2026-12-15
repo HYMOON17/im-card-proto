@@ -211,3 +211,20 @@
 .b3-notice { margin: 16px calc(-1 * var(--screen-pad)) 8px; width: calc(100% + 2 * var(--screen-pad)); }
 .b3-notice .row-ic { display: inline-flex; align-items: center; gap: 8px; font-weight: var(--fw-bold); }
 .b3-notice .row-ic svg { width: 20px; height: 20px; }
+/* 피그마 B4 남은 12월 결제 (12-16) */
+.b4-head { text-align: center; padding-top: 24px; }
+.b4-1 { font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b4-2 { font-size: 28px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--primary-normal); }
+.b4-3 { font-size: 15px; color: var(--label-alternative); margin-top: 2px; }
+.b4-cols { margin-top: 24px; }
+.b4-cols .col .col-bar span { background: #F0F1F2; }
+.b4-cols .col.hi .col-bar span { background: #00C4A7; }
+.b4-select { display: flex; align-items: center; width: 100%; margin-top: 20px; padding: 16px 18px; border: 1px solid var(--line-normal-neutral); border-radius: 16px; background: #fff; text-align: left; font-family: inherit; cursor: pointer; }
+.b4-sl { display: block; font-size: 13px; color: var(--label-alternative); }
+.b4-sv { display: block; font-size: 20px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b4-opt { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line-normal-neutral); border-radius: 14px; background: #fff; font-family: inherit; font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; }
+.b4-opt.on { border-color: var(--primary-normal); background: #DFF2EC; }
+.b4-opt svg { width: 20px; height: 20px; }
+.b4-cta { display: flex; gap: 8px; }
+.b4-cta > button { flex: 1; }
+.b4-cta .btn-secondary { flex: 0 0 45%; }
