@@ -4,4 +4,4 @@
 
 - 전달본: `python tools/build.py`가 이 폴더의 PNG를 base64로 넣는다. 파일만 두면 된다.
 - 개발 중 `index.html`에서 보려면 `ui/card_faces.js`의 해당 카드 `"image"`에 `"assets/cards/<product_code>.png"`를 적는다.
-- 실제 은행·카드사 로고나 실물 카드 디자인 이미지는 넣지 않는다.
+- 12-15(12-14 멘토 피드백): `docs/source/` 상품안내서의 실제 카드 앞면 그림을 잘라 넣었다(세로 300×476). iM뱅크 의뢰 프로젝트라 결과물 권리가 iM뱅크로 간다(형석 확인). 안내서에 앞면이 없는 똑디·모두의그린은 CSS 자리표시. ZENITH는 Classic 그림.
