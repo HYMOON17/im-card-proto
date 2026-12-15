@@ -157,6 +157,24 @@ svg { display: block; }
 .h0-now-row .b { font-weight: var(--fw-bold); color: var(--label-strong); }
 .h0-now-row .chev { margin-left: auto; color: var(--label-strong); }
 
+/* C1 내 카드 실적 (7단계 V2, 피그마 C1) */
+.bg-alt #main, .bg-alt .screen { background: var(--background-normal-alternative); } /* 피그마 C1: 회색 바탕 위 흰 카드 블록 */
+.c1-head { display: flex; justify-content: space-between; align-items: baseline; margin: var(--sp-32) 0 var(--sp-16); }
+.c1-title { font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); }
+.c1-card { display: block; width: 100%; border: 0; text-align: left; cursor: pointer; background: var(--background-elevated-normal); border-radius: 20px; padding: 20px; margin-bottom: 12px; }
+.c1-top { display: flex; align-items: center; gap: 12px; }
+.c1-top .li-main { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.c1-name { font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.c1-top .chev { margin-left: auto; color: var(--label-strong); }
+.c1-line { display: flex; justify-content: space-between; margin-top: 20px; font-size: 15px; line-height: 1.5; color: var(--label-strong); }
+.muted2 { color: var(--label-alternative); }
+.bgauge { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--fill-strong, #E5E8E8); margin: 12px 0 4px; }
+.bg-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--primary-normal); animation: grow var(--t-slow) ease-out; }
+.bgauge.warn .bg-fill { background: var(--status-cautionary); }
+.bg-target { position: absolute; right: 0; top: -4px; bottom: -4px; width: 3px; border-radius: 1px; background: var(--label-strong); }
+.bg-fc { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 1px; background: var(--status-cautionary); transform: translateX(-1px); }
+.c1-foot { display: block; margin-top: 16px; font-size: 15px; line-height: 1.5; color: var(--label-alternative); }
+
 /* Top App Bar (피그마 6 Navigation › Top App Bar, 56) */
 .appbar { display: flex; align-items: center; gap: var(--sp-4); min-height: 56px; padding: 0 var(--sp-12); background: var(--tone-bg); }
 .appbar-title { font-size: var(--fs-heading); line-height: var(--lh-heading); font-weight: var(--fw-medium); letter-spacing: var(--ls-snug); color: var(--label-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -742,7 +760,7 @@ nav.tabs button.off { opacity: .6; }
     var top = document.getElementById("top");
     if (detailTitle !== null) {
       // 상단 바: 뒤로 + 제목 + 오른쪽 아이콘 4개(챗봇·홈·검색·메뉴). 홈만 동작, 나머지는 "시연 범위 밖"
-      top.innerHTML = '<div class="appbar"><button class="icon-btn" data-back="1" aria-label="' + esc(t("common.back_label")) + '">' + ICON.back + '</button><div class="appbar-title">' + esc(detailTitle) + "</div>" +
+      top.innerHTML = '<div class="appbar"><button class="icon-btn" data-back="1" aria-label="' + esc(t("common.back_label")) + '">' + ICON.back + '</button><div class="appbar-title">' + (state.hideTitle ? "" : esc(detailTitle)) + "</div>" + // 피그마 iM Header Sub: 제목은 본문 큰 글씨 (D-1)
         '<div class="appbar-right">' +
         '<button class="icon-btn sm off" data-off="1" aria-label="' + esc(t("app.icon_chatbot")) + '">' + ICON.chat + "</button>" +
         '<button class="icon-btn sm" data-tab="home" aria-label="' + esc(t("app.icon_home")) + '">' + ICON.home + "</button>" +
@@ -788,7 +806,8 @@ nav.tabs button.off { opacity: .6; }
     var view = state.tab === "home" ? renderHome() : state.tab === "product" ? renderProduct() : state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : state.tab === "spend" ? renderSpend() : state.tab === "cards" ? renderCards() : renderTax();
     if (typeof view === "string") view = { html: view };
     // 두 가지 톤 (Overview 원칙 ②): 실적·연말정산 = 분석 톤, 그 밖(홈·상품·추천·카드 상세) = 기본 톤
-    document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" || state.tab === "spend" ? "tone-analysis" : "tone-base") + (state.tab === "home" ? " tone-home" : "");
+    document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" || state.tab === "spend" ? "tone-analysis" : "tone-base") + (state.tab === "home" ? " tone-home" : "") + (view.bg === "alt" ? " bg-alt" : "");
+    state.hideTitle = !!view.hideTitle;
     renderTop(view.title !== undefined ? view.title : null);
     renderTabs(view.title !== undefined && !view.keepTabs);
     renderMenu();
@@ -1057,6 +1076,11 @@ nav.tabs button.off { opacity: .6; }
     if (st === "no_requirement") return badge(t("badge.no_requirement"), "info");
     return "";
   }
+  function manNum(n) { return man(n).replace(/만 원$/, ""); } // "38.7 / 30만 원"처럼 앞 숫자만 (표시 형식)
+  // 피그마 Chart/Gauge: 막대 전체 = 목표(끝에 검은 목표선), 채움 = 인정(넘으면 가득), 예상 눈금 = 월말 예상. 폭은 표시용 % (Q23)
+  function barGauge(rec, target, fc, kind) {
+    return '<span class="bgauge ' + (kind || "") + '"><span class="bg-fill" style="width:' + pct(rec, target) + '%"></span>' + (fc ? '<span class="bg-fc" style="left:' + Math.min(99, pct(fc, target)) + '%"></span>' : "") + '<span class="bg-target"></span></span>';
+  }
   // 얇은 게이지: 채움(인정) + 목표선 (+ 월말 예상선). 폭은 표시용 % (Q23)
   function thinGauge(rec, target, fc, opts) {
     opts = opts || {};
@@ -1077,25 +1101,24 @@ nav.tabs button.off { opacity: .6; }
     else { head = t("s1_1.notice_all_met"); sub = ""; }
     var out;
     if (ap) out = '<div class="notice"><div class="t-body b">' + esc(head) + "</div>" + (sub ? '<div class="t-caption">' + esc(sub) + "</div>" : "") + "</div>";
-    else if (short) out = aHead(t("s1_1.head_short_em", { card: shortName(short.card.card_name) }), t("s1_1.head_short_1", { amount: man(short.p.tier.shortfall) }), t("s1_1.head_short_2"),
+    else if (short) out = aHead(t("s1_1.head_short_em", { card: shortName(short.card.card_name) }), t("s1_1.head_short_1"), t("s1_1.head_short_2", { amount: man(short.p.forecast ? short.p.forecast.shortfall : short.p.tier.shortfall) }),
       esc(t("s1_1.head_short_sub", { forecast: man(short.p.forecast ? short.p.forecast.month_end_recognized : 0), target: man(targetOf(short.p)) })), "orange");
     else out = aHead(t("s1_1.head_met_em"), t("s1_1.head_met_1"), t("s1_1.head_met_2"), "", "");
-    out += '<div class="section-title"><span class="t-caption b">' + esc(t("s1_1.month_title", { month: Number(month().slice(5)) })) + "</span>" + asofLine() + "</div>";
-    out += '<div class="panel flush">' + rows.map(function (r) {
+    // 피그마 C1: "12월 카드 실적" + 기준일, 카드마다 흰 블록(그림·이름·배지·› / 인정 실적 막대 / 부족 예상 한 줄)
+    out += '<div class="c1-head"><span class="c1-title">' + esc(t("s1_1.month_title", { month: Number(month().slice(5)) })) + '</span><span class="t-caption muted">' + esc(t("home.perf_asof", { date: mdText(DEMO.asof.slice(0, 10)) })) + "</span></div>";
+    out += rows.map(function (r) {
       var p = r.p, a = applied(r.card.card_id);
       var target = targetOf(p), rec = amtTotal(p.recognized);
       var fc = a ? a.perf_after.month_end_recognized : (p.forecast ? p.forecast.month_end_recognized : null);
-      var met = p.state === "met" && !a;
-      var line = target ? t("s1_1.row_progress", { recognized: man(rec), target: man(target) }) : t("s1_1.no_target");
-      var line2 = a ? t("s1_1.row_applied", { merchant: a.merchant, forecast: man(fc) }) : (!met && fc ? t("s1_1.row_forecast", { forecast: man(fc) }) : "");
-      return '<button class="li" data-detail="' + esc(r.card.card_id) + '" data-from="list">' + cardFace(r.card.product_code, r.card.type, "sm") +
-        '<span class="li-main"><span class="li-top"><span class="li-name t-body b">' + esc(r.card.card_name) + "</span>" + perfBadge(p, a) + "</span>" +
-        (target ? thinGauge(rec, target, met ? null : fc) : "") +
-        '<span class="t-caption">' + esc(line) + "</span>" + (line2 ? '<span class="t-caption">' + esc(line2) + "</span>" : "") + "</span>" +
-        '<span class="chev">' + ICON.chevron + "</span></button>";
-    }).join("") + "</div>";
+      var met = p.state === "met" && !a, short = p.state === "short_expected" && !a;
+      var foot = a ? t("s1_1.row_applied", { merchant: a.merchant, forecast: man(fc) }) : (short && p.forecast ? t("s1_1.row_short", { amount: man(p.forecast.shortfall) }) : "");
+      return '<button class="c1-card" data-detail="' + esc(r.card.card_id) + '" data-from="list"><span class="c1-top">' + cardFace(r.card.product_code, r.card.type, "v") +
+        '<span class="li-main"><span class="c1-name">' + esc(r.card.card_name) + "</span>" + perfBadge(p, a) + '</span><span class="chev">' + ICON.chevron + "</span></span>" +
+        (target ? '<span class="c1-line"><span>' + esc(t("s1_1.rec_label")) + '</span><span class="muted2">' + esc(t("s1_1.row_progress2", { recognized: manNum(rec), target: man(target) })) + "</span></span>" + barGauge(rec, target, met ? null : fc, met ? "ok" : "warn") : '<span class="t-caption">' + esc(t("s1_1.no_target")) + "</span>") +
+        (foot ? '<span class="c1-foot">' + esc(foot) + "</span>" : "") + "</button>";
+    }).join("");
     if ((c.cards || []).length > cards.length) out += '<div class="t-caption" style="margin-top:var(--sp-8)">' + esc(t("s1_1.other_cards")) + "</div>";
-    return { html: out, title: t("s1_1.title"), keepTabs: true, foot: true };
+    return { html: out, title: t("s1_1.title"), keepTabs: true, foot: true, hideTitle: true, bg: "alt" };
   }
 
   // Analysis Headline (피그마 15:196): 1줄 = 강조 + 나머지, 2줄, 회색 기준 문구(이미 esc된 HTML)
