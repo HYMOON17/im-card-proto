@@ -9,3 +9,5 @@
 - 2026-12-12 | dist/im-card-prototype_1215.html (덮어씀) = share/index.html = share/im-card-prototype_1215.html | 6단계 Batch 6 커밋 이후 빌드 | 홈 추천 배너에서 가정 비중 60% 이상 카드 제외(박연말 ZENITH → 트래블), S2-3 혜택 한 줄·업종별 도넛. check_dist 클릭 133회·콘솔 오류 0·외부 요청 0·가로 넘침 0
 - 2026-12-15 | dist/im-card-prototype_1215.html (share/ 두 HTML 교체) | 브랜치 claude/project-thread-vo5r3d | 12-14 멘토 발표 피드백 반영: 추천 순서·문구, 카드 상품 목록, 카드 상세(파란 혜택 한 줄·실제 카드 그림·6개월 평균), 확정·가정 나눔·계산 과정·시연 표시 숨김, 연말정산 예상 소득공제 칸 삭제·월별 카드 사용금액, 로딩 화면, 상품 첫 화면, 연말정산 정보 제공 동의. 테스트 123개·클릭 144회 오류 0
 - 2026-12-15 | share/1212/index.html | main a4db52c의 share/index.html | 12-14 피드백 반영 전 공유 사이트 화면을 https://hymoon17.github.io/im-card-proto/share/1212 에 남김
+- 2026-12-16 | share/1215/index.html | main 28f80a7 이전 share/index.html | 피그마 Screens v2 반영 전(12-14 피드백 반영본) 공유 화면을 https://hymoon17.github.io/im-card-proto/share/1215 에 남김
+- 2026-12-16 | dist/im-card-prototype_1215.html (덮어씀) = share/index.html = share/im-card-prototype_1215.html | main 28f80a7 (PR 12) | 피그마 Screens v2 반영: 홈 H0, 카드 실적 C1·C2, 추천 A1(입체 로딩)·A2·A3(카드 3D), 연말정산 심플 → 자세한 화면·남은 12월 결제, 시트 움직임 UI팀 값. 테스트 125개·클릭 138회 오류 0
