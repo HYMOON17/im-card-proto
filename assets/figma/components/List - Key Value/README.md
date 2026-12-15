@@ -1,7 +1,7 @@
 # List/Key Value
 
 - 원본: 3 Component › 4 Content · 노드 `44:249`
-- 그림 출처: 3 Component › 4 Content (12-12에 받은 4_content.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 4 Content (섹션 PNG, 12-15)
 - 변형 축: **Emphasis** = False / True
 - 켜고 끄는·바꾸는 속성: **Label** (글, 기본 "이번 달 혜택 변화") · **Value** (글, 기본 "+7,016원") · **Caption Text** (글, 기본 "지난 소비가 이어진다고 보고 계산했어요") · **Sub Text** (글, 기본 "가정 포함") · **Caption** (켜기/끄기, 기본 끔) · **Sub** (켜기/끄기, 기본 끔) · **Divider** (켜기/끄기, 기본 켬) · **undefined** (undefined)
 - 쓰는 변형 2개 / 전체 2개

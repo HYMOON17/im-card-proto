@@ -1,7 +1,7 @@
 # Chart/Gauge
 
 - 원본: 3 Component › 8 Presentation · 노드 `46:247`
-- 그림 출처: 3 Component › 8 Presentation (12-12에 받은 8_presentation.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 8 Presentation (섹션 PNG, 12-15)
 - 변형 축: **Color** = Primary / Analysis / Cautionary
 - 켜고 끄는·바꾸는 속성: **Header** (켜기/끄기, 기본 켬) · **Title** (글, 기본 "대중교통(후불교통)") · **Value** (글, 기본 "3,895 / 5,000원") · **Target Marker** (켜기/끄기, 기본 켬) · **Forecast** (켜기/끄기, 기본 켬) · **Caption** (켜기/끄기, 기본 켬) · **Caption Text** (글, 기본 "13.3만 원 / 30만 원") · **undefined** (undefined)
 - 쓰는 변형 3개 / 전체 3개

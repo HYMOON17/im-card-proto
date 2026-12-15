@@ -1,7 +1,7 @@
 # Banner/Info
 
 - 원본: 3 Component › 7 Feedback · 노드 `19:258`
-- 그림 출처: 3 Component › 7 Feedback (12-12에 받은 7_feedback.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 7 Feedback (섹션 PNG, 12-15)
 - 변형 축: **Expanded** = False / True
 - 켜고 끄는·바꾸는 속성: **Title** (글, 기본 "기타에서 많이 쓰셨네요!
 이 카드를 추천 드려요") · **Detail** (글, 기본 "최근 3개월 소비 기준 · 전월실적 조건 반영") · **undefined** (undefined)

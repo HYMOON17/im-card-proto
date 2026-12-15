@@ -1,7 +1,7 @@
 # Chart/Compare Bar
 
 - 원본: 3 Component › 8 Presentation · 노드 `46:270`
-- 그림 출처: 3 Component › 8 Presentation (12-12에 받은 8_presentation.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 8 Presentation (섹션 PNG, 12-15)
 - 변형 축: **Color** = Primary / Analysis
 - 켜고 끄는·바꾸는 속성: **Value A** (글, 기본 "586,750원") · **Label A** (글, 기본 "지금처럼 신용카드로") · **Value B** (글, 기본 "676,750원") · **Label B** (글, 기본 "체크카드로 바꾸면") · **undefined** (undefined)
 - 쓰는 변형 1개 / 전체 2개

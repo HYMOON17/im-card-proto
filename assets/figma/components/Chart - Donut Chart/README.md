@@ -1,7 +1,7 @@
 # Chart/Donut Chart
 
 - 원본: 3 Component › 8 Presentation · 노드 `21:235`
-- 그림 출처: 3 Component › 8 Presentation (12-12에 받은 8_presentation.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 8 Presentation (섹션 PNG, 12-15)
 - 쓰는 변형 1개 / 전체 1개
 
 ## 쓰는 화면
