@@ -19,6 +19,8 @@
 
 ## 아이콘 `icons/` — 1 Theme › Icon (8:2)
 
+12-15 확인: 지금 .fig(12-15)의 아이콘 30개와 그려 비교해 모두 같음 → [icons/fig_1215/](icons/fig_1215/README.md) (외곽선 SVG + 비교표, `node tools/fig_icons_check.js`).
+
 24px 라인 아이콘(두께 2, 둥근 끝) 30개. 피그마 원본 선 색은 `#1A1A1A`(Label/Strong)인데, 화면에서 CSS로 색을 바꿀 수 있게 `currentColor`로 저장했다(경로는 그대로). `heart-filled`만 원본 색 `#E5383B`.
 
 | 파일 | 노드 | 파일 | 노드 | 파일 | 노드 |

@@ -170,7 +170,8 @@ function buildComponents(doc, pages, H, opt) {
   if (blank.size) index.push('', '## PNG에 안 그려진 부품 (다시 내보내기 필요)', '', '- 섹션 PNG에는 자리만 있고 그림이 비어 있음. 부품 세트만 따로 선택해 PNG 2배로 내보내 주면 됨.', ...[...blank].sort().map(n => `- ${n}`));
   if (need.size) index.push('', '## 그림이 없는 영역 (PNG 2배 내보내기 필요)', '', ...[...need].sort().map(n => `- ${n}`));
   fs.writeFileSync(path.join(OUT, 'README.md'), index.join('\n') + '\n');
-  return { groups: groups.size, icons: ordered.filter(g => ICONQ(g)).length, cropped, need: [...need], blank: [...blank] };
+  const iconUse = {}; for (const g of ordered) if (ICONQ(g)) { const w = new Set(); for (const v of g.variants) for (const k of (uses.get(v.id) || new Map()).keys()) w.add(k); iconUse[g.node.name] = w.size; }
+  return { iconUse, groups: groups.size, icons: ordered.filter(g => ICONQ(g)).length, cropped, need: [...need], blank: [...blank] };
 }
 
 module.exports = { buildComponents };

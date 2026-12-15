@@ -1,0 +1,332 @@
+[
+ {
+  "name": "alert",
+  "fig": "Icon/Alert",
+  "id": "8:60",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 3
+ },
+ {
+  "name": "arrow-left",
+  "fig": "Icon/Arrow Left",
+  "id": "8:6",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 2
+ },
+ {
+  "name": "bag",
+  "fig": "Icon/Bag",
+  "id": "8:76",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 3
+ },
+ {
+  "name": "book",
+  "fig": "Icon/Book",
+  "id": "8:85",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 1
+ },
+ {
+  "name": "bus",
+  "fig": "Icon/Bus",
+  "id": "8:125",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 6
+ },
+ {
+  "name": "calendar",
+  "fig": "Icon/Calendar",
+  "id": "8:82",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 4
+ },
+ {
+  "name": "card",
+  "fig": "Icon/Card",
+  "id": "8:113",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 2
+ },
+ {
+  "name": "chatbot",
+  "fig": "Icon/Chatbot",
+  "id": "8:48",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 5
+ },
+ {
+  "name": "check",
+  "fig": "Icon/Check",
+  "id": "8:55",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 1
+ },
+ {
+  "name": "chevron-down",
+  "fig": "Icon/Chevron Down",
+  "id": "8:12",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 1
+ },
+ {
+  "name": "chevron-right",
+  "fig": "Icon/Chevron Right",
+  "id": "8:9",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 1
+ },
+ {
+  "name": "chevron-up",
+  "fig": "Icon/Chevron Up",
+  "id": "8:15",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 1
+ },
+ {
+  "name": "close",
+  "fig": "Icon/Close",
+  "id": "8:34",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 2
+ },
+ {
+  "name": "education",
+  "fig": "Icon/Education",
+  "id": "8:117",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 2
+ },
+ {
+  "name": "food",
+  "fig": "Icon/Food",
+  "id": "8:130",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 3
+ },
+ {
+  "name": "gift",
+  "fig": "Icon/Gift",
+  "id": "8:71",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 4
+ },
+ {
+  "name": "heart",
+  "fig": "Icon/Heart",
+  "id": "8:30",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 1
+ },
+ {
+  "name": "heart-filled",
+  "fig": "Icon/Heart Filled",
+  "id": "8:141",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#E5383B"
+  ],
+  "parts": 2
+ },
+ {
+  "name": "home",
+  "fig": "Icon/Home",
+  "id": "8:23",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 1
+ },
+ {
+  "name": "info",
+  "fig": "Icon/Info",
+  "id": "8:65",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 3
+ },
+ {
+  "name": "loading",
+  "fig": "Icon/Loading",
+  "id": "8:138",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 1
+ },
+ {
+  "name": "menu",
+  "fig": "Icon/Menu",
+  "id": "8:20",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 3
+ },
+ {
+  "name": "more",
+  "fig": "Icon/More",
+  "id": "8:90",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 3
+ },
+ {
+  "name": "music",
+  "fig": "Icon/Music",
+  "id": "8:135",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 3
+ },
+ {
+  "name": "phone",
+  "fig": "Icon/Phone",
+  "id": "8:41",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 1
+ },
+ {
+  "name": "plus",
+  "fig": "Icon/Plus",
+  "id": "8:52",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 2
+ },
+ {
+  "name": "refresh",
+  "fig": "Icon/Refresh",
+  "id": "8:38",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 2
+ },
+ {
+  "name": "search",
+  "fig": "Icon/Search",
+  "id": "8:27",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 2
+ },
+ {
+  "name": "settings",
+  "fig": "Icon/Settings",
+  "id": "8:109",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 9
+ },
+ {
+  "name": "trophy",
+  "fig": "Icon/Trophy",
+  "id": "8:98",
+  "w": 24,
+  "h": 24,
+  "colors": [
+   "#1A1A1A"
+  ],
+  "parts": 6
+ }
+]

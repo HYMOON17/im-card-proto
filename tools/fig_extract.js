@@ -14,6 +14,7 @@ const zlib = require('zlib');
 const { makeSpec } = require('./fig_spec');
 const { buildComponents } = require('./fig_components');
 const { buildMotion } = require('./fig_motion');
+const { buildIcons } = require('./fig_icons');
 
 const ROOT = path.dirname(__dirname);
 const OUT = path.join(ROOT, 'assets', 'figma');
@@ -88,7 +89,7 @@ function decodeKiwi(canvas) {
   const one = (f, r) => {
     if (!f.arr) return val(f.type, r);
     const n = r.vu();
-    if (f.type === -2) { const s = r.i; r.i += n; return n <= 32 ? r.b.toString('hex', s, s + n) : { len: n }; }
+    if (f.type === -2) { const s = r.i; r.i += n; return n <= 32 ? r.b.toString("hex", s, s + n) : { len: n, buf: r.b.subarray(s, s + n) }; }
     const a = new Array(n); for (let i = 0; i < n; i++) a[i] = val(f.type, r); return a;
   };
   function dec(def, r) {
@@ -506,7 +507,10 @@ function main() {
   const comp = buildComponents(doc, pages, { safe, pngRead, pngWrite, flatten, textOf, describeInter: describe, spec }, {
     out: path.join(OUT, 'components'), areaDir: path.join(ROOT, 'docs', 'design_system', 'figma', 'components'), pngDirs: pngDir ? pngDir.split(',') : [],
     usePages: [{ name: 'Screens v2', label: 'Screens v2' }, { name: 'Screens – Prototype', label: 'Prototype(12-08)' }] });
-  console.log('부품', comp);
+  console.log('부품', Object.assign({}, comp, { iconUse: undefined }));
+  // 아이콘: .fig 모양 그대로 외곽선 SVG (비교 표는 node tools/fig_icons_check.js)
+  const icons = buildIcons(doc, msg, { out: path.join(OUT, 'icons', 'fig_1215') });
+  if (icons) fs.writeFileSync(path.join(OUT, 'icons', 'fig_1215', 'used.json'), JSON.stringify(comp.iconUse, null, 1));
   const log = ['# .fig에서 뽑은 기록', '', `- 파일: ${path.basename(fig)} (피그마 이름 "${metaJson.file_name || ''}")`, `- 뽑은 날: ${meta.date}`, `- 페이지 ${pages.length}개 중 아래만 뽑음`, '',
     `- 부품 ${comp.groups}개(아이콘 ${comp.icons}) · 변형 그림 ${comp.cropped}장 → components/`, '',
     '| 폴더 | 섹션 | 화면 | 연결 | 원본 그림 | 펜슬 획 |', '|---|---|---|---|---|---|', ...res.map(r => `| ${r.folder} | ${r.sections} | ${r.screens} | ${r.flows} | ${r.images} | ${r.pencil} |`), ''];
