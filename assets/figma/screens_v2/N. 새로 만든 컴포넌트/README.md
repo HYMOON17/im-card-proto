@@ -15,6 +15,7 @@
 ![Icon/Category Tile](<Icon_Category Tile.png>)
 
 - 노드 `224:986` · FRAME · 482×90
+- **화면 구성 (블록 8개 그림 + 부품·간격·색·글자)**: [Icon_Category Tile/](<Icon_Category Tile/README.md>)
 
 ### Content/Mascot Tip
 
@@ -34,6 +35,7 @@
 ![Chart/Progress Ring](<Chart_Progress Ring.png>)
 
 - 노드 `224:1007` · FRAME · 458×170
+- **화면 구성 (블록 3개 그림 + 부품·간격·색·글자)**: [Chart_Progress Ring/](<Chart_Progress Ring/README.md>)
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
 
@@ -51,6 +53,7 @@
 ![Navigation/Step Indicator](<Navigation_Step Indicator.png>)
 
 - 노드 `224:1065` · FRAME · 377×321
+- **화면 구성 (블록 3개 그림 + 부품·간격·색·글자)**: [Navigation_Step Indicator/](<Navigation_Step Indicator/README.md>)
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
 
@@ -86,6 +89,7 @@
 ![Card/Card Photo](<Card_Card Photo.png>)
 
 - 노드 `226:965` · FRAME · 420×834
+- **화면 구성 (블록 9개 그림 + 부품·간격·색·글자)**: [Card_Card Photo/](<Card_Card Photo/README.md>)
 - 이름표: N. 새로 만든 컴포넌트 — 이번 화면에 필요한 소스
 
 ### Navigation/iM Header
@@ -93,6 +97,7 @@
 ![Navigation/iM Header](<Navigation_iM Header.png>)
 
 - 노드 `233:1013` · FRAME · 425×322
+- **화면 구성 (블록 4개 그림 + 부품·간격·색·글자)**: [Navigation_iM Header/](<Navigation_iM Header/README.md>)
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
 

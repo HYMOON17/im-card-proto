@@ -19,6 +19,7 @@
 ![C1 내 카드 실적](<C1 내 카드 실적.png>)
 
 - 노드 `222:859` · FRAME · 375×812
+- **화면 구성 (블록 7개 그림 + 부품·간격·색·글자)**: [C1 내 카드 실적/](<C1 내 카드 실적/README.md>)
 - 화면 위 메모 (원문):
   - C1 내 카드 실적 (기존 개선)
   - · 맨 위에 결론 한 줄 (부족할 것 같은 카드)
@@ -53,6 +54,7 @@
 ![C2 카드 실적 상세](<C2 카드 실적 상세.png>)
 
 - 노드 `222:1043` · FRAME · 375×1155
+- **화면 구성 (블록 13개 그림 + 부품·간격·색·글자)**: [C2 카드 실적 상세/](<C2 카드 실적 상세/README.md>)
 - 화면 위 메모 (원문):
   - C2 카드 실적 상세 · K-패스 (기존 개선)
   - · 핵심: 인정 실적 한 줄 + 목표까지 남은 금액
@@ -101,6 +103,7 @@
 ![시트 · 실적에서 빠진 결제](<시트 · 실적에서 빠진 결제.png>)
 
 - 노드 `264:1292` · FRAME · 375×812
+- **화면 구성 (블록 10개 그림 + 부품·간격·색·글자)**: [시트 · 실적에서 빠진 결제/](<시트 · 실적에서 빠진 결제/README.md>)
 - 화면 위 메모 (원문):
   - C2 카드 실적 상세 · K-패스 (기존 개선)
   - · 핵심: 인정 실적 한 줄 + 목표까지 남은 금액
@@ -129,6 +132,7 @@
 ![시트 · 혜택 영역별 한도](<시트 · 혜택 영역별 한도.png>)
 
 - 노드 `264:1322` · FRAME · 375×812
+- **화면 구성 (블록 2개 그림 + 부품·간격·색·글자)**: [시트 · 혜택 영역별 한도/](<시트 · 혜택 영역별 한도/README.md>)
 - 이름표: 시트 · C2 '혜택 영역별 한도'
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
@@ -149,21 +153,23 @@
 ![Group 1](<Group 1.png>)
 
 - 노드 `297:2048` · FRAME · 182×422
+- **화면 구성 (블록 3개 그림 + 부품·간격·색·글자)**: [Group 1/](<Group 1/README.md>)
 
 ### C1-a 내 카드 실적 · 가로 카드
 
 ![C1-a 내 카드 실적 · 가로 카드](<C1-a 내 카드 실적 · 가로 카드.png>)
 
 - 노드 `359:1297` · FRAME · 375×895
+- **화면 구성 (블록 6개 그림 + 부품·간격·색·글자)**: [C1-a 내 카드 실적 · 가로 카드/](<C1-a 내 카드 실적 · 가로 카드/README.md>)
 - 화면 위 메모 (원문):
   - C1-a 내 카드 실적 · 가로 카드 (시안 1)
   - · 카드 앞면만 크게, 정보는 뒷면에
   - · 카드를 누르면 뒤집혀서 실적·남은 금액이 보여요
   - · 카드 이름을 누르면 실적 상세(C2)로 가요
 - 이 화면에서 나가는 곳:
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=K-Pass, Layout=Horizontal, Side=Flip to Back**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=K-Pass, Layout=Horizontal, Side=Flip to Back**
   - Row iM K-패스 카드 → 누르기 · 화면 이동 → **C2 카드 실적 상세**
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=A Check, Layout=Horizontal, Side=Flip to Back**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=A Check, Layout=Horizontal, Side=Flip to Back**
   - Row iM A 체크카드 → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 기존 화면**
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
@@ -186,15 +192,16 @@
 ![C1-b 내 카드 실적 · 세로 카드](<C1-b 내 카드 실적 · 세로 카드.png>)
 
 - 노드 `359:1374` · FRAME · 375×812
+- **화면 구성 (블록 6개 그림 + 부품·간격·색·글자)**: [C1-b 내 카드 실적 · 세로 카드/](<C1-b 내 카드 실적 · 세로 카드/README.md>)
 - 화면 위 메모 (원문):
   - C1-b 내 카드 실적 · 세로 카드 (시안 2)
   - · 한 화면에 카드 한 장, 옆으로 넘겨서 다음 카드
   - · 카드를 누르면 뒤집혀서 실적·남은 금액이 보여요
   - · 카드 이름을 누르면 실적 상세(C2)로 가요
 - 이 화면에서 나가는 곳:
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=K-Pass, Layout=Vertical, Side=Flip to Back**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=K-Pass, Layout=Vertical, Side=Flip to Back**
   - Row iM K-패스 카드 → 누르기 · 화면 이동 → **C2 카드 실적 상세**
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=A Check, Layout=Vertical, Side=Flip to Back**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=A Check, Layout=Vertical, Side=Flip to Back**
   - Row iM A 체크카드 → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 기존 화면**
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
@@ -247,6 +254,7 @@
 ![C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면](<C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면.png>)
 
 - 노드 `369:106` · FRAME · 375×895
+- **화면 구성 (블록 6개 그림 + 부품·간격·색·글자)**: [C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면/](<C1-a 내 카드 실적 · 가로 카드 · 카드 뒷면/README.md>)
 - 화면 위 메모 (원문):
   - C1-a 내 카드 실적 · 가로 카드 (시안 1)
   - · 카드 앞면만 크게, 정보는 뒷면에
@@ -254,8 +262,8 @@
   - · 카드 이름을 누르면 실적 상세(C2)로 가요
 - 이름표: C1-a · K-패스 카드를 눌렀을 때 (뒷면)
 - 이 화면에서 나가는 곳:
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=K-Pass, Layout=Horizontal, Side=Flip to Front**
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=A Check, Layout=Horizontal, Side=Flip to Back**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=K-Pass, Layout=Horizontal, Side=Flip to Front**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=A Check, Layout=Horizontal, Side=Flip to Back**
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
 
@@ -282,6 +290,7 @@
 ![C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면](<C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면.png>)
 
 - 노드 `369:210` · FRAME · 375×812
+- **화면 구성 (블록 6개 그림 + 부품·간격·색·글자)**: [C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면/](<C1-b 내 카드 실적 · 세로 카드 · 카드 뒷면/README.md>)
 - 화면 위 메모 (원문):
   - C1-b 내 카드 실적 · 세로 카드 (시안 2)
   - · 한 화면에 카드 한 장, 옆으로 넘겨서 다음 카드
@@ -289,8 +298,8 @@
   - · 카드 이름을 누르면 실적 상세(C2)로 가요
 - 이름표: C1-b · K-패스 카드를 눌렀을 때 (뒷면)
 - 이 화면에서 나가는 곳:
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=K-Pass, Layout=Vertical, Side=Flip to Front**
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=A Check, Layout=Vertical, Side=Flip to Back**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=K-Pass, Layout=Vertical, Side=Flip to Front**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=A Check, Layout=Vertical, Side=Flip to Back**
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
 
@@ -317,15 +326,16 @@
 ![C1-c 내 카드 실적 · 심플](<C1-c 내 카드 실적 · 심플.png>)
 
 - 노드 `373:1493` · FRAME · 375×812
+- **화면 구성 (블록 8개 그림 + 부품·간격·색·글자)**: [C1-c 내 카드 실적 · 심플/](<C1-c 내 카드 실적 · 심플/README.md>)
 - 화면 위 메모 (원문):
   - C1-c 내 카드 실적 · 심플 (시안 3)
   - · 결론 한 줄을 크게, 숫자만 강조
   - · 카드는 옆으로 넘기고, 누르면 뒤집혀요
   - · 할 일 하나(하루 얼마)와 버튼 하나만
 - 이 화면에서 나가는 곳:
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=K-Pass, Layout=Vertical, Side=Flip to Back**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=K-Pass, Layout=Vertical, Side=Flip to Back**
   - Row iM K-패스 카드 → 누르기 · 화면 이동 → **C2 카드 실적 상세**
-  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card=A Check, Layout=Vertical, Side=Flip to Back**
+  - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=A Check, Layout=Vertical, Side=Flip to Back**
   - Row iM A 체크카드 → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 기존 화면**
   - Button K-패스 실적 자세히 → 누르기 · 화면 이동 → **C2 카드 실적 상세**
 

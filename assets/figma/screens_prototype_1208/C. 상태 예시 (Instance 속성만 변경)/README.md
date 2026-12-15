@@ -15,6 +15,7 @@
 ![State Examples](<State Examples.png>)
 
 - 노드 `57:1390` · FRAME · 1620×847
+- **화면 구성 (블록 4개 그림 + 부품·간격·색·글자)**: [State Examples/](<State Examples/README.md>)
 - 이름표: C. 상태 예시 — 같은 컴포넌트에서 Instance 속성만 바꿔 나란히 배치
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>

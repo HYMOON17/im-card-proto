@@ -11,6 +11,7 @@
 ![Handoff](<Handoff.png>)
 
 - 노드 `204:112` · FRAME · 1308×1676
+- **화면 구성 (블록 8개 그림 + 부품·간격·색·글자)**: [Handoff/](<Handoff/README.md>)
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
 

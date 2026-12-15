@@ -11,6 +11,7 @@
 ![Guide](<Guide.png>)
 
 - 노드 `204:19` · FRAME · 1288×1408
+- **화면 구성 (블록 4개 그림 + 부품·간격·색·글자)**: [Guide/](<Guide/README.md>)
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
 

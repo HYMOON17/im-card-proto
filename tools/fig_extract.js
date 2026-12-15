@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { makeSpec } = require('./fig_spec');
 
 const ROOT = path.dirname(__dirname);
 const OUT = path.join(ROOT, 'assets', 'figma');
@@ -175,8 +176,8 @@ function flatten(doc, node) {
     for (const c of doc.children(n)) {
       if (c.visible === false) continue;
       const p = doc.pos(c);
-      out.push({ id: c.id, name: c.name, type: c.type, text: textOf(c), x: p.x, y: p.y, w: p.w, h: p.h, interactions: c.prototypeInteractions });
-      if (c.type === 'INSTANCE') expandInstance(doc, c, p, out); else rec(c);
+      out.push({ id: c.id, name: c.name, type: c.type, text: textOf(c), x: p.x, y: p.y, w: p.w, h: p.h, interactions: c.prototypeInteractions, rootId: c.id });
+      if (c.type === 'INSTANCE') { const k = out.length; expandInstance(doc, c, p, out); for (let j = k; j < out.length; j++) out[j].rootId = c.id; } else rec(c);
     }
   };
   const p = doc.pos(node);
@@ -188,6 +189,8 @@ function flatten(doc, node) {
 const readOrder = items => items.filter(i => i.text && i.text.trim()).sort((a, b) => (Math.round(a.y) - Math.round(b.y)) || (a.x - b.x)).map(i => i.text.trim().replace(/\n+/g, ' / '));
 
 // ---------------- 화면 전환 ----------------
+const TRANS = { DISSOLVE: '페이드', SMART_ANIMATE: '스마트 애니메이트(같은 이름 레이어끼리 움직임)', INSTANT_TRANSITION: '바로', MOVE_FROM_RIGHT: '오른쪽에서 밀려 들어옴', MOVE_FROM_LEFT: '왼쪽에서 들어옴', MOVE_FROM_BOTTOM: '아래에서 올라옴', MOVE_FROM_TOP: '위에서 내려옴', SLIDE_FROM_RIGHT: '오른쪽에서 슬라이드', SLIDE_FROM_LEFT: '왼쪽에서 슬라이드', SLIDE_FROM_BOTTOM: '아래에서 슬라이드', SLIDE_FROM_TOP: '위에서 슬라이드', PUSH_FROM_RIGHT: '오른쪽에서 밀어냄', PUSH_FROM_LEFT: '왼쪽에서 밀어냄', PUSH_FROM_BOTTOM: '아래에서 밀어냄', PUSH_FROM_TOP: '위에서 밀어냄' };
+const motionOf = a => !a.transitionType ? '' : (TRANS[a.transitionType] || a.transitionType) + (a.transitionType !== 'INSTANT_TRANSITION' && a.transitionDuration ? ` ${+a.transitionDuration.toFixed(2)}초` : '') + (a.easingType && a.transitionType !== 'INSTANT_TRANSITION' ? ` ${a.easingType}` : '');
 const ACT = { NAVIGATE: '화면 이동', OVERLAY: '아래에서 올라오는 창(시트)', SWAP: '창 바꾸기', SWAP_STATE: '모양 바꾸기(변형)', SCROLL_TO: '스크롤' };
 function describe(doc, inter) {
   const ev = inter.event || {};
@@ -198,8 +201,8 @@ function describe(doc, inter) {
     if (a.connectionType === 'URL') return { trig, act: '링크', dest: a.connectionURL || '' };
     const d = doc.by.get(gid(a.transitionNodeID));
     let dest = d ? d.name : (gid(a.transitionNodeID) || '');
-    if (d) { const p = d.parentIndex && doc.by.get(gid(d.parentIndex.guid)); if (p && p.type === 'SYMBOL' && p.isStateGroup) dest = `${p.name} / ${d.name}`; }
-    return { trig, act: ACT[a.navigationType] || a.navigationType || '', dest };
+    if (d) { const p = d.parentIndex && doc.by.get(gid(d.parentIndex.guid)); if (p && p.isStateGroup) dest = `${p.name} / ${d.name}`; }
+    return { trig, act: ACT[a.navigationType] || a.navigationType || '', dest, motion: motionOf(a) };
   });
 }
 
@@ -271,7 +274,7 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
     const items = flatten(doc, s.node); flat.set(s.node.id, items);
     for (const it of items) for (const inter of it.interactions || []) {
       if (inter.isDeleted) continue;
-      for (const d of describe(doc, inter)) flows.push({ screen: s.node.name, layer: it.name + (it.via ? ` (${it.via} 안)` : ''), ...d });
+      for (const d of describe(doc, inter)) flows.push({ screen: s.node.name, layer: it.name + (it.via ? ` (${it.via} 안)` : ''), layerId: it.rootId || it.id, ...d });
     }
   }
   // 펜슬 메모(페이지 바로 아래 선) · "추가" 표시
@@ -294,6 +297,7 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
 
   // PNG 자르기
   const shots = new Map(); // 화면 id → 상대 경로
+  const specs = [];
   if (pngDir && cfg.images) {
     const dirs = pngDir.split(',');
     const pngs = []; const where = new Map();
@@ -316,6 +320,9 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
         const q = doc.pos(c);
         fs.writeFileSync(path.join(dir, nm + '.png'), pngWrite(img, (q.x - r.x) * sc, (q.y - r.y) * sc, q.w * sc, q.h * sc));
         shots.set(c.id, path.relative(base, path.join(dir, nm + '.png')));
+        if (s.type === 'SECTION' && (c.type === 'FRAME' || c.type === 'INSTANCE') && !/^Note/.test(c.name)) {
+          specs.push({ c, png: path.join(dir, nm + '.png'), out: path.join(dir, nm), rel: nm });
+        }
         // 펜슬 선(따로 내보낸 Vector N.png)을 이 화면 그림 위에 겹친 사본
         const mine = pencilV.filter(v => { const b = doc.pos(v), cx = b.x + b.w / 2, cy = b.y + b.h / 2; return cx > q.x - 60 && cx < q.x + q.w + 60 && cy > q.y - 60 && cy < q.y + q.h + 60; });
         const avail = mine.filter(v => where.has(v.name + '.png'));
@@ -340,6 +347,13 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
       }
       meta.png.push(`${cfg.folder}/${want}: ${f} (${img.w}×${img.h}, ${sc.toFixed(2)}배)`);
     }
+  }
+
+  // 화면 세분화 (블록 그림 + 화면 구성표)
+  const specDirs = new Map();
+  if (specs.length) {
+    const screenSpec = makeSpec(doc, { safe, pngRead, pngWrite, flatten, textOf });
+    for (const sp of specs) { const r = screenSpec(sp.c, sp.png, sp.out, sp.rel, flows.filter(f => f.screen === sp.c.name)); specDirs.set(sp.c.id, { rel: sp.rel, n: r.blocks }); }
   }
 
   // 원본 그림
@@ -379,15 +393,15 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
   const commonK = new Set(common.map(([k]) => k));
   const L = [`# 화면 전환 표 — ${page.name}`, '', '- 피그마 프로토타입 연결(화살표)을 그대로 옮긴 표. 누르는 곳 = 피그마 레이어 이름', '- "(… 안)" = 부품(인스턴스) 안에 있는 연결', `- 연결 ${flows.length}개 (화면 ${new Set(flows.map(f => f.screen)).size}개)`, ''];
   if (common.length) {
-    L.push('## 공통 (5개 이상 화면에 같은 연결)', '', '| 누르는 곳 | 트리거 | 동작 | 가는 곳 | 화면 수 |', '|---|---|---|---|---|');
-    for (const [k, v] of common.sort((a, b) => b[1].size - a[1].size)) { const [l, t, a, d] = k.split('|'); L.push(`| ${l} | ${t} | ${a} | ${d} | ${v.size} |`); }
+    L.push('## 공통 (5개 이상 화면에 같은 연결)', '', '| 누르는 곳 | 트리거 | 동작 | 가는 곳 | 움직임 | 화면 수 |', '|---|---|---|---|---|---|');
+    for (const [k, v] of common.sort((a, b) => b[1].size - a[1].size)) { const [l, t, a, d] = k.split('|'); const m = (flows.find(f => [f.layer, f.trig, f.act, f.dest].join('|') === k) || {}).motion || ''; L.push(`| ${l} | ${t} | ${a} | ${d} | ${m} | ${v.size} |`); }
     L.push('');
   }
-  L.push('## 화면별', '');
+  L.push('## 화면별', '', '- 움직임 = 피그마 프로토타입 전환 방식 · 시간 · 속도 곡선', '');
   const byScreen = new Map(); for (const f of flows) { if (commonK.has([f.layer, f.trig, f.act, f.dest].join('|'))) continue; if (!byScreen.has(f.screen)) byScreen.set(f.screen, []); byScreen.get(f.screen).push(f); }
   for (const [s, fs_] of byScreen) {
-    L.push(`### ${s}`, '', '| 누르는 곳 | 트리거 | 동작 | 가는 곳 |', '|---|---|---|---|');
-    const seen = new Set(); for (const f of fs_) { const k = [f.layer, f.trig, f.act, f.dest].join('|'); if (seen.has(k)) continue; seen.add(k); L.push(`| ${f.layer} | ${f.trig} | ${f.act} | ${f.dest} |`); }
+    L.push(`### ${s}`, '', '| 누르는 곳 | 트리거 | 동작 | 가는 곳 | 움직임 |', '|---|---|---|---|---|');
+    const seen = new Set(); for (const f of fs_) { const k = [f.layer, f.trig, f.act, f.dest].join('|'); if (seen.has(k)) continue; seen.add(k); L.push(`| ${f.layer} | ${f.trig} | ${f.act} | ${f.dest} | ${f.motion || ''} |`); }
     L.push('');
   }
   fs.writeFileSync(path.join(base, 'flows.md'), L.join('\n'));
@@ -412,6 +426,7 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
       R.push(`### ${c.name}`, '');
       if (shots.get(c.id)) R.push(`![${c.name}](<${path.relative(safe(s.name), shots.get(c.id))}>)`, '');
       R.push(`- 노드 \`${c.id}\` · ${c.type === 'SYMBOL' ? '부품(컴포넌트)' : c.type} · ${Math.round(q.w)}×${Math.round(q.h)}`);
+      if (specDirs.get(c.id)) R.push(`- **화면 구성 (블록 ${specDirs.get(c.id).n}개 그림 + 부품·간격·색·글자)**: [${specDirs.get(c.id).rel}/](<${specDirs.get(c.id).rel}/README.md>)`);
       // 위쪽 메모 칸
       for (const m of memos) {
         const mq = doc.pos(m); const ov = Math.max(0, Math.min(mq.x + mq.w, q.x + q.w) - Math.max(mq.x, q.x)) / Math.min(mq.w, q.w);
