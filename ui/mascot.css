@@ -26,3 +26,74 @@
 .caps-list { margin-top: var(--sp-8); }
 .kv.sh > span:first-child { color: var(--label-neutral); }
 .kv.sh.total-tone > span:first-child { color: var(--label-strong); }
+/* 피그마 A2 내 소비에 맞는 카드 (12-16) */
+.a2-block, .a2-card, .a2-more { display: block; width: 100%; background: #fff; border: 0; border-radius: 20px; padding: 20px; margin-top: 16px; text-align: left; font-family: inherit; color: var(--label-strong); }
+.a2-avg { display: flex; justify-content: space-between; align-items: center; font-size: 16px; color: var(--label-neutral); margin-bottom: 8px; }
+.a2-avg .b { font-size: 20px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.a2-cat { display: flex; align-items: center; gap: 14px; padding: 10px 0; }
+.a2-cat-n { flex: 1; font-size: 16px; }
+.a2-cat-r { display: flex; flex-direction: column; align-items: flex-end; }
+.a2-cat-r .b { font-size: 16px; font-weight: var(--fw-bold); }
+.a2-pct { font-size: 13px; color: var(--label-alternative); }
+.cat-tile { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; letter-spacing: 1px; }
+.cat-tile svg { width: 22px; height: 22px; }
+.cat-tile.c0 { background: #FFF1DD; color: #FF9F1C; }
+.cat-tile.c1 { background: #E6F0FF; color: #4891FF; }
+.cat-tile.c2 { background: #DFF4EE; color: var(--primary-normal); }
+.cat-tile.cx { background: #F0F1F2; color: var(--label-alternative); }
+.a2-sec { font-size: 18px; font-weight: var(--fw-bold); color: var(--label-strong); margin: 28px 0 0; }
+.a2-card { cursor: pointer; }
+.a2-top { display: flex; align-items: center; gap: 20px; }
+.a2-txt { display: flex; flex-direction: column; gap: 2px; }
+.a2-name { font-size: 15px; color: var(--label-neutral); }
+.a2-amt { font-size: 22px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); }
+.a2-next { font-size: 15px; font-weight: var(--fw-bold); color: var(--primary-normal); }
+.a2-why { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line-normal-neutral); margin-top: 16px; padding-top: 14px; }
+.a2-why .cat-tile { flex-basis: 28px; width: 28px; height: 28px; border-radius: 50%; }
+.a2-why .cat-tile svg { width: 16px; height: 16px; }
+.a2-why-t { flex: 1; font-size: 14px; color: var(--label-neutral); }
+.a2-card .chev, .a2-more .chev { color: var(--label-strong); }
+.a2-more { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: var(--fw-bold); cursor: pointer; margin-bottom: 16px; }
+/* 피그마 A1 AI 소비 분석 중 (12-16). UI팀 답 6: 지금보다 입체적으로 회전 → 기울어진 궤도(3D)를 칩이 돌고, 칩은 늘 정면을 봄 */
+.loading.open.a1 { padding: 0; align-items: stretch; background: #fff; overflow: hidden; }
+.a1-bar { display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 8px; flex: 0 0 auto; }
+.a1-bar-r { display: flex; }
+.a1-hero { position: relative; height: 330px; flex: 0 0 auto; background: linear-gradient(180deg, #E9F6EF 0%, #F6FBF8 70%, #fff 100%); overflow: hidden; }
+.a1-stage { position: absolute; left: 50%; top: 52%; width: 0; height: 0; }
+/* 궤도 선: 납작하게 기운 원(진짜 3D 회전, 다른 요소와 겹치지 않게 따로) */
+.a1-orbit { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; transform-style: preserve-3d; animation: a1Orbit 6s linear infinite; z-index: 0; }
+.a1-ring { position: absolute; border-radius: 50%; }
+.a1-ring.dash { inset: -10px; border: 1.5px dashed #BFD6EE; }
+.a1-ring.arc { inset: 24px; border: 3px solid #C9DCF5; border-top-color: var(--primary-normal); border-right-color: var(--primary-normal); }
+@keyframes a1Orbit { from { transform: rotateX(68deg) rotateZ(0deg); } to { transform: rotateX(68deg) rotateZ(360deg); } }
+/* 칩: 타원을 돌며 앞(아래)에 오면 크고 앤디 앞에, 뒤(위)로 가면 작고 흐리게 앤디 뒤로 → 입체로 도는 느낌 */
+.a1-slot { position: absolute; left: 0; top: 0; animation: a1Y 3s ease-in-out infinite alternate; }
+.a1-slot > .a1-chip { animation: a1X 3s ease-in-out infinite alternate; }
+.a1-slot.s0, .a1-slot.s0 > .a1-chip { animation-delay: 0s, 0s; } .a1-slot.s0 > .a1-chip { animation-delay: -1.5s; }
+.a1-slot.s1 { animation-delay: -1.5s; } .a1-slot.s1 > .a1-chip { animation-delay: -3s; }
+.a1-slot.s2 { animation-delay: -3s; } .a1-slot.s2 > .a1-chip { animation-delay: -4.5s; }
+.a1-slot.s3 { animation-delay: -4.5s; } .a1-slot.s3 > .a1-chip { animation-delay: -6s; }
+@keyframes a1Y { from { transform: translateY(-88px) scale(.8); opacity: .7; z-index: 1; } to { transform: translateY(70px) scale(1.05); opacity: 1; z-index: 9; } }
+@keyframes a1X { from { transform: translate(calc(-50% - 130px), -50%); } to { transform: translate(calc(-50% + 130px), -50%); } }
+.a1-chip { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 8px 14px 8px 10px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(26,51,51,.10); font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.a1-chip .cat-tile { flex: 0 0 22px; width: 22px; height: 22px; background: none; border-radius: 0; color: var(--primary-normal); }
+.a1-chip .cat-tile svg { width: 20px; height: 20px; }
+.a1-chip.on { background: var(--primary-normal); color: #fff; }
+.a1-chip.on svg { width: 18px; height: 18px; }
+.a1-disc { position: absolute; left: -82px; top: -82px; width: 164px; height: 164px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff 0%, #EEF4EF 70%); box-shadow: 0 0 0 6px rgba(255,255,255,.9); z-index: 4; }
+.a1-andy { position: absolute; left: -84px; top: -128px; width: 168px; height: 206px; background: url("../assets/ui/andy_full.png") center bottom / contain no-repeat; z-index: 5; transform-origin: 50% 90%; animation: a1Sway 3s ease-in-out infinite alternate; }
+@keyframes a1Sway { from { transform: perspective(500px) rotateY(-16deg); } to { transform: perspective(500px) rotateY(16deg); } }
+.a1-pill { position: absolute; left: 0; top: 72px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: #1A1A1A; color: #fff; font-size: 13px; font-weight: var(--fw-bold); white-space: nowrap; z-index: 6; }
+.a1-text { padding: 8px 24px 24px; }
+.a1-title { font-size: 26px; line-height: 1.45; font-weight: var(--fw-bold); color: var(--label-strong); }
+.a1-title .ai { color: var(--primary-normal); }
+.a1-sub { font-size: 15px; color: var(--label-neutral); margin-top: 4px; }
+.a1-steps { margin-top: 20px; background: #EEF1F2; border-radius: 20px; padding: 14px 20px; }
+.a1-step { display: flex; align-items: center; gap: 14px; padding: 8px 0; font-size: 16px; color: var(--label-assistive); }
+.a1-ic { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: var(--label-neutral); }
+.a1-ic svg { width: 20px; height: 20px; }
+.a1-step.done { color: var(--label-neutral); }
+.a1-step.now { color: var(--primary-normal); font-weight: var(--fw-bold); }
+.a1-step.now .a1-ic { color: var(--primary-normal); }
+.a1-step:not(.done):not(.now) .a1-ic { border: 2px solid #CDD2D4; border-right-color: transparent; border-radius: 50%; width: 18px; height: 18px; animation: ldSpin .9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .a1-orbit, .a1-slot, .a1-slot > .a1-chip, .a1-andy { animation-play-state: paused; } }
