@@ -97,7 +97,7 @@ function buildMotion(doc, ctx) {
       L.push(`| ${who} | ${sec(r.delay || 0)} | ${NAV[r.a.navigationType] || r.a.navigationType} | ${dest} | ${TR[r.a.transitionType] || r.a.transitionType} ${sec(r.a.transitionDuration || 0)} ${r.a.easingType || ''} |`);
     }
     L.push('', '- 0.01초 뒤 = "바로 이어서". 변형끼리 0.01초 자동 연결이 고리를 이루면 무한 반복(로딩 애니메이션).',
-      '- 카드 뒤집기 = 누르면 "Flip to …" 중간 모양으로 0.15초(EASE_IN), 이어서 0.01초 뒤 반대 면으로 0.18초(OUT_CUBIC). 두 단계 합 약 0.34초.', '');
+      '- 카드 뒤집기 = 누르면 "Flip to …" 중간 모양(카드 폭이 가운데로 2pt까지 줄어듦)으로 0.15초(EASE_IN), 이어서 0.01초 뒤 반대 면이 다시 넓어지며 0.18초(OUT_CUBIC). 두 단계 합 약 0.34초 = 3D 회전이 아니라 가로로 접혔다 펴지는 2D 뒤집기.', '');
   }
 
   // 4) 누르면 모양만 바뀌는 부품 (SWAP_STATE)

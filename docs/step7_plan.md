@@ -184,3 +184,16 @@ assets/figma/images/                     화면에 실제로 넣는 그림 원�
   - 화면 전체 그림은 .fig로 못 그림 → 섹션을 피그마에서 PNG 2x로 내보내 `--png <폴더>`로 넘기면 화면별로 잘라 넣음
 - 실제 앱 캡처(Reference 페이지, 플로우차트·IA 그림, 휴대폰 화면 크기 캡처)는 공개 저장소라 안 올림 → 자리에 "안 올림" 표시
 - 피그마가 바뀌면 .fig를 다시 내보내 같은 명령으로 다시 뽑음
+
+## 8. 세분화 자료 (12-15, 형석 "더 나눠")
+
+| 단계 | 자료 | 만드는 도구 |
+|---|---|---|
+| 1 블록·화면 구성표 | `assets/figma/screens_v2/<섹션>/<화면>/README.md` + 블록 그림 | tools/fig_spec.js |
+| 2 부품 | `assets/figma/components/` (부품 68개, 변형 그림, 속성, 부품 안 움직임, 쓰는 화면) | tools/fig_components.js |
+| 3 움직임 | `assets/figma/screens_v2/motion.md` (CSS 곡선, 시트, 자동 넘김, 시작점 흐름, 스크롤) | tools/fig_motion.js |
+| 4 아이콘 | `assets/figma/icons/fig_1215/` (30개 모두 지금 SVG와 같음) | tools/fig_icons.js, fig_icons_check.js |
+| 5 대응표 | `docs/step7_map.md` (피그마 화면 ↔ 지금 앱, 묶음, 상태) | tools/fig_map.js |
+
+- 모두 `node tools/fig_extract.js "<파일>.fig" --png <섹션 PNG 폴더들>` 한 번으로 다시 만들어짐 (대응표는 `node tools/fig_map.js`, 아이콘 비교는 `node tools/fig_icons_check.js`).
+- UI팀 요청·질문: Claude 문서 "UI팀 요청·질문 (12-15)" (다시 받을 PNG 4가지, 질문 9개: 시안 고르기·글꼴·시트 움직임·스크롤 고정 등).
