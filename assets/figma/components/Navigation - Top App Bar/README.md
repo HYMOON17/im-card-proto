@@ -1,7 +1,7 @@
 # Navigation/Top App Bar
 
 - 원본: 3 Component › 6 Navigation · 노드 `14:82`
-- 그림 출처: 3 Component › 6 Navigation (12-12에 받은 6_navigation.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 6 Navigation (섹션 PNG, 12-15)
 - 변형 축: **Type** = Main / Sub / Product
 - 켜고 끄는·바꾸는 속성: **Title** (글, 기본 "iM 트래블 카드") · **undefined** (undefined)
 - 쓰는 변형 2개 / 전체 3개

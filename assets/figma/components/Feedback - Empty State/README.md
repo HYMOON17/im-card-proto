@@ -1,7 +1,7 @@
 # Feedback/Empty State
 
 - 원본: 3 Component › 7 Feedback · 노드 `19:202`
-- 그림 출처: 3 Component › 7 Feedback (12-12에 받은 7_feedback.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 7 Feedback (섹션 PNG, 12-15)
 - 변형 축: **Type** = Default / Chart Skeleton
 - 쓰는 변형 2개 / 전체 2개
 

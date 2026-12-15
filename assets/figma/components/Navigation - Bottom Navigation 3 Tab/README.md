@@ -1,7 +1,7 @@
 # Navigation/Bottom Navigation 3 Tab
 
 - 원본: 3 Component › 6 Navigation · 노드 `46:432`
-- 그림 출처: 3 Component › 6 Navigation (12-12에 받은 6_navigation.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 6 Navigation (섹션 PNG, 12-15)
 - 변형 축: **Active Tab** = 내 카드 / 카드 추천 / 연말정산
 - 쓰는 변형 3개 / 전체 3개
 

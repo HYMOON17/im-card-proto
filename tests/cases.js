@@ -492,6 +492,19 @@
     t.eq("확실성", f.certainty, "assumed");
   });
 
+  test("rule", "공통", "G9b", "월말 예상 부족액: forecast.shortfall = 다음 구간 목표 − 월말 예상 (0 이상, 12-16)", function (t) {
+    t.needRule("IM_KPASS_CREDIT");
+    var c = t.cust([t.card("C2", "IM_KPASS_CREDIT", "credit")], [
+      ["C2", "2026-12-03T12:00:00", 60000, "한식당 범어점"]
+    ]);
+    var ctx = t.ctx({ ai: null });
+    var p = t.E.calcPerformance(c.cards[0], t.txns(c, ctx), "2026-12", ctx);
+    var need = p.tier.next_min - p.forecast.month_end_recognized;
+    t.ok("목표보다 월말 예상이 적음", need > 0, need);
+    t.eq("부족액 = 목표 − 월말 예상", p.forecast.shortfall, need);
+    t.ok("남은 금액(지금 기준)보다 작음", p.forecast.shortfall < p.tier.shortfall, [p.forecast.shortfall, p.tier.shortfall]);
+  });
+
   test("rule", "공통", "G10", "결제 전 비교: A 체크 배달 36,000을 K-패스(구간 없음)로 옮기면 당월 −1,800(가정)", function (t) {
     t.needRule("IM_A_CHECK");
     t.needRule("IM_KPASS_CREDIT");
@@ -1005,6 +1018,13 @@
       t.eq("A 신용 추가", r.scenarios[0].usage_added.credit, 1000000);
       t.eq("0원 차이", t.E.taxScenarios(c, ctx, { remaining_amount: 0 }).scenarios[1].delta_vs_first, 0);
       t.eq("옵션 없음 = 기본 시나리오(+9만)", t.E.taxScenarios(c, ctx).scenarios[1].delta_vs_first, 90000);
+    } },
+    { id: "INT-P3-TAX-SAVING-DELTA", title: "시나리오 세율 가정 절세액 차이(taxScenarios tax_saving_vs_first, 12-16 피그마 B3-s): 9만 × 한계세율 16.5%(가정) = 14,850, 첫 시나리오는 0", fn: function (t, cache) {
+      var r = t.E.taxScenarios(custOf(t.env, cache, "p3"), t.ctx({ ai: null }));
+      t.eq("B 절세액 차이(가정)", r.scenarios[1].tax_saving_vs_first.assumed, 14850);
+      t.eq("확정분 0", r.scenarios[1].tax_saving_vs_first.confirmed, 0);
+      t.eq("A 차이 0", r.scenarios[0].tax_saving_vs_first.assumed, 0);
+      t.ok("가정값 기록", (r.assumptions_used || []).some(function (u) { return u.key === "marginal_tax_rate"; }), JSON.stringify(r.assumptions_used));
     } },
     { id: "INT-P3-PENDING-ITEMS", title: "연말정산 판단 보류 목록(calcYearEndTax.pending_items, 12-08): 건수·금액이 pending과 같고 문턱 통과 표시", fn: function (t, cache) {
       var r = t.E.calcYearEndTax(custOf(t.env, cache, "p3"), t.ctx({ ai: null }));

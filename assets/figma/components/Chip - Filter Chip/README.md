@@ -1,7 +1,7 @@
 # Chip/Filter Chip
 
 - 원본: 3 Component › 3 Selection and Input · 노드 `12:44`
-- 그림 출처: 3 Component › 3 Selection and Input (12-12에 받은 3_selection_input.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 3 Selection and Input (섹션 PNG, 12-15)
 - 변형 축: **Active** = False / True · **Size** = Medium / Small
 - 켜고 끄는·바꾸는 속성: **Label** (글, 기본 "편의점") · **Dropdown** (켜기/끄기, 기본 끔) · **undefined** (undefined)
 - 쓰는 변형 3개 / 전체 4개

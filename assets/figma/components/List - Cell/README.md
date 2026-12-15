@@ -1,7 +1,7 @@
 # List/Cell
 
 - 원본: 3 Component › 4 Content · 노드 `15:183`
-- 그림 출처: 3 Component › 4 Content (12-12에 받은 4_content.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 4 Content (섹션 PNG, 12-15)
 - 변형 축: **Expanded** = False / True · **Type** = Ranking / Legend / Product Recommend / Accordion
 - 켜고 끄는·바꾸는 속성: **Rank** (글, 기본 "1") · **Name** (글, 기본 "페이폴") · **Value** (글, 기본 "77%") · **Amount** (글, 기본 "427,500 원") · **Institution** (글, 기본 "아이엠뱅크") · **Product** (글, 기본 "iM 세븐캐시백카드") · **Benefit** (글, 기본 "3만원 이상 일시불 이용 시 7% 할인") · **Title** (글, 기본 "기타에서 많이 쓰셨네요!
 이 카드를 추천 드려요") · **undefined** (undefined)

@@ -1,7 +1,7 @@
 # Control/Amount Toggle
 
 - 원본: 3 Component › 3 Selection and Input · 노드 `12:94`
-- 그림 출처: 3 Component › 3 Selection and Input (12-12에 받은 3_selection_input.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 3 Selection and Input (섹션 PNG, 12-15)
 - 변형 축: **On** = True / False
 - 쓰는 변형 2개 / 전체 2개
 

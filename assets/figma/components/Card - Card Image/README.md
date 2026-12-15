@@ -1,7 +1,7 @@
 # Card/Card Image
 
 - 원본: 3 Component › 4 Content · 노드 `44:230`
-- 그림 출처: 3 Component › 4 Content (12-12에 받은 4_content.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 4 Content (섹션 PNG, 12-15)
 - 변형 축: **Size** = Small / Medium / Large
 - 켜고 끄는·바꾸는 속성: **Card Label** (글, 기본 "iM") · **undefined** (undefined)
 - 쓰는 변형 3개 / 전체 3개

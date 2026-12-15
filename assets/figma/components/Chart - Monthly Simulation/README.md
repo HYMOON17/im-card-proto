@@ -1,7 +1,7 @@
 # Chart/Monthly Simulation
 
 - 원본: 3 Component › 8 Presentation · 노드 `46:321`
-- 그림 출처: 3 Component › 8 Presentation (12-12에 받은 8_presentation.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 8 Presentation (섹션 PNG, 12-15)
 - 변형 축: **Color** = Primary / Analysis
 - 켜고 끄는·바꾸는 속성: **Month 1** (글, 기본 "6월") · **Value 1** (글, 기본 "2.8만") · **Month 2** (글, 기본 "7월") · **Value 2** (글, 기본 "2.3만") · **Month 3** (글, 기본 "8월") · **Value 3** (글, 기본 "1.5만") · **Month 4** (글, 기본 "9월") · **Value 4** (글, 기본 "2.0만") · **Month 5** (글, 기본 "10월") · **Value 5** (글, 기본 "2.8만") · **Month 6** (글, 기본 "11월") · **Value 6** (글, 기본 "2.7만") · **undefined** (undefined)
 - 쓰는 변형 1개 / 전체 2개

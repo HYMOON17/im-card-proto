@@ -1,7 +1,7 @@
 # Navigation/Tab
 
 - 원본: 3 Component › 6 Navigation · 노드 `14:132`
-- 그림 출처: 3 Component › 6 Navigation (12-12에 받은 6_navigation.png, 지금과 다를 수 있음)
+- 그림 출처: 3 Component › 6 Navigation (섹션 PNG, 12-15)
 - 변형 축: **Type** = Underline Equal / Underline Left / Underline Mint
 - 쓰는 변형 1개 / 전체 3개
 
