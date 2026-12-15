@@ -225,6 +225,11 @@
 .b4-opt { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line-normal-neutral); border-radius: 14px; background: #fff; font-family: inherit; font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; }
 .b4-opt.on { border-color: var(--primary-normal); background: #DFF2EC; }
 .b4-opt svg { width: 20px; height: 20px; }
+.b4-gap { height: 20px; margin: 24px -24px 0; background: #F5F5F5; }
+.b4-mh { padding: 28px 0 4px; font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); letter-spacing: -0.005em; }
+.b4-em { border-bottom: 0; }
+.b4-em > span { font-weight: var(--fw-bold); color: var(--label-strong); }
+.b4-em .r { color: var(--primary-normal); }
 .b4-cta { display: flex; gap: 8px; }
 .b4-cta > button { flex: 1; }
 .b4-cta .btn-secondary { flex: 0 0 45%; }
@@ -232,3 +237,47 @@
 .b3-bul { margin: 8px 0 12px; padding-left: 0; list-style: none; }
 .b3-bul li { position: relative; padding: 8px 0 8px 12px; font-size: 15px; line-height: 1.5; color: var(--label-neutral); }
 .b3-bul li::before { content: "·"; position: absolute; left: 0; }
+
+/* ---- 피그마 B1 정보 제공 동의 · B1-1 소득 유형 · B1-1b · B1-2 (12-16) ---- */
+.b1-head { padding: 8px 0; }
+.b1-head .h { margin: 0; font-size: 24px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); letter-spacing: -0.01em; }
+.b1-head .h .em { color: var(--primary-brand, #00C4A6); }
+.b1-sub { margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--label-neutral, #757575); }
+.b1-all { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 20px; padding: 18px 16px; border: 0; border-radius: 12px; background: #F0F3F3; font-family: inherit; font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; text-align: left; }
+.b1-all svg { width: 22px; height: 22px; color: var(--label-alternative); }
+.b1-all.on svg { color: var(--primary-normal); }
+.b1-row { display: flex; align-items: center; margin-top: 10px; border: 1px solid #F1F3F4; border-radius: 12px; }
+.b1-tog { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 16px 0 16px 16px; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.b1-box { width: 22px; height: 22px; flex: 0 0 auto; border: 1.5px solid #E0E0E0; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: #fff; }
+.b1-box.on { background: var(--primary-normal); border-color: var(--primary-normal); }
+.b1-box svg { width: 14px; height: 14px; }
+.b1-name { display: block; font-size: 15px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b1-req { color: var(--primary-normal); }
+.b1-opt-tag, .b1-name .b1-opt { color: var(--label-alternative); }
+.b1-desc { display: block; font-size: 13px; line-height: 1.4; color: var(--label-alternative); margin-top: 2px; }
+.b1-chev { flex: 0 0 auto; width: 48px; height: 48px; border: 0; background: none; cursor: pointer; color: var(--label-strong); display: inline-flex; align-items: center; justify-content: center; }
+.b1-chev svg { width: 20px; height: 20px; }
+.b1-note { display: flex; gap: 6px; margin-top: 16px; font-size: 13px; line-height: 1.4; color: var(--label-alternative); }
+.b1-note svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; color: var(--label-strong); }
+.b1-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+button.b1-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 18px 20px; border: 1px solid #F1F3F4; border-radius: 14px; background: #fff; font-family: inherit; text-align: left; cursor: pointer; }
+button.b1-opt.on { background: #DFF2EC; border: 1.5px solid var(--primary-normal); }
+.b1-oname { display: flex; align-items: center; gap: 6px; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b1-badge { padding: 1px 8px; border: 1px solid var(--primary-normal); border-radius: 10px; background: #fff; font-size: 12px; font-weight: var(--fw-bold); color: var(--primary-normal); }
+.b1-radio { width: 22px; height: 22px; flex: 0 0 auto; border: 1.5px solid #C4C4C4; border-radius: 50%; background: #fff; }
+button.b1-opt.on .b1-radio { border: 6px solid var(--primary-normal); }
+.b1-info { padding: 14px 16px; border-radius: 12px; background: #F0F3F3; font-size: 13px; line-height: 1.5; color: var(--label-neutral, #757575); }
+.b1-card { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 18px; border: 1px solid #F1F3F4; border-radius: 14px; background: #fff; font-family: inherit; text-align: left; }
+button.b1-card { cursor: default; }
+.b1-ic { width: 36px; height: 36px; flex: 0 0 auto; border-radius: 10px; background: #F0F3F3; display: inline-flex; align-items: center; justify-content: center; color: var(--label-strong); }
+.b1-ic svg { width: 20px; height: 20px; }
+.b1-cname { display: block; font-size: 15px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b1-link { display: flex; align-items: center; gap: 8px; width: 100%; padding: 16px 18px; border: 0; border-radius: 14px; background: #F0F3F3; font-family: inherit; font-size: 13px; line-height: 1.4; color: var(--label-neutral, #757575); text-align: left; cursor: pointer; }
+.b1-link span { flex: 1; }
+.b1-link svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--label-strong); }
+.b1-field { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; }
+.b1-flabel { font-size: 13px; font-weight: var(--fw-medium, 500); color: var(--label-alternative); }
+.b1-input { display: flex; align-items: center; padding: 14px 18px; border: 1.5px solid var(--primary-normal); border-radius: 12px; background: #fff; }
+.b1-input input { flex: 1; min-width: 0; border: 0; outline: 0; font-family: inherit; font-size: 18px; font-weight: var(--fw-bold); color: var(--label-strong); background: none; }
+.b1-unit { font-size: 17px; color: var(--label-alternative); }
+.b1-hint { font-size: 13px; color: #B4B4B4; }

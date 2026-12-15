@@ -636,6 +636,13 @@ nav.tabs button.off { opacity: .6; }
     var v = Math.round(a / 1000) / 10;
     return s + v.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "만 원";
   }
+  function approx(n) {                                                                               // "약 ○" 요약: 1만 미만은 천 원 단위, 그 위는 만 원 단위 (피그마 B4 "+약 9,000원")
+    n = Number(n || 0);
+    var a = Math.abs(n);
+    if (a >= 10000) return man(n);
+    var r = a >= 1000 ? Math.round(a / 1000) * 1000 : a;
+    return (n < 0 ? "−" : "") + num(r) + "원";
+  }
   function amtTotal(a) { return a ? (a.confirmed || 0) + (a.assumed || 0) : 0; } // Q23: 표시용 합계
   function pct(part, whole) { return whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0; } // 막대 폭
   function t(key, params) {
@@ -1563,6 +1570,9 @@ nav.tabs button.off { opacity: .6; }
   function rateText(v) { return (Math.round(v * 1000) / 10) + "%"; }
   function renderTax() {
     if (state.s3.view === "consent") return renderConsent();
+    if (state.s3.view === "income") return renderIncomeType();
+    if (state.s3.view === "biz") return renderBizInfo();
+    if (state.s3.view === "manual") return renderManual();
     if (state.s3.view === "scenario") return renderS32();
     if (state.s3.view === "detail") return renderS31();
     return renderS3Simple();
@@ -1738,35 +1748,73 @@ nav.tabs button.off { opacity: .6; }
   }
 
   // 연말정산 정보 제공 동의 (12-14 피드백 우선순위 하, 화면만): 실제로 불러오지 않는다. 불러오기 → S3-1, 직접 입력 → S3-2 총급여
-  var CS_ICON = {
-    bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20h17"/></svg>',
-    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/></svg>',
-    coin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg>',
-    id: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13.5h4"/></svg>'
-  };
+  // 피그마 B1 정보 제공 동의 (12-16): 국세청 [필수] + 행정안전부 [선택]. 실제로 불러오지 않는다(화면만).
+  // 동의하고 불러오기 → B1-1 소득 유형, 직접 입력 → B1-2. 소득 유형 화면(B1-1 계열)은 팀 논의로 바뀌거나 빠질 수 있음
   var CONSENT = [
-    { id: "nts", icon: "bank", req: true, name: "consent.nts", sub: "consent.nts_sub" },
-    { id: "nhis", icon: "heart", name: "consent.nhis", sub: "consent.nhis_sub" },
-    { id: "nps", icon: "coin", name: "consent.nps", sub: "consent.nps_sub" },
-    { id: "mois", icon: "id", name: "consent.mois", sub: "consent.mois_sub" }
+    { id: "nts", req: true, name: "consent.nts", sub: "consent.nts_sub", use: "consent.nts_use" },
+    { id: "mois", name: "consent.mois", sub: "consent.mois_sub", use: "consent.mois_use" }
   ];
+  var ITYPES = [
+    { id: "wage", name: "itype.wage", sub: "itype.wage_sub" },
+    { id: "biz", name: "itype.biz", sub: "itype.biz_sub" },
+    { id: "both", name: "itype.both", sub: "itype.both_sub" }
+  ];
+  function b1Head(em, rest, l2, sub) {
+    return '<div class="b1-head"><p class="h"><span class="em">' + esc(t(em)) + "</span>" + esc(t(rest)) + '</p><p class="h">' + esc(t(l2)) + '</p><div class="b1-sub">' + esc(t(sub)) + "</div></div>";
+  }
   function renderConsent() {
     var on = state.s3.consent || {};
     var all = CONSENT.every(function (x) { return on[x.id]; });
-    function box(v) { return '<span class="cs-box' + (v ? " on" : "") + '">' + (v ? ICON.check : "") + "</span>"; }
     function row(x) {
-      return '<button class="cs-row" data-consent="' + x.id + '">' + box(on[x.id]) + '<span class="cs-ic">' + CS_ICON[x.icon] + '</span><span class="li-main"><span class="t-body b">' +
-        (x.req ? '<span class="cs-req">' + esc(t("consent.required")) + "</span> " : "") + esc(t(x.name)) + '</span><span class="t-caption">' + esc(t(x.sub)) + "</span></span></button>";
+      return '<div class="b1-row"><button class="b1-tog" data-consent="' + x.id + '"><span class="b1-box' + (on[x.id] ? " on" : "") + '">' + (on[x.id] ? ICON.check : "") + '</span><span class="li-main"><span class="b1-name"><span class="' + (x.req ? "b1-req" : "b1-opt") + '">' + esc(t(x.req ? "consent.required" : "consent.optional")) + "</span> " + esc(t(x.name)) + '</span><span class="b1-desc">' + esc(t(x.sub)) + '</span></span></button><button class="b1-chev" data-sheet="consentinfo" data-cid="' + x.id + '" aria-label="' + esc(t(x.name)) + '">' + ICON.chevron + "</button></div>";
     }
-    var out = '<div class="cs-head"><p class="h"><span class="em">' + esc(t("consent.head_em")) + "</span>" + esc(t("consent.head_1")) + '</p><p class="h">' + esc(t("consent.head_2")) + '</p><div class="t-caption" style="margin-top:var(--sp-8)">' + esc(t("consent.sub")) + "</div></div>";
-    out += '<button class="cs-all" data-consent="all">' + box(all) + esc(t("consent.all")) + "</button>";
-    out += '<div class="panel flush" style="margin-top:var(--sp-12)">' + row(CONSENT[0]) + "</div>";
-    out += '<div class="section-title"><span class="t-body b">' + esc(t("consent.optional_title")) + ' <span class="t-caption">' + esc(t("consent.optional")) + "</span></span></div>";
-    out += '<div class="panel flush">' + CONSENT.slice(1).map(row).join("") + "</div>";
-    out += '<div class="cs-note t-caption">' + ICON.info + "<span>" + esc(t("consent.note")) + "</span></div>";
-    out += '<div class="t-caption" style="margin-top:var(--sp-16)">' + esc(t("consent.optional_ok")) + "</div>";
-    var cta = '<button class="btn-primary" data-s3load="1"' + (on.nts ? "" : " disabled") + ">" + esc(t("consent.load")) + '</button><button class="link-under" data-s3="scenario">' + esc(t("consent.manual")) + "</button>";
-    return { html: out, title: t("consent.app_title"), cta: cta };
+    var out = b1Head("consent.head_em", "consent.head_1", "consent.head_2", "consent.sub");
+    out += '<button class="b1-all' + (all ? " on" : "") + '" data-consent="all">' + ICON.check + "<span>" + esc(t("consent.all")) + "</span></button>";
+    out += CONSENT.map(row).join("");
+    out += '<div class="b1-note">' + ICON.info + "<span>" + esc(t("consent.note")) + "</span></div>";
+    var cta = '<div class="b4-cta"><button class="btn-secondary" data-s3="manual">' + esc(t("consent.manual")) + '</button><button class="btn-primary" data-s3="income"' + (on.nts ? "" : " disabled") + ">" + esc(t("consent.load")) + "</button></div>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
+  }
+  // 동의 항목 ">" 시트: 불러오는 정보와 쓰는 곳
+  function openConsentInfo(id) {
+    var x = CONSENT.filter(function (c) { return c.id === id; })[0];
+    if (!x) return;
+    showSheet(sheetHeadX(t(x.name), t(x.req ? "consent.required" : "consent.optional")) +
+      '<div class="kv"><span>' + esc(t("consent.info_what")) + '</span><span class="r">' + esc(t(x.sub)) + "</span></div>" +
+      '<div class="kv"><span>' + esc(t("consent.info_use")) + '</span><span class="r">' + esc(t(x.use)) + "</span></div>" + sheetClose());
+  }
+  function itypeOpts(cur, badge) {
+    return ITYPES.map(function (x) {
+      return '<button class="b1-opt' + (cur === x.id ? " on" : "") + '" data-itype="' + x.id + '"><span class="li-main"><span class="b1-oname">' + esc(t(x.name)) + (badge && x.id === "wage" ? '<span class="b1-badge">' + esc(t("itype.hometax")) + "</span>" : "") + '</span><span class="b1-desc">' + esc(t(x.sub)) + '</span></span><span class="b1-radio"></span></button>';
+    }).join("");
+  }
+  // 피그마 B1-1·B1-1a 소득 유형 확인 (바뀔 수 있음): 홈택스 소득으로 근로소득자를 미리 고름
+  function renderIncomeType() {
+    var cur = state.s3.itype || "wage";
+    var out = b1Head("itype.head_em", "itype.head_1", "itype.head_2", "itype.sub");
+    out += '<div class="b1-list">' + itypeOpts(cur, true) + (cur === "both" ? '<div class="b1-info">' + esc(t("itype.both_info")) + "</div>" : "") + "</div>";
+    var cta = '<button class="btn-primary" data-s3done="1">' + esc(t("itype.next")) + "</button>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
+  }
+  // 피그마 B1-1b 사업소득자 안내 (바뀔 수 있음)
+  function renderBizInfo() {
+    var out = b1Head("itype.biz_head_em", "itype.biz_head_1", "itype.biz_head_2", "itype.biz_sub2");
+    out += '<div class="b1-list"><div class="b1-card"><span class="b1-ic">' + ICON.calendar + '</span><span class="li-main"><span class="b1-cname">' + esc(t("itype.when")) + '</span><span class="b1-desc">' + esc(t("itype.when_sub")) + "</span></span></div>" +
+      '<button class="b1-card" data-off="1"><span class="b1-ic">' + (FIG.card || ICON.info) + '</span><span class="li-main"><span class="b1-cname">' + esc(t("itype.bizcard")) + '</span><span class="b1-desc">' + esc(t("itype.bizcard_sub")) + "</span></span></button>" +
+      '<button class="b1-link" data-itype="both"><span>' + esc(t("itype.also_wage")) + "</span>" + ICON.chevron + "</button></div>";
+    var cta = '<div class="b4-cta"><button class="btn-secondary" data-back="1">' + esc(t("itype.reselect")) + '</button><button class="btn-primary" data-goto="home">' + esc(t("s3_2.ok")) + "</button></div>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
+  }
+  // 피그마 B1-2 직접 입력: 소득 유형 + 올해 예상 총급여(만 원) → 엔진 opts.annual_income
+  function renderManual() {
+    var cur = state.s3.itype || "wage";
+    var prof = customer(state.pid).profile || {};
+    var v = state.s3.income === null ? prof.annual_income : state.s3.income;
+    var out = b1Head("manual.head_em", "manual.head_1", "manual.head_2", "manual.sub");
+    out += '<div class="b1-list">' + itypeOpts(cur, false) + "</div>";
+    out += '<label class="b1-field"><span class="b1-flabel">' + esc(t("manual.income_label")) + '</span><span class="b1-input"><input id="b1income" type="text" inputmode="numeric" value="' + esc(num(Math.round((v || 0) / 10000))) + '" aria-label="' + esc(t("manual.income_label")) + '"><span class="b1-unit">' + esc(t("manual.unit")) + '</span></span><span class="b1-hint">' + esc(t("manual.hint")) + "</span></label>";
+    var cta = '<button class="btn-primary" data-s3done="manual">' + esc(t("itype.next")) + "</button>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
   }
 
   // S3-2 남은 12월 시나리오: 결론 + 2열 막대 + 총급여 슬라이더(N4, 입력만 넘김)
@@ -1787,7 +1835,24 @@ nav.tabs button.off { opacity: .6; }
     return '<div class="b4-head"><div class="b4-1">' + esc(t("s3_2.headline")) + '</div><div class="b4-2' + (d >= 0 ? "" : " c-neg") + '">' + esc(t("s3_2.ded_delta", { amount: (d > 0 ? "+" : "") + man(d) })) + "</div>" +
       (save > 0 ? '<div class="b4-3">' + esc(t("s3_2.tax_less", { amount: man(save) })) + "</div>" : "") + "</div>" +
       '<div class="b4-cols"><div class="cols">' + col(A, t("s3_2.keep"), false) + (B ? col(B, t("s3_2.switch"), true) : "") + "</div></div>" +
-      '<button class="b4-select" data-sheet="remain"><span class="li-main"><span class="b4-sl">' + esc(t("s3_2.remain_label", { month: Number(DEMO.asof.slice(5, 7)) })) + '</span><span class="b4-sv">' + esc(won(amt)) + '</span></span><span class="chev">' + ICON.chevronDown + "</span></button>";
+      '<button class="b4-select" data-sheet="remain"><span class="li-main"><span class="b4-sl">' + esc(t("s3_2.remain_label", { month: Number(DEMO.asof.slice(5, 7)) })) + '</span><span class="b4-sv">' + esc(won(amt)) + '</span></span><span class="chev">' + ICON.chevronDown + "</span></button>" +
+      benefitMerge(B);
+  }
+  // 피그마 B4 "카드 혜택까지 합치면" (12-16): 엔진 card_benefit_vs_first_by_type·net_vs_first를 그대로 표시
+  function benefitMerge(B) {
+    if (!B || !B.net_vs_first) return "";
+    var byT = B.card_benefit_vs_first_by_type || {};
+    var cr = amtTotal(byT.credit), ck = amtTotal(byT.check);
+    var save = amtTotal(B.tax_saving_vs_first), net = amtTotal(B.net_vs_first);
+    function row(label, val, em) {
+      return '<div class="kv' + (em ? " b4-em" : "") + '"><span>' + esc(label) + '</span><span class="r' + (em ? " b" : "") + '">' + esc(val) + "</span></div>";
+    }
+    function sgn(n, ap) { return (n > 0 ? "+" : "") + (ap ? (n === 0 ? "0원" : (n < 0 ? "−약 " + approx(-n) : "약 " + approx(n))) : won(n)); }
+    return '<div class="b4-gap"></div><div class="b4-mh">' + esc(t("s3_2.merge_title")) + "</div>" +
+      row(t("s3_2.merge_tax"), sgn(save, true)) +
+      (cr ? row(t("s3_2.merge_credit"), won(cr)) : "") +
+      (ck ? row(t("s3_2.merge_check"), "+" + won(ck)) : "") +
+      row(t("s3_2.merge_net"), sgn(net, true), true);
   }
   // 시트: 남은 12월에 결제할 금액 (피그마 시트 · 결제 금액 선택). 고르면 엔진에 remaining_amount로 넘김
   function openRemain() {
@@ -2035,6 +2100,8 @@ nav.tabs button.off { opacity: .6; }
     }
     else if (state.tab === "tax") {
       if (state.s3.view === "consent") state.tab = "home";
+      else if (state.s3.view === "biz") state.s3.view = state.s3.bizFrom || "income";
+      else if ((state.s3.view === "income" || state.s3.view === "manual") && !state.s3.consented) state.s3.view = "consent";
       else if (state.s3.view === "scenario" && !state.s3.consented) state.s3.view = "consent";
       else if (state.s3.view !== "main") state.s3.view = "main"; else state.tab = "home";
     }
@@ -2066,6 +2133,7 @@ nav.tabs button.off { opacity: .6; }
     if (d.sheet === "remain") return openRemain();
     if (d.sheet === "thinfo") return openThresholdInfo();
     if (d.sheet === "taxnotice") return openTaxNotice();
+    if (d.sheet === "consentinfo") return openConsentInfo(d.cid);
     if (d.remain) { state.s3.remain = Number(d.remain); BASIS = {}; closeSheet(); document.getElementById("s3block").innerHTML = scenarioBlock(); return; }
     if (d.sheet === "alerts") { if (state.menu) { state.menu = false; renderMenu(); } return openAlerts(); }
     if (d.alert !== undefined) return goAlert(d.alert);
@@ -2098,7 +2166,14 @@ nav.tabs button.off { opacity: .6; }
       if (d.consent === "all") { var allOn = CONSENT.every(function (x) { return cs[x.id]; }); CONSENT.forEach(function (x) { cs[x.id] = !allOn; }); }
       else cs[d.consent] = !cs[d.consent];
     }
-    else if (d.s3load) { state.s3.consented = true; state.s3.view = "main"; state.nav = "push"; scrollTop = true; }
+    else if (d.itype) {
+      if (d.itype === "biz") { state.s3.bizFrom = state.s3.view === "manual" ? "manual" : "income"; state.s3.view = "biz"; state.nav = "push"; scrollTop = true; }
+      else { state.s3.itype = d.itype; if (state.s3.view === "biz") { state.s3.view = state.s3.bizFrom || "income"; state.nav = "pop"; } }
+    }
+    else if (d.s3done) {
+      if (d.s3done === "manual") { var iv = document.getElementById("b1income"); var mv = iv ? Number(String(iv.value).replace(/[^0-9]/g, "")) : 0; if (mv > 0) state.s3.income = mv * 10000; }
+      state.s3.consented = true; state.s3.view = "main"; state.nav = "push"; scrollTop = true;
+    }
     else if (d.s2) { if (d.from === "tax" || d.from === "spend" || d.from === "cards") { state.tab = "rec"; state.s2.from = d.from; } state.s2.view = "detail"; state.s2.code = d.s2; state.s2.moreCat = false; state.nav = "push"; scrollTop = true; }
     else if (d.s3income === "reset") { state.s3.income = null; }
     else if (d.s3) { state.s3.view = d.s3; state.nav = "push"; scrollTop = true; }

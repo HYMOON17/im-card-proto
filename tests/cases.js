@@ -1026,6 +1026,35 @@
       t.eq("A 차이 0", r.scenarios[0].tax_saving_vs_first.assumed, 0);
       t.ok("가정값 기록", (r.assumptions_used || []).some(function (u) { return u.key === "marginal_tax_rate"; }), JSON.stringify(r.assumptions_used));
     } },
+    { id: "INT-P3-CARD-BENEFIT-DELTA", title: "시나리오 카드 혜택 차이(taxScenarios card_benefit_vs_first, 12-16 피그마 B4 \"카드 혜택까지 합치면\"): 타사 신용카드(규칙 없음)는 결제액 × 1%(가정), iM A 체크는 카드 규칙으로 계산, 합치면 = 절세액 + 카드 혜택 차이", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p3");
+      var r = t.E.taxScenarios(c, t.ctx({ ai: null }), { remaining_amount: 600000 });
+      var A = r.scenarios[0], B = r.scenarios[1];
+      t.eq("A 신용 혜택 = 60만 × 1%", A.card_benefit.confirmed + A.card_benefit.assumed, 6000);
+      t.eq("A 신용 혜택은 가정분", A.card_benefit.assumed, 6000);
+      t.eq("줄어드는 신용카드 할인", B.card_benefit_vs_first_by_type.credit.confirmed + B.card_benefit_vs_first_by_type.credit.assumed, -6000);
+      var chk = B.card_benefit_vs_first_by_type.check;
+      var tax = B.tax_saving_vs_first.confirmed + B.tax_saving_vs_first.assumed;
+      var ben = B.card_benefit_vs_first.confirmed + B.card_benefit_vs_first.assumed;
+      t.eq("합치면 = 절세액 + 혜택 차이", B.net_vs_first.confirmed + B.net_vs_first.assumed, tax + ben);
+      t.eq("A 합치면 0", A.net_vs_first.confirmed + A.net_vs_first.assumed, 0);
+      t.ok("가정값 기록", (r.assumptions_used || []).some(function (u) { return u.key === "other_card_benefit_rate"; }), JSON.stringify(r.assumptions_used));
+      // 박연말 A 체크는 11월 인정 실적 9.3만으로 12월 혜택 구간 미달 → 12월에 옮겨도 체크 혜택 0 (다음 달 구간 변화는 계산하지 않음)
+      t.eq("체크 혜택 차이 0 (12월 구간 미달)", chk.confirmed + chk.assumed, 0);
+    } },
+    { id: "INT-P3-CARD-BENEFIT-RATE", title: "카드 혜택 차이 가정값(other_card_benefit_rate): 0이면 신용 쪽 차이 0, 2%면 60만 → 12,000", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p3");
+      var r0 = t.E.taxScenarios(c, t.withA(t.ctx({ ai: null }), "other_card_benefit_rate", 0), { remaining_amount: 600000 });
+      t.eq("0%", r0.scenarios[0].card_benefit.assumed, 0);
+      var r2 = t.E.taxScenarios(c, t.withA(t.ctx({ ai: null }), "other_card_benefit_rate", 0.02), { remaining_amount: 600000 });
+      t.eq("2%", r2.scenarios[0].card_benefit.assumed, 12000);
+    } },
+    { id: "INT-P3-CARD-BENEFIT-ZERO", title: "남은 결제 0원이면 카드 혜택 차이·합치면 모두 0", fn: function (t, cache) {
+      var r = t.E.taxScenarios(custOf(t.env, cache, "p3"), t.ctx({ ai: null }), { remaining_amount: 0 });
+      var B = r.scenarios[1];
+      t.eq("혜택 차이 0", B.card_benefit_vs_first.confirmed + B.card_benefit_vs_first.assumed, 0);
+      t.eq("합치면 0", B.net_vs_first.confirmed + B.net_vs_first.assumed, 0);
+    } },
     { id: "INT-P3-PENDING-ITEMS", title: "연말정산 판단 보류 목록(calcYearEndTax.pending_items, 12-08): 건수·금액이 pending과 같고 문턱 통과 표시", fn: function (t, cache) {
       var r = t.E.calcYearEndTax(custOf(t.env, cache, "p3"), t.ctx({ ai: null }));
       var items = r.pending_items || [];

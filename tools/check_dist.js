@@ -78,8 +78,16 @@ const url = "file://" + file;
   const acceptConsent = async () => {
     if (!(await pg.$('button[data-consent="nts"]'))) { errs.push("연말정산 첫 진입에 정보 제공 동의 화면이 없음"); return; }
     await check("정보 제공 동의");
-    if (!(await pg.$eval("button[data-s3load]", (el) => el.disabled))) errs.push("필수 동의 전에는 불러오기 버튼이 꺼져 있어야 함");
-    await click('button[data-consent="nts"]'); await click("button[data-s3load]");
+    if (!(await pg.$eval('button[data-s3="income"]', (el) => el.disabled))) errs.push("필수 동의 전에는 불러오기 버튼이 꺼져 있어야 함");
+    await click('button[data-consent="nts"]'); await click('button[data-s3="income"]');
+    // 피그마 B1-1 소득 유형 (12-16): 근로 + 사업소득 안내, 사업소득자 안내 → 다시 고르기, 근로소득자로 다음
+    if (!(await pg.$('button[data-itype="wage"]'))) { errs.push("동의 뒤 소득 유형 화면이 없음"); return; }
+    await check("소득 유형");
+    await click('button[data-itype="both"]');
+    if (!(await pg.$(".b1-info"))) errs.push("근로 + 사업소득 안내가 없음");
+    await click('button[data-itype="biz"]'); await check("사업소득자 안내");
+    await click('button[data-back]');
+    await click('button[data-itype="wage"]'); await click("button[data-s3done]");
   };
   const closeSheet = async () => { await pg.click("#sheetBg", { position: { x: 10, y: 10 } }); await pg.waitForTimeout(300); };
 

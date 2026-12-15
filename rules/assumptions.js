@@ -213,6 +213,13 @@ window.ASSUMPTIONS = {
       "note": "12-12 6단계 N5: 예상 소득공제액 × 이 세율 = 줄어드는 세금 추정(근거 창에만). 기본 16.5% = 과세표준 1,400만~5,000만 원 구간 15% + 지방소득세 10%. 실제 세액·환급액과 다름"
     },
     {
+      "key": "other_card_benefit_rate", "label": "규칙 없는 카드(타사)의 결제액 대비 혜택률",
+      "value": 0.01, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 0.05, "step": 0.001 },
+      "note": "12-16 피그마 B4 \"카드 혜택까지 합치면\": 같은 소비를 다른 카드로 옮길 때 규칙이 없는 카드(타사 신용카드 등)에서 줄어드는 혜택 = 결제액 × 이 비율(가정). 기본 1% = 피그마 예시(60만 원 → 6,000원). iM 카드는 카드 규칙으로 계산"
+    },
+    {
       "key": "spending_basis_months", "label": "소비 분석 기간",
       "value": 6, "unit": "개월", "status": "temporary",
       "editable_by": ["planner"],

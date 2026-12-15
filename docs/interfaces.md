@@ -493,7 +493,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
   - `recommendCards` ranking 항목 `held`(boolean): 고객이 이미 가진 상품인지(S3-1 "앞으로 이렇게 쓰면" 추천 체크카드 배지).
 - `taxScenarios(customer, ctx, opts)`의 `opts.remaining_amount`(선택, 12-08 보완, S3-2 슬라이더): 각 시나리오의 결제 합계를 이 금액으로 비례 조정한다(가맹점 구성 유지, 거래별 버림 후 남는 원은 마지막 거래에). 없으면 `Customer.scenarios` 그대로. 결과에 `remaining_amount`(없으면 null)를 함께 돌려준다.
 - 공제 분류 우선순위: `EXCLUDED`·`UNDETERMINED` → `MARKET`·`TRANSIT`·`CULTURE` → 결제수단(신용/체크)별 일반.
-- `TaxScenarioResult`: `{ ok, feature: "tax_scenarios", base_total, remaining_amount, scenarios: [ { scenario_id, deduction_total, delta_vs_base, delta_vs_first, tax_saving_vs_first, usage_added } ], assumptions_used }`. `tax_saving_vs_first` = `{ confirmed: 0, assumed, rate }`: delta_vs_first × 한계세율 가정(`marginal_tax_rate`), 버림 (12-16, 피그마 B3-s "세금 약 ○원"; 환급액이 아님). 시나리오 소비는 `Customer.scenarios`에서만 가져온다.
+- `TaxScenarioResult`: `{ ok, feature: "tax_scenarios", base_total, remaining_amount, scenarios: [ { scenario_id, deduction_total, delta_vs_base, delta_vs_first, tax_saving_vs_first, usage_added } ], assumptions_used }`. `tax_saving_vs_first` = `{ confirmed: 0, assumed, rate }`: delta_vs_first × 한계세율 가정(`marginal_tax_rate`), 버림 (12-16, 피그마 B3-s "세금 약 ○원"; 환급액이 아님). 시나리오 소비는 `Customer.scenarios`에서만 가져온다. 12-16 피그마 B4 "카드 혜택까지 합치면": `card_benefit`(시나리오 결제를 보유 카드에 넣었을 때 그 달 혜택 증가분, 금액 묶음), `card_benefit_by_card`, `card_benefit_vs_first`, `card_benefit_vs_first_by_type`(`credit`·`check`별 차이), `net_vs_first`(= tax_saving_vs_first + card_benefit_vs_first). 규칙 있는 iM 카드는 카드 엔진으로 넣기 전·후 차이(확정·가정 그대로), 규칙 없는 카드(타사)는 결제액 × `other_card_benefit_rate`(가정, 버림). 다음 달 실적 구간 변화는 넣지 않는다.
 
 ### 2-8. 결과 상태 코드 (화면 → `COPY.state[...]`)
 
