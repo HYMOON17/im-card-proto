@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · f26e897+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · 673791c+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -134,6 +134,20 @@
 .btn-secondary { display: block; width: 100%; min-height: 56px; border: 0; border-radius: var(--radius-control); background: #EEF1F2; color: var(--label-strong); font-family: inherit; font-size: var(--fs-heading); font-weight: var(--fw-bold); cursor: pointer; }
 .bg-white #main, .bg-white .screen { background: #fff; }
 .bg-white .panel { box-shadow: 0 0 0 1px var(--line-normal-neutral); }
+/* 3D 카드 회전 (UI팀 답 6, 12-16): 들어올 때 한 바퀴, 누르면 뒤집기 */
+.flip3d { display: inline-block; border: 0; padding: 0; background: none; cursor: pointer; perspective: 1000px; margin-top: var(--sp-24); }
+.flip3d .flip-in { position: relative; display: block; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2,.7,.2,1); animation: cardSpin 1.4s cubic-bezier(.2,.7,.2,1) .15s backwards; }
+.flip3d.flipped .flip-in { transform: rotateY(180deg); }
+.flip3d .flip-front, .flip3d .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip3d .flip-front { display: block; }
+.flip3d .flip-front .face { margin-top: 0; }
+.product-hero .flip3d .face { margin-top: 0; }
+.flip3d .flip-back { position: absolute; inset: 0; transform: rotateY(180deg); background: linear-gradient(150deg, #3A4045, #1F2326); border-radius: 12px; overflow: hidden; }
+.fb-strip { position: absolute; left: 0; right: 0; top: 14%; height: 14%; background: #111; }
+.fb-sign { position: absolute; left: 10%; right: 10%; top: 38%; height: 9%; background: repeating-linear-gradient(90deg, #EDEDED 0 6px, #DADADA 6px 12px); border-radius: 2px; }
+.fb-name { position: absolute; left: 10%; bottom: 8%; font-size: 11px; color: rgba(255,255,255,.75); }
+@keyframes cardSpin { from { transform: rotateY(-360deg) rotateX(12deg); } to { transform: rotateY(0deg) rotateX(0deg); } }
+@media (prefers-reduced-motion: reduce) { .flip3d .flip-in { animation: none; transition: none; } }
 
 </style>
 <style>
@@ -30788,6 +30802,7 @@ window.COPY = {
     "s2_3.ben_line": { "text": "{area} 결제 {kind}", "where": "A3 혜택 시트 영역 아래 줄 (규칙의 혜택 종류)" },
     "s2_3.ben_note": { "text": "할인율, 한도, 전월 실적 조건은 상품설명서에서 볼 수 있어요", "where": "A3 혜택 시트 맨 아래" },
     "s2_3.doc_btn": { "text": "상품설명서", "where": "A3 혜택 시트 버튼 (범위 밖, 안내만)" },
+    "s2_3.flip_label": { "text": "카드를 눌러 앞면·뒷면 보기", "where": "A3 카드 그림 버튼 (읽기용)" },
     "tip.name": { "text": "앤디", "where": "Mascot Tip 이름" },
     "basis.tier_none": { "text": "실적 미달, 혜택 없음", "where": "근거 창 TIER_SELECTED (도달한 구간이 없을 때)" },
     "basis.tier_name": { "text": "전월 {min} 이상 혜택", "where": "근거 창 TIER_SELECTED의 구간 이름 (규칙 코드 T30 대신, copy_review W11)" },
@@ -33165,6 +33180,11 @@ window.ICONS = {
       (img ? '<img class="face-img" data-img="' + esc(img) + '" alt="">' : "") +
       '<span class="face-name">' + esc(label) + "</span></span>";
   }
+  // 3D 카드 (UI팀 답 6, 12-16): 처음 들어오면 한 바퀴 입체로 돌고, 누르면 앞·뒤가 뒤집힘. 뒷면은 그림이 없어 CSS로 그림
+  function flipCard(code, type, name) {
+    return '<button class="flip3d" data-flip="1" aria-label="' + esc(t("s2_3.flip_label")) + '"><span class="flip-in"><span class="flip-front">' + cardFace(code, type, "lg") + "</span>" +
+      '<span class="flip-back face lg"><span class="fb-strip"></span><span class="fb-sign"></span><span class="fb-name">' + esc(name) + "</span></span></span></button>";
+  }
   function loadFaceImages(root) {
     Array.prototype.forEach.call(root.querySelectorAll("img[data-img]"), function (im) {
       im.onerror = function () { im.remove(); };   // 파일이 없으면 CSS 앞면으로
@@ -33990,7 +34010,7 @@ window.ICONS = {
     var out = '<div class="product-hero">' + (tagline ? '<div class="hero-tag">' + esc(tagline) + "</div>" : "") +
       '<div class="hero-name">' + esc(C.ui[nameKey] ? t(nameKey) : x.name) + "</div>" +
       (areas.length ? '<div class="hero-chips">' + areas.slice(0, DEMO.hero_chip_top).map(function (n) { return '<span class="hero-chip">' + esc(n) + "</span>"; }).join("") + "</div>" : "") +
-      cardFace(x.product_code, x.type, "lg") + '<div class="hero-fee">' + esc(feeLine) + "</div></div>";
+      flipCard(x.product_code, x.type, x.name) + '<div class="hero-fee">' + esc(feeLine) + "</div></div>";
 
     // 피그마 A3 요약 블록: 연회비를 뺀 1년 예상 혜택(annual_net) + 연회비 · 다음 달(next_month)
     var nm = x.next_month;
@@ -34420,6 +34440,7 @@ window.ICONS = {
     if (!el) return;
     var d = el.dataset || {};
     if (el.id === "sheetBg" || d.close) return closeSheet();
+    if (d.flip) { el.classList.toggle("flipped"); return; }
     if (d.basis) return openBasis(d.basis);
     if (d.sheet === "taxbasis") return openTaxBasis();
     if (d.sheet === "taxpending") return openTaxPending();

@@ -682,6 +682,11 @@ nav.tabs button.off { opacity: .6; }
       (img ? '<img class="face-img" data-img="' + esc(img) + '" alt="">' : "") +
       '<span class="face-name">' + esc(label) + "</span></span>";
   }
+  // 3D 카드 (UI팀 답 6, 12-16): 처음 들어오면 한 바퀴 입체로 돌고, 누르면 앞·뒤가 뒤집힘. 뒷면은 그림이 없어 CSS로 그림
+  function flipCard(code, type, name) {
+    return '<button class="flip3d" data-flip="1" aria-label="' + esc(t("s2_3.flip_label")) + '"><span class="flip-in"><span class="flip-front">' + cardFace(code, type, "lg") + "</span>" +
+      '<span class="flip-back face lg"><span class="fb-strip"></span><span class="fb-sign"></span><span class="fb-name">' + esc(name) + "</span></span></span></button>";
+  }
   function loadFaceImages(root) {
     Array.prototype.forEach.call(root.querySelectorAll("img[data-img]"), function (im) {
       im.onerror = function () { im.remove(); };   // 파일이 없으면 CSS 앞면으로
@@ -1507,7 +1512,7 @@ nav.tabs button.off { opacity: .6; }
     var out = '<div class="product-hero">' + (tagline ? '<div class="hero-tag">' + esc(tagline) + "</div>" : "") +
       '<div class="hero-name">' + esc(C.ui[nameKey] ? t(nameKey) : x.name) + "</div>" +
       (areas.length ? '<div class="hero-chips">' + areas.slice(0, DEMO.hero_chip_top).map(function (n) { return '<span class="hero-chip">' + esc(n) + "</span>"; }).join("") + "</div>" : "") +
-      cardFace(x.product_code, x.type, "lg") + '<div class="hero-fee">' + esc(feeLine) + "</div></div>";
+      flipCard(x.product_code, x.type, x.name) + '<div class="hero-fee">' + esc(feeLine) + "</div></div>";
 
     // 피그마 A3 요약 블록: 연회비를 뺀 1년 예상 혜택(annual_net) + 연회비 · 다음 달(next_month)
     var nm = x.next_month;
@@ -1937,6 +1942,7 @@ nav.tabs button.off { opacity: .6; }
     if (!el) return;
     var d = el.dataset || {};
     if (el.id === "sheetBg" || d.close) return closeSheet();
+    if (d.flip) { el.classList.toggle("flipped"); return; }
     if (d.basis) return openBasis(d.basis);
     if (d.sheet === "taxbasis") return openTaxBasis();
     if (d.sheet === "taxpending") return openTaxPending();

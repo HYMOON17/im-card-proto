@@ -118,3 +118,17 @@
 .btn-secondary { display: block; width: 100%; min-height: 56px; border: 0; border-radius: var(--radius-control); background: #EEF1F2; color: var(--label-strong); font-family: inherit; font-size: var(--fs-heading); font-weight: var(--fw-bold); cursor: pointer; }
 .bg-white #main, .bg-white .screen { background: #fff; }
 .bg-white .panel { box-shadow: 0 0 0 1px var(--line-normal-neutral); }
+/* 3D 카드 회전 (UI팀 답 6, 12-16): 들어올 때 한 바퀴, 누르면 뒤집기 */
+.flip3d { display: inline-block; border: 0; padding: 0; background: none; cursor: pointer; perspective: 1000px; margin-top: var(--sp-24); }
+.flip3d .flip-in { position: relative; display: block; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2,.7,.2,1); animation: cardSpin 1.4s cubic-bezier(.2,.7,.2,1) .15s backwards; }
+.flip3d.flipped .flip-in { transform: rotateY(180deg); }
+.flip3d .flip-front, .flip3d .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip3d .flip-front { display: block; }
+.flip3d .flip-front .face { margin-top: 0; }
+.product-hero .flip3d .face { margin-top: 0; }
+.flip3d .flip-back { position: absolute; inset: 0; transform: rotateY(180deg); background: linear-gradient(150deg, #3A4045, #1F2326); border-radius: 12px; overflow: hidden; }
+.fb-strip { position: absolute; left: 0; right: 0; top: 14%; height: 14%; background: #111; }
+.fb-sign { position: absolute; left: 10%; right: 10%; top: 38%; height: 9%; background: repeating-linear-gradient(90deg, #EDEDED 0 6px, #DADADA 6px 12px); border-radius: 2px; }
+.fb-name { position: absolute; left: 10%; bottom: 8%; font-size: 11px; color: rgba(255,255,255,.75); }
+@keyframes cardSpin { from { transform: rotateY(-360deg) rotateX(12deg); } to { transform: rotateY(0deg) rotateX(0deg); } }
+@media (prefers-reduced-motion: reduce) { .flip3d .flip-in { animation: none; transition: none; } }

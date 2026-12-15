@@ -636,6 +636,7 @@ window.COPY = {
     "s2_3.ben_line": { "text": "{area} 결제 {kind}", "where": "A3 혜택 시트 영역 아래 줄 (규칙의 혜택 종류)" },
     "s2_3.ben_note": { "text": "할인율, 한도, 전월 실적 조건은 상품설명서에서 볼 수 있어요", "where": "A3 혜택 시트 맨 아래" },
     "s2_3.doc_btn": { "text": "상품설명서", "where": "A3 혜택 시트 버튼 (범위 밖, 안내만)" },
+    "s2_3.flip_label": { "text": "카드를 눌러 앞면·뒷면 보기", "where": "A3 카드 그림 버튼 (읽기용)" },
     "tip.name": { "text": "앤디", "where": "Mascot Tip 이름" },
     "basis.tier_none": { "text": "실적 미달, 혜택 없음", "where": "근거 창 TIER_SELECTED (도달한 구간이 없을 때)" },
     "basis.tier_name": { "text": "전월 {min} 이상 혜택", "where": "근거 창 TIER_SELECTED의 구간 이름 (규칙 코드 T30 대신, copy_review W11)" },
