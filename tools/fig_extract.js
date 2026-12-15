@@ -13,6 +13,7 @@ const path = require('path');
 const zlib = require('zlib');
 const { makeSpec } = require('./fig_spec');
 const { buildComponents } = require('./fig_components');
+const { buildMotion } = require('./fig_motion');
 
 const ROOT = path.dirname(__dirname);
 const OUT = path.join(ROOT, 'assets', 'figma');
@@ -192,7 +193,7 @@ const readOrder = items => items.filter(i => i.text && i.text.trim()).sort((a, b
 // ---------------- 화면 전환 ----------------
 const TRANS = { DISSOLVE: '페이드', SMART_ANIMATE: '스마트 애니메이트(같은 이름 레이어끼리 움직임)', INSTANT_TRANSITION: '바로', MOVE_FROM_RIGHT: '오른쪽에서 밀려 들어옴', MOVE_FROM_LEFT: '왼쪽에서 들어옴', MOVE_FROM_BOTTOM: '아래에서 올라옴', MOVE_FROM_TOP: '위에서 내려옴', SLIDE_FROM_RIGHT: '오른쪽에서 슬라이드', SLIDE_FROM_LEFT: '왼쪽에서 슬라이드', SLIDE_FROM_BOTTOM: '아래에서 슬라이드', SLIDE_FROM_TOP: '위에서 슬라이드', PUSH_FROM_RIGHT: '오른쪽에서 밀어냄', PUSH_FROM_LEFT: '왼쪽에서 밀어냄', PUSH_FROM_BOTTOM: '아래에서 밀어냄', PUSH_FROM_TOP: '위에서 밀어냄' };
 const motionOf = a => !a.transitionType ? '' : (TRANS[a.transitionType] || a.transitionType) + (a.transitionType !== 'INSTANT_TRANSITION' && a.transitionDuration ? ` ${+a.transitionDuration.toFixed(2)}초` : '') + (a.easingType && a.transitionType !== 'INSTANT_TRANSITION' ? ` ${a.easingType}` : '');
-const ACT = { NAVIGATE: '화면 이동', OVERLAY: '아래에서 올라오는 창(시트)', SWAP: '창 바꾸기', SWAP_STATE: '모양 바꾸기(변형)', SCROLL_TO: '스크롤' };
+const ACT = { NAVIGATE: '화면 이동', OVERLAY: '겹쳐 띄우기(시트)', SWAP: '창 바꾸기', SWAP_STATE: '모양 바꾸기(변형)', SCROLL_TO: '스크롤' };
 function describe(doc, inter) {
   const ev = inter.event || {};
   const trig = ev.interactionType === 'AFTER_TIMEOUT' ? `자동(${+(ev.transitionTimeout || 0).toFixed(2)}초 뒤)` : ev.interactionType === 'ON_CLICK' ? '누르기' : (ev.interactionType || '');
@@ -407,6 +408,8 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
   }
   fs.writeFileSync(path.join(base, 'flows.md'), L.join('\n'));
   fs.writeFileSync(path.join(base, 'flows.json'), JSON.stringify(flows, null, 1));
+  const mo = cfg.images ? buildMotion(doc, { page, allScreens, base, safe }) : null;
+  if (mo) console.log('움직임', cfg.folder, mo);
 
   // 섹션 README
   const secRows = [];
@@ -471,7 +474,7 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
   }
   if (LO.length) fs.writeFileSync(path.join(base, 'frames.md'), [`# ${page.name} — 섹션 밖 프레임`, '', ...LO].join('\n'));
 
-  const P = [`# ${page.name}`, '', `- 피그마 페이지 노드 \`${page.id}\` · .fig에서 뽑음 (${meta.date})`, `- 화면 전환: [flows.md](flows.md) · 연결 ${flows.length}개`];
+  const P = [`# ${page.name}`, '', `- 피그마 페이지 노드 \`${page.id}\` · .fig에서 뽑음 (${meta.date})`, `- 화면 전환: [flows.md](flows.md) · 연결 ${flows.length}개`, ...(mo ? ['- 움직임 정리(시트·자동 넘김·시작점 흐름·스크롤·CSS 곡선): [motion.md](motion.md)'] : [])];
   if (LO.length) P.push('- 섹션 밖 프레임: [frames.md](frames.md)');
   if (cfg.images) P.push(`- 원본 그림: [../images/${cfg.folder}/](<../images/${cfg.folder}/README.md>)`); else P.push('- 원본 그림: 저장소에 안 올림 (실제 앱 캡처·영상 참고 그림)');
   if (pencil.size) P.push(`- 펜슬 손글씨 메모: ${[...pencil].map(([k, v]) => `${k} ${v}획`).join(', ')} → 추후 의논, 우선순위 하`);

@@ -2,6 +2,7 @@
 
 - 피그마 페이지 노드 `2:13` · .fig에서 뽑음 (2026-12-15)
 - 화면 전환: [flows.md](flows.md) · 연결 0개
+- 움직임 정리(시트·자동 넘김·시작점 흐름·스크롤·CSS 곡선): [motion.md](motion.md)
 - 원본 그림: [../images/screens_prototype_1208/](<../images/screens_prototype_1208/README.md>)
 
 | 섹션 | 노드 | 화면 수 | 그림 |

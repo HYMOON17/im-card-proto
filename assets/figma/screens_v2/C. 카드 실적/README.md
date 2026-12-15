@@ -62,10 +62,10 @@
   - · 실적에서 빠진 결제 · 영역별 한도는 접어 두기
 - 보라색 "추가" 표시 (위에서 1030px, 높이 91px) = 기존 앱 화면에 우리 서비스가 더한 부분: 내 소비에 더 맞는 카드 보기
 - 이 화면에서 나가는 곳:
-  - Icon/Chevron Down (Navigation/iM Header 안) → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 기존 화면**
-  - Icon/Heart (Navigation/iM Header 안) → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 기존 화면**
-  - List/Cell → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 실적에서 빠진 결제**
-  - List/Cell → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 혜택 영역별 한도**
+  - Icon/Chevron Down (Navigation/iM Header 안) → 누르기 · 겹쳐 띄우기(시트) → **시트 · 기존 화면**
+  - Icon/Heart (Navigation/iM Header 안) → 누르기 · 겹쳐 띄우기(시트) → **시트 · 기존 화면**
+  - List/Cell → 누르기 · 겹쳐 띄우기(시트) → **시트 · 실적에서 빠진 결제**
+  - List/Cell → 누르기 · 겹쳐 띄우기(시트) → **시트 · 혜택 영역별 한도**
   - Link Row → 누르기 · 화면 이동 → **A2 내 소비에 맞는 카드**
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
@@ -170,7 +170,7 @@
   - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=K-Pass, Layout=Horizontal, Side=Flip to Back**
   - Row iM K-패스 카드 → 누르기 · 화면 이동 → **C2 카드 실적 상세**
   - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=A Check, Layout=Horizontal, Side=Flip to Back**
-  - Row iM A 체크카드 → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 기존 화면**
+  - Row iM A 체크카드 → 누르기 · 겹쳐 띄우기(시트) → **시트 · 기존 화면**
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
 
@@ -202,7 +202,7 @@
   - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=K-Pass, Layout=Vertical, Side=Flip to Back**
   - Row iM K-패스 카드 → 누르기 · 화면 이동 → **C2 카드 실적 상세**
   - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=A Check, Layout=Vertical, Side=Flip to Back**
-  - Row iM A 체크카드 → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 기존 화면**
+  - Row iM A 체크카드 → 누르기 · 겹쳐 띄우기(시트) → **시트 · 기존 화면**
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>
 
@@ -336,7 +336,7 @@
   - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=K-Pass, Layout=Vertical, Side=Flip to Back**
   - Row iM K-패스 카드 → 누르기 · 화면 이동 → **C2 카드 실적 상세**
   - Card/Flip Card → 누르기 · 모양 바꾸기(변형) → **Card/Flip Card / Card=A Check, Layout=Vertical, Side=Flip to Back**
-  - Row iM A 체크카드 → 누르기 · 아래에서 올라오는 창(시트) → **시트 · 기존 화면**
+  - Row iM A 체크카드 → 누르기 · 겹쳐 띄우기(시트) → **시트 · 기존 화면**
   - Button K-패스 실적 자세히 → 누르기 · 화면 이동 → **C2 카드 실적 상세**
 
 <details><summary>화면 안 글 (원문, 위→아래)</summary>

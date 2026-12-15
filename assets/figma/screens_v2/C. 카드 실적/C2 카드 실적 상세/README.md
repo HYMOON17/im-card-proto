@@ -20,9 +20,9 @@
 - 부품 안 글: "iM K-패스 카드"
 - 누르면:
   - Icon/Arrow Left (Navigation/iM Header 안) → 누르기 · 뒤로 → **(이전 화면)**
-  - Icon/Chevron Down (Navigation/iM Header 안) → 누르기 · 아래에서 올라오는 창(시트) (페이드 0.25초 OUT_CUBIC) → **시트 · 기존 화면**
+  - Icon/Chevron Down (Navigation/iM Header 안) → 누르기 · 겹쳐 띄우기(시트) (페이드 0.25초 OUT_CUBIC) → **시트 · 기존 화면**
   - Icon/Home (Navigation/iM Header 안) → 누르기 · 화면 이동 (스마트 애니메이트(같은 이름 레이어끼리 움직임) 0.3초 OUT_CUBIC) → **H0 iM뱅크 홈**
-  - Icon/Heart (Navigation/iM Header 안) → 누르기 · 아래에서 올라오는 창(시트) (페이드 0.25초 OUT_CUBIC) → **시트 · 기존 화면**
+  - Icon/Heart (Navigation/iM Header 안) → 누르기 · 겹쳐 띄우기(시트) (페이드 0.25초 OUT_CUBIC) → **시트 · 기존 화면**
 
 ### 03 Frame (부족 예상)  (틀: Content)
 
@@ -106,7 +106,7 @@
 - 부품 `List/Cell · Type=Accordion, Expanded=False` · 0,896 · 375×67 · 가로 쌓기 간격 12 여백 20/24/20/24/CENTER · 배경 Background/Normal/Normal #FFFFFF · 누르면 동작 있음(화면 전환 표)
 - 부품 안 글: "실적에서 빠진 결제 · 169,000원"
 - 누르면:
-  - List/Cell → 누르기 · 아래에서 올라오는 창(시트) (페이드 0.25초 OUT_CUBIC) → **시트 · 실적에서 빠진 결제**
+  - List/Cell → 누르기 · 겹쳐 띄우기(시트) (페이드 0.25초 OUT_CUBIC) → **시트 · 실적에서 빠진 결제**
 
 ### 11 List/Cell  (틀: Content)
 
@@ -115,7 +115,7 @@
 - 부품 `List/Cell · Type=Accordion, Expanded=False` · 0,963 · 375×67 · 가로 쌓기 간격 12 여백 20/24/20/24/CENTER · 배경 Background/Normal/Normal #FFFFFF · 누르면 동작 있음(화면 전환 표)
 - 부품 안 글: "혜택 영역별 한도"
 - 누르면:
-  - List/Cell → 누르기 · 아래에서 올라오는 창(시트) (페이드 0.25초 OUT_CUBIC) → **시트 · 혜택 영역별 한도**
+  - List/Cell → 누르기 · 겹쳐 띄우기(시트) (페이드 0.25초 OUT_CUBIC) → **시트 · 혜택 영역별 한도**
 
 ### 12 추가 · 카드 추천 연결  (틀: Content)
 
