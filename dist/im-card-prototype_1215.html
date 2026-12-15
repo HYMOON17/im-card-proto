@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · 81f8e6b+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · 1524f0b+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -244,6 +244,10 @@
 .b4-cta { display: flex; gap: 8px; }
 .b4-cta > button { flex: 1; }
 .b4-cta .btn-secondary { flex: 0 0 45%; }
+.b3-pitem { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line-normal-neutral); border-radius: 14px; }
+.b3-bul { margin: 8px 0 12px; padding-left: 0; list-style: none; }
+.b3-bul li { position: relative; padding: 8px 0 8px 12px; font-size: 15px; line-height: 1.5; color: var(--label-neutral); }
+.b3-bul li::before { content: "·"; position: absolute; left: 0; }
 
 </style>
 <style>
@@ -30953,6 +30957,16 @@ window.COPY = {
     "s3_2.remain_sub": { "text": "평소 {month}월 결제 금액으로 미리 골라 뒀어요", "where": "B4 결제 금액 시트 설명" },
     "s3_2.other_check": { "text": "다른 체크카드", "where": "B4 아래 버튼 → 카드 상품 목록(체크)" },
     "s3_2.ok": { "text": "확인", "where": "B4 아래 버튼 (돌아가기)" },
+    "s3_1.pending_title_n": { "text": "분류하지 못한 결제 {count}건", "where": "B3 분류 못한 결제 시트 제목" },
+    "s3_1.pending_sub": { "text": "공제 대상인지 알 수 없어 계산에서 뺀 결제예요", "where": "B3 분류 못한 결제 시트 설명 (결제수단 고르기는 엔진 미지원)" },
+    "s3_4.th_title": { "text": "소득공제 기준금액이란", "where": "B2·B3 ⓘ 시트 제목 (피그마 12-16)" },
+    "s3_4.th_sub": { "text": "총급여의 {rate}를 넘게 쓴 금액부터 소득공제를 받아요. 넘은 금액은 결제수단별로 공제율이 달라요.", "where": "기준금액 시트 설명" },
+    "s3_4.th_limit": { "text": "총급여 {income} 이하는 한 해 최대 {limit}까지 공제돼요", "where": "기준금액 시트 맨 아래 (rules/tax.js 기본 한도 첫 구간)" },
+    "s3_4.notice_title": { "text": "안내사항", "where": "B3 안내사항 시트" },
+    "s3_4.n1": { "text": "카드 사용금액은 카드사에서 받은 결제 내역 기준이에요", "where": "안내사항 1" },
+    "s3_4.n2": { "text": "{month}월 31일 결제분까지 올해 사용금액에 들어가요", "where": "안내사항 2" },
+    "s3_4.n3": { "text": "해외 결제, 세금·공과금, 상품권 구매는 공제 대상이 아니에요", "where": "안내사항 3" },
+    "s3_4.n4": { "text": "실제 공제액은 회사 연말정산 결과와 다를 수 있어요", "where": "안내사항 4" },
     "tip.name": { "text": "앤디", "where": "Mascot Tip 이름" },
     "basis.tier_none": { "text": "실적 미달, 혜택 없음", "where": "근거 창 TIER_SELECTED (도달한 구간이 없을 때)" },
     "basis.tier_name": { "text": "전월 {min} 이상 혜택", "where": "근거 창 TIER_SELECTED의 구간 이름 (규칙 코드 T30 대신, copy_review W11)" },
@@ -34330,7 +34344,7 @@ window.ICONS = {
     var sc = (scenariosNow().scenarios || []), d = sc[1] ? sc[1].delta_vs_first : null;
     var prof = customer(state.pid).profile || {};
     var income = state.s3.income === null ? prof.annual_income : state.s3.income;
-    var out = '<div class="b3-headrow">' + taxHead(r, yr) + '<button class="icon-btn sm" data-sheet="taxbasis" aria-label="' + esc(t("s3_3.basis_button")) + '">' + ICON.info + "</button></div>";
+    var out = '<div class="b3-headrow">' + taxHead(r, yr) + '<button class="icon-btn sm" data-sheet="thinfo" aria-label="' + esc(t("s3_4.th_title")) + '">' + ICON.info + "</button></div>";
     // 기준금액 막대 (피그마 Chart: 왼쪽 기준금액 글 + 점선 → 오른쪽 세로 막대 %)
     var fill = Math.min(100, pct(r.usage_eligible, r.threshold));
     out += '<div class="b3-chart"><div class="b3-chart-l"><div class="b3-th">' + esc(t("s3_1.th_label", { amount: man(r.threshold) })) + '</div><div class="b3-th-sub">' + esc(t("s3_1.th_sub", { rate: rateText(yr.threshold_rate || 0) })) + "</div>" +
@@ -34384,7 +34398,7 @@ window.ICONS = {
     out += '<div class="b3-sec"><div class="b3-h">' + esc(t("s3_1.other_title")) + "</div>" +
       ["s3_1.other_irp", "s3_1.other_house"].map(function (k, i) { return '<button class="b3-prod" data-off="1"><span class="b3-prod-ic p' + i + '"></span><span class="li-main b">' + esc(t(k)) + '</span><span class="chev">' + ICON.chevron + "</span></button>"; }).join("") +
       '<div class="t-caption" style="margin-top:8px">' + esc(t("s3_1.other_note")) + "</div></div>";
-    out += '<button class="c2-row b3-notice" data-sheet="taxbasis"><span class="row-ic">' + ICON.alert + esc(t("s3_1.notice_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button>";
+    out += '<button class="c2-row b3-notice" data-sheet="taxnotice"><span class="row-ic">' + ICON.alert + esc(t("s3_1.notice_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button>";
     return { html: out, title: t("s3_1.app_title"), hideTitle: true, bg: "white" };
   }
 
@@ -34523,13 +34537,34 @@ window.ICONS = {
       '<div class="t-caption b" style="margin-top:var(--sp-8)">' + esc(t("s3_1.used_title")) + "</div>" + ul(used) +
       '<div class="t-caption b">' + esc(t("s3_1.excluded_title")) + "</div>" + ul(dropped);
   }
+  // 시트: 분류하지 못한 결제 (피그마 B3 시트 모양). 결제수단 고르기는 엔진이 받지 않아 목록만
   function openTaxPending() {
     var r = taxNow();
     var items = r.pending_items || [];
-    showSheet(sheetHead(t("s3_1.pending_title")) + '<div class="t-caption">' + esc(t("PENDING_EXISTS", { count: r.pending.count, amount: r.pending.amount })) + "</div>" +
+    showSheet(sheetHeadX(t("s3_1.pending_title_n", { count: r.pending.count }), t("s3_1.pending_sub")) +
       items.map(function (x) {
-        return '<div class="tx"><span class="tx-main"><span class="t-body">' + esc(x.merchant_name || "—") + '</span><span class="t-caption">' + esc(x.dtime.slice(0, 10)) + " · " + esc(t(x.reason_code)) + '</span></span><span class="tx-right"><span class="t-body num">' + esc(won(x.amount)) + "</span></span></div>";
-      }).join(""));
+        return '<div class="b3-pitem"><span class="li-main"><span class="t-body b">' + esc(x.merchant_name || "—") + '</span><span class="t-caption">' + esc(mdText(x.dtime.slice(0, 10))) + '</span></span><span class="t-body b num">' + esc(won(x.amount)) + "</span></div>";
+      }).join("") + sheetClose());
+  }
+  // 시트: 소득공제 기준금액이란 (피그마 B2·B3 ⓘ) — 공제율은 rules/tax.js, 같은 공제율끼리 한 줄
+  function openThresholdInfo() {
+    var r = taxNow(), yr = taxYearRules(r);
+    if (!yr) return;
+    var groups = [];
+    Object.keys(yr.rates).forEach(function (k) {
+      var lbl = C.tax_class[k] ? C.tax_class[k].text : C.tax_class[k.toUpperCase()] ? C.tax_class[k.toUpperCase()].text : k;
+      var g = groups.filter(function (x) { return x.rate === yr.rates[k]; })[0];
+      if (g) g.names.push(lbl); else groups.push({ rate: yr.rates[k], names: [lbl] });
+    });
+    var b0 = (yr.base_limit || [])[0];
+    showSheet(sheetHeadX(t("s3_4.th_title"), t("s3_4.th_sub", { rate: rateText(yr.threshold_rate || 0) })) +
+      groups.map(function (g) { return '<div class="kv sh"><span>' + esc(g.names.join(" · ")) + '</span><span class="r b">' + esc(rateText(g.rate)) + "</span></div>"; }).join("") +
+      (b0 ? '<div class="sheet-note">' + esc(t("s3_4.th_limit", { income: man(b0.income_max), limit: man(b0.by_children[0]) })) + "</div>" : "") + sheetClose());
+  }
+  // 시트: 안내사항 (피그마 B3 맨 아래). 자세한 계산 기준은 '계산 기준' 링크로
+  function openTaxNotice() {
+    showSheet(sheetHeadX(t("s3_4.notice_title"), "") + '<ul class="b3-bul">' + ["s3_4.n1", "s3_4.n2", "s3_4.n3", "s3_4.n4"].map(function (k) { return "<li>" + esc(t(k, { month: 12 })) + "</li>"; }).join("") + "</ul>" +
+      '<button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button>" + sheetClose());
   }
 
   // ---------------------------------------------------------------- 바텀시트 (근거 · 가정 바꾸기)
@@ -34694,6 +34729,8 @@ window.ICONS = {
     if (d.sheet === "cardben") return openCardBen();
     if (d.sheet === "cardcalc") return openCardCalc();
     if (d.sheet === "remain") return openRemain();
+    if (d.sheet === "thinfo") return openThresholdInfo();
+    if (d.sheet === "taxnotice") return openTaxNotice();
     if (d.remain) { state.s3.remain = Number(d.remain); BASIS = {}; closeSheet(); document.getElementById("s3block").innerHTML = scenarioBlock(); return; }
     if (d.sheet === "alerts") { if (state.menu) { state.menu = false; renderMenu(); } return openAlerts(); }
     if (d.alert !== undefined) return goAlert(d.alert);

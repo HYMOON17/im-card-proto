@@ -228,3 +228,7 @@
 .b4-cta { display: flex; gap: 8px; }
 .b4-cta > button { flex: 1; }
 .b4-cta .btn-secondary { flex: 0 0 45%; }
+.b3-pitem { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line-normal-neutral); border-radius: 14px; }
+.b3-bul { margin: 8px 0 12px; padding-left: 0; list-style: none; }
+.b3-bul li { position: relative; padding: 8px 0 8px 12px; font-size: 15px; line-height: 1.5; color: var(--label-neutral); }
+.b3-bul li::before { content: "·"; position: absolute; left: 0; }
