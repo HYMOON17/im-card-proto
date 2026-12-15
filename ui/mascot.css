@@ -281,3 +281,34 @@ button.b1-card { cursor: default; }
 .b1-input input { flex: 1; min-width: 0; border: 0; outline: 0; font-family: inherit; font-size: 18px; font-weight: var(--fw-bold); color: var(--label-strong); background: none; }
 .b1-unit { font-size: 17px; color: var(--label-alternative); }
 .b1-hint { font-size: 13px; color: #B4B4B4; }
+
+/* ---- 피그마 H2 카드 상품몰 (12-16) ---- */
+.bg-h2 #main, .bg-h2 .screen { background: linear-gradient(180deg, #DDF3EA 0, #EAF7F2 420px, #F4F7F6 520px); }
+.bg-h2 .screen { padding-bottom: 0; }
+.h2-hero { position: relative; margin: 0 calc(-1 * var(--screen-pad)); padding: 12px 0 28px; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.h2-peek { position: absolute; top: 48px; width: 32px; height: 222px; border-radius: 14px; }
+.h2-peek.l { left: 0; border-radius: 0 14px 14px 0; width: 18px; background: linear-gradient(180deg, #333, #666); }
+.h2-peek.r { right: 0; border-radius: 14px 0 0 14px; width: 18px; background: linear-gradient(180deg, #ED4080, #F780A6); }
+.h2-promo { position: relative; display: flex; flex-direction: column; width: 220px; height: 296px; padding: 28px 20px 14px; border: 0; border-radius: 16px; background: linear-gradient(160deg, #12A27F 0%, #0B9C79 60%, #0A8F70 100%); box-shadow: 0 8px 20px rgba(0, 77, 51, .15); color: #fff; text-align: left; font-family: inherit; cursor: pointer; }
+.h2-pname { font-size: 11px; line-height: 1.4; opacity: .9; }
+.h2-phead { margin-top: 8px; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); max-width: 150px; }
+.h2-pface { flex: 1; display: flex; align-items: center; justify-content: center; }
+.h2-pface .face { transform: rotate(-8deg); box-shadow: 0 6px 14px rgba(0, 0, 0, .18); }
+.h2-ptags { display: flex; align-items: center; justify-content: space-between; font-size: 11px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .25); }
+.h2-ptags svg { width: 14px; height: 14px; }
+.h2-find { display: flex; align-items: center; gap: 8px; margin-top: 28px; padding: 13px 16px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 2px 10px rgba(0, 51, 38, .08); font-family: inherit; font-size: 15px; color: var(--label-strong); cursor: pointer; }
+.h2-find > svg:first-child { width: 20px; height: 20px; color: var(--primary-normal); }
+.h2-find > svg:last-child { width: 14px; height: 14px; }
+.h2-sheet { margin: 0 calc(-1 * var(--screen-pad)); padding: 28px 24px 32px; border-radius: 28px 28px 0 0; background: #fff; min-height: 360px; }
+.h2-tabs { display: flex; gap: 8px; }
+.h2-tabs button { padding: 10px 18px; border: 0; border-radius: 20px; background: #F0F2F3; font-family: inherit; font-size: 15px; color: #B4B4B4; cursor: pointer; }
+.h2-tabs button.on { background: #0AA088; color: #fff; font-weight: var(--fw-bold); }
+.h2-count { margin: 18px 0 10px; font-size: 13px; color: var(--label-alternative); }
+.h2-row { display: flex; align-items: center; margin-top: 12px; border: 1px solid #F1F3F4; border-radius: 12px; }
+.h2-rmain { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 14px 0 14px 18px; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.h2-rmain .face.sm { flex: 0 0 auto; }
+.h2-rname { display: block; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.h2-rsub { display: block; font-size: 13px; line-height: 1.4; color: var(--label-alternative); }
+.h2-heart { flex: 0 0 auto; width: 52px; height: 52px; border: 0; background: none; color: var(--label-strong); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.h2-heart svg { width: 22px; height: 22px; }
+.bg-h2 #top, .bg-h2 .appbar { background: #DDF3EA; }

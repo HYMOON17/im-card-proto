@@ -1,7 +1,7 @@
 window.CARD_FACES = {
   "schema_version": "1.0",
   "note": "화면 전용 카드 앞면 설정 (docs/ui_guide.md 6장). 실제 카드 디자인이 아니라 구분용 가상 색이다. from/to: 그라데이션 색, text: light|dark (글자색), short: 앞면 아래 짧은 이름, image: 개발 중 쓸 이미지 경로(없으면 null), premium: 카드 상품 목록 프리미엄 탭에 넣을지(12-14). event: 카드 화면 맨 위 이벤트 카드(12-14). 전달본에서는 assets/cards/<product_code>.png가 있으면 build.py가 자동으로 넣는다.",
-  "event": "IM_ZENITH",
+  "event": "IM_A_CHECK",
   "default": { "from": "#076B54", "to": "#55C888", "text": "light", "short": "iM CARD", "image": null },
   "cards": {
     "IM_A_CHECK":         { "from": "#1E8C77", "to": "#55C888", "text": "light", "short": "A CHECK", "image": null },

@@ -1444,7 +1444,9 @@ nav.tabs button.off { opacity: .6; }
       if (sp.unclassified && sp.unclassified.amount) out += '<div class="a2-cat">' + catTile(null, 0) + '<span class="a2-cat-n">' + esc(t("spend.unclassified")) + '</span><span class="a2-cat-r"><span class="b num">' + esc(man(sp.unclassified.monthly_avg)) + '</span><span class="a2-pct">' + esc(t("s2_2.share", { pct: sp.unclassified.share_pct })) + "</span></span></div>";
       out += "</div>";
     }
-    (r.groups || []).forEach(function (g) {
+    var groups = (r.groups || []).slice();
+    if (state.s2.first) groups.sort(function (a, b) { return (b.group_id === state.s2.first) - (a.group_id === state.s2.first); }); // 피그마 B4 "다른 체크카드" → A2 체크카드 먼저 (12-16)
+    groups.forEach(function (g) {
       var x = g.best ? byCode[g.best] : null;
       if (!x) return;
       var key = "s2_2.sec_" + g.group_id;
@@ -1461,22 +1463,22 @@ nav.tabs button.off { opacity: .6; }
     var list = all.filter(function (r) { return kind === "premium" ? !!((FACES.cards || {})[r.product_code] || {}).premium : r.type === kind; });
     var ev = (FACES.event || null);
     var evRule = ev ? ruleOf(ev) : null;
-    var out = "";
+    // 피그마 H2 카드 상품몰 (12-16): 연한 초록 히어로 + 양옆 살짝 보이는 카드 + 가운데 홍보 카드 → A3, 흰 버튼 "내게 맞는 혜택 찾기" → A1,
+    // 둥근 흰 시트에 알약 탭(신용·체크·프리미엄) + 카드 줄(테두리 상자, 하트는 기존 화면이라 비활성). iM뱅크/현대카드 탭·비교하기 버튼은 iM 카드만 다뤄서 뺌
+    var out = '<div class="h2-hero"><span class="h2-peek l"></span><span class="h2-peek r"></span>';
     if (evRule) {
-      out += '<button class="ev-card" data-s2="' + esc(ev) + '" data-from="cards"><div class="ev-name">' + esc(evRule.name) + '</div><div class="ev-head">' + esc(t("cards.event_head")) + "</div>" +
-        '<div class="ev-face">' + cardFace(ev, evRule.type, "md") + '</div><div class="ev-tags">' + esc(cardTagline(ev)) + "</div></button>";
+      out += '<button class="h2-promo" data-s2="' + esc(ev) + '" data-from="cards"><span class="h2-pname">' + esc(evRule.name) + '</span><span class="h2-phead">' + esc(t("cards.event_head")) + "<br>" + esc(t("cards.event_head_2")) + '</span><span class="h2-pface">' + cardFace(ev, evRule.type, "md") + '</span><span class="h2-ptags"><span>' + esc(t("cards.event_tags")) + "</span>" + ICON.chevron + "</span></button>";
     }
-    out += '<button class="find-btn" data-find="1">' + ICON.search + esc(t("cards.find")) + '<span class="chev">' + ICON.chevron + "</span></button>";
-    out += '<div class="cat-tabs">' + [["credit", "cards.tab_credit"], ["check", "cards.tab_check"], ["premium", "cards.tab_premium"]].map(function (x) {
+    out += '<button class="h2-find" data-find="1">' + ICON.search + "<span>" + esc(t("cards.find")) + "</span>" + ICON.chevron + "</button></div>";
+    out += '<div class="h2-sheet"><div class="h2-tabs">' + [["credit", "cards.tab_credit"], ["check", "cards.tab_check"], ["premium", "cards.tab_premium"]].map(function (x) {
       return '<button data-ckind="' + x[0] + '" class="' + (kind === x[0] ? "on" : "") + '">' + esc(t(x[1])) + "</button>";
     }).join("") + "</div>";
-    out += '<div class="t-caption" style="margin-bottom:var(--sp-8)">' + esc(t("cards.count", { count: list.length })) + "</div>";
-    out += '<div class="panel flush">' + list.map(function (r) {
-      return '<button class="li" data-s2="' + esc(r.product_code) + '" data-from="cards">' + cardFace(r.product_code, r.type, "sm") +
-        '<span class="li-main"><span class="li-name t-body b">' + esc(r.name) + '</span><span class="t-caption">' + esc(cardTagline(r.product_code)) + "</span></span>" +
-        '<span class="chev">' + ICON.chevron + "</span></button>";
+    out += '<div class="h2-count">' + esc(t("cards.count", { count: list.length })) + "</div>";
+    out += list.map(function (r) {
+      return '<div class="h2-row"><button class="h2-rmain" data-s2="' + esc(r.product_code) + '" data-from="cards">' + cardFace(r.product_code, r.type, "sm") +
+        '<span class="li-main"><span class="h2-rname">' + esc(r.name) + '</span><span class="h2-rsub">' + esc(cardTagline(r.product_code)) + '</span></span></button><button class="h2-heart" data-off="1" aria-label="' + esc(t("cards.like")) + '">' + (FIG.heart || "") + "</button></div>";
     }).join("") + "</div>";
-    return { html: out, title: t("cards.title"), keepTabs: true };
+    return { html: out, title: t("cards.title"), keepTabs: true, bg: "h2" };
   }
 
   function catLabel(code) { return code === "ALL" ? t("s1_2.all_merchants") : C.category[code] ? C.category[code].text : code; }
@@ -1877,7 +1879,7 @@ nav.tabs button.off { opacity: .6; }
       '<div class="t-caption" style="margin-top:var(--sp-4)">' + esc(t("s3_2.income_note")) + "</div>" +
       '<button id="s3reset" class="link-ic" data-s3income="reset"' + (state.s3.income === null ? " hidden" : "") + ">" + esc(t("s3_2.income_reset")) + "</button></div>";
     out += '<div class="footnote t-caption"><span>' + esc(t("s3_3.persona_assumption")) + "</span></div>";
-    var cta = '<div class="b4-cta"><button class="btn-secondary" data-goto="cards" data-ckind="check">' + esc(t("s3_2.other_check")) + '</button><button class="btn-primary" data-back="1">' + esc(t("s3_2.ok")) + "</button></div>";
+    var cta = '<div class="b4-cta"><button class="btn-secondary" data-find="check">' + esc(t("s3_2.other_check")) + '</button><button class="btn-primary" data-back="1">' + esc(t("s3_2.ok")) + "</button></div>";
     return { html: out, title: t("s3_2.app_title"), hideTitle: true, bg: "white", cta: cta };
   }
   function onSlider(v) {
@@ -2096,7 +2098,7 @@ nav.tabs button.off { opacity: .6; }
   function goBack() {
     if (state.tab === "rec") {
       if (state.s2.view === "detail" && (state.s2.from === "tax" || state.s2.from === "spend" || state.s2.from === "cards")) { state.tab = state.s2.from; state.s2.view = "list"; state.s2.from = null; } // 연말정산·소비 분석 추천 카드에서 들어온 경우
-      else if (state.s2.view === "detail") state.s2.view = "list"; else state.tab = "product";
+      else if (state.s2.view === "detail") state.s2.view = "list"; else if (state.s2.listFrom) { state.tab = state.s2.listFrom; state.s2.listFrom = null; } else state.tab = "product";
     }
     else if (state.tab === "tax") {
       if (state.s3.view === "consent") state.tab = "home";
@@ -2139,7 +2141,8 @@ nav.tabs button.off { opacity: .6; }
     if (d.alert !== undefined) return goAlert(d.alert);
     if (d.menu) { state.menu = !menuWasOpen; return renderMenu(); }
     if (d.off) return showToast(t("app.disabled"));
-    if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
+    var fromTab = state.tab;
+    if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.s2.first = d.find === "check" ? "check" : null; state.s2.listFrom = fromTab === "tax" ? "tax" : null; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
     // S1-3 입력: 화면 다시 그리지 않고 입력칸만 바꿈
     if (d.add !== undefined) {
       var inp = document.getElementById("f_amount");
