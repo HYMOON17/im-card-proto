@@ -492,6 +492,19 @@
     t.eq("확실성", f.certainty, "assumed");
   });
 
+  test("rule", "공통", "G9b", "월말 예상 부족액: forecast.shortfall = 다음 구간 목표 − 월말 예상 (0 이상, 12-16)", function (t) {
+    t.needRule("IM_KPASS_CREDIT");
+    var c = t.cust([t.card("C2", "IM_KPASS_CREDIT", "credit")], [
+      ["C2", "2026-12-03T12:00:00", 60000, "한식당 범어점"]
+    ]);
+    var ctx = t.ctx({ ai: null });
+    var p = t.E.calcPerformance(c.cards[0], t.txns(c, ctx), "2026-12", ctx);
+    var need = p.tier.next_min - p.forecast.month_end_recognized;
+    t.ok("목표보다 월말 예상이 적음", need > 0, need);
+    t.eq("부족액 = 목표 − 월말 예상", p.forecast.shortfall, need);
+    t.ok("남은 금액(지금 기준)보다 작음", p.forecast.shortfall < p.tier.shortfall, [p.forecast.shortfall, p.tier.shortfall]);
+  });
+
   test("rule", "공통", "G10", "결제 전 비교: A 체크 배달 36,000을 K-패스(구간 없음)로 옮기면 당월 −1,800(가정)", function (t) {
     t.needRule("IM_A_CHECK");
     t.needRule("IM_KPASS_CREDIT");

@@ -501,7 +501,7 @@
         }) },
         pending: core.pending,
         tier: { current_id: cur ? cur.id : null, current_min: cur ? cur.min_prev_month : null, next_id: next ? next.id : null, next_min: next ? next.min_prev_month : null, shortfall: next ? Math.max(0, next.min_prev_month - total) : 0 },
-        forecast: forecast ? { month_end_recognized: forecast.month_end_recognized, method: forecast.method, certainty: forecast.certainty } : null,
+        forecast: forecast ? { month_end_recognized: forecast.month_end_recognized, shortfall: next ? Math.max(0, next.min_prev_month - forecast.month_end_recognized) : 0, method: forecast.method, certainty: forecast.certainty } : null, // shortfall: 월말 예상으로 본 부족액 (피그마 D-5, 12-16)
         state: state,
         basis: b,
         txn_trace: core.trace,

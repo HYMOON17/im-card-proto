@@ -364,7 +364,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
   "excluded": { "amount": 165000, "by_reason": [ { "code": "CATEGORY", "category": "TRANSIT", "amount": 35000, "count": 11 } ] },
   "pending": { "count": 0, "amount": 0 },
   "tier": { "current_id": null, "current_min": null, "next_id": "T30", "next_min": 300000, "shortfall": 170000 },
-  "forecast": { "month_end_recognized": 260000, "method": "daily_avg", "certainty": "assumed" },
+  "forecast": { "month_end_recognized": 260000, "shortfall": 40000, "method": "daily_avg", "certainty": "assumed" },  // shortfall = 다음 구간 목표 − 월말 예상 (0 이상, 12-16 추가)
   "state": "short_expected",
   "basis": [],
   "txn_trace": [ { "approval_id": "…", "recognized": false, "reason_code": "PERF_EXCLUDED_CATEGORY", "certainty": "confirmed" } ]

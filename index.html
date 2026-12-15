@@ -97,6 +97,66 @@ svg { display: block; }
 .menu button { display: flex; justify-content: space-between; width: 100%; border: 0; background: none; padding: var(--sp-12) var(--sp-16); text-align: left; cursor: pointer; }
 .menu button.on { color: var(--primary-strong); font-weight: var(--fw-bold); }
 
+/* 홈 (7단계 V2, 피그마 H0 iM뱅크 홈 — assets/figma/screens_v2/H. …/H0 iM뱅크 홈/README.md) */
+.tone-home { --tone-bg: #DBEDE8; }
+.tone-home main { background: linear-gradient(180deg, #DBEDE8 0, #E3F0ED 900px, #F7FAFA 1300px); }
+.tone-home .screen { padding: 0; }
+.hdr-home { padding: 14px 22px; }
+.hdr-brand.gray { color: #6B7A77; font-size: 18px; line-height: 1.4; }
+.hdr-home .hdr-right { gap: 16px; }
+.txt-btn { border: 0; background: none; padding: 0; font-size: 17px; line-height: 1.5; color: var(--label-strong); cursor: pointer; position: relative; }
+.txt-btn .bell-dot { top: 0; right: -8px; border-color: #DBEDE8; }
+.hdr-home .persona-btn { min-height: 28px; padding: 0 var(--sp-8); background: rgba(255,255,255,.7); }
+.h0 button { font-family: inherit; text-align: left; cursor: pointer; border: 0; }
+.h0-acct-wrap { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+.h0-peek { flex: 0 0 8px; height: 230px; background: #fff; border-radius: 16px; }
+.h0-acct { flex: 1; display: flex; flex-direction: column; padding: 24px 20px; background: #fff; border-radius: 20px; min-height: 250px; }
+.h0-acct-top { display: flex; align-items: center; gap: 10px; }
+.h0-im { width: 40px; height: 40px; border-radius: 20px; background: var(--primary-normal); color: #fff; font-weight: var(--fw-bold); font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+.h0-acct-name { display: block; font-size: 17px; line-height: 1.5; color: var(--label-strong); }
+.h0-acct-no { display: block; font-size: 15px; line-height: 1.5; color: var(--label-alternative); }
+.h0-acct-amt { display: block; text-align: center; padding: 26px 0; font-size: 20px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-assistive); }
+.h0-acct-btn { display: block; text-align: center; padding: 13px 0; background: #009A85; color: #fff; border-radius: 8px; font-size: 17px; line-height: 1.5; }
+.h0-dots { display: flex; justify-content: center; gap: 5px; padding-top: 16px; }
+.h0-dots i { width: 5px; height: 5px; border-radius: 50%; background: #D5E3E0; }
+.h0-dots i.on { background: var(--primary-normal); }
+.h0-setting { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; padding: 18px 0 20px; background: none; color: #3C6E67; font-size: 15px; line-height: 1.5; }
+.h0-setting svg { width: 16px; height: 16px; }
+.h0-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 13px; padding: 6px 20px; }
+.h0-tile { position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; background: #fff; border-radius: 18px; box-shadow: 0 2px 12px rgba(26,64,56,.06); padding: 18px; min-height: 96px; font-size: 18px; line-height: 1.4; font-weight: var(--fw-medium); color: var(--label-strong); white-space: pre-line; }
+.h0-tile.tall { min-height: 160px; }
+.h0-ill { position: absolute; right: 14px; bottom: 14px; width: 56px; height: 50px; border-radius: 10px; }
+.h0-ill.card { background: linear-gradient(135deg, #7FE3D6, #2CC6B3); transform: rotate(-12deg); }
+.h0-ill.coin { width: 50px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #FFE27A, #F5B400); }
+.h0-entry { display: block; width: calc(100% - 40px); margin: 12px 20px; padding: 20px; background: #fff; border-radius: 20px; box-shadow: 0 4px 16px rgba(26,51,51,.06); }
+.h0-entry-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.h0-entry-head .t-body { font-size: 17px; line-height: 1.5; color: var(--label-strong); }
+.muted { color: var(--label-assistive); }
+.h0-entry-row { display: flex; align-items: center; gap: 12px; }
+.h0-entry-row .face.v { flex: 0 0 auto; }
+.h0-card-name { display: block; font-size: 15px; line-height: 1.5; color: var(--label-alternative); }
+.h0-perf { display: block; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); }
+.h0-perf.warn { color: var(--status-cautionary); }
+.h0-perf.ok { color: var(--primary-normal); }
+.h0-entry .chev svg { width: 20px; height: 20px; color: var(--label-strong); }
+.h0-tax { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; margin: 10px 0; padding: 24px 20px; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.35)); text-align: center; }
+.h0-tax-ill { position: relative; width: 160px; height: 110px; }
+.h0-tax-ill .ill-card { position: absolute; left: 20px; top: 18px; width: 70px; height: 90px; border-radius: 10px; background: linear-gradient(135deg, #B9F0E5, #6FD9C8); transform: rotate(-14deg); }
+.h0-tax-ill .ill-calc { position: absolute; left: 70px; top: 6px; width: 72px; height: 96px; border-radius: 12px; background: linear-gradient(160deg, #C9CDF7, #9EA5EA); transform: rotate(12deg); color: #fff; font-weight: var(--fw-bold); font-size: 22px; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px; }
+.h0-tax-q { font-size: 17px; line-height: 1.5; color: var(--label-strong); }
+.h0-tax-go { font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); }
+.h0-tax-btn { margin-top: 8px; padding: 9px 22px; border-radius: 20px; background: #3E9C8B; color: #fff; font-size: 15px; line-height: 1.5; font-weight: var(--fw-bold); }
+.h0-now { background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 22px; }
+.h0-now-title { font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); }
+.h0-now-icons { display: flex; justify-content: space-between; }
+.h0-now-ic { display: flex; flex-direction: column; align-items: center; gap: 10px; background: none; width: 74px; color: var(--label-neutral); white-space: nowrap; }
+.h0-now-ic .ic { position: relative; width: 60px; height: 60px; border-radius: 30px; background: #F2F4F5; display: inline-flex; align-items: center; justify-content: center; color: var(--primary-normal); }
+.h0-now-ic .ic svg { width: 28px; height: 28px; }
+.h0-now-ic .hot { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #1F2421; color: #fff; font-size: 10px; line-height: 15px; padding: 1px 6px; border-radius: 8px; font-weight: var(--fw-bold); white-space: nowrap; }
+.h0-now-row { display: flex; align-items: center; gap: 6px; width: 100%; background: none; padding: 8px 0; font-size: 15px; line-height: 1.5; margin-top: -14px; }
+.h0-now-row .b { font-weight: var(--fw-bold); color: var(--label-strong); }
+.h0-now-row .chev { margin-left: auto; color: var(--label-strong); }
+
 /* Top App Bar (피그마 6 Navigation › Top App Bar, 56) */
 .appbar { display: flex; align-items: center; gap: var(--sp-4); min-height: 56px; padding: 0 var(--sp-12); background: var(--tone-bg); }
 .appbar-title { font-size: var(--fs-heading); line-height: var(--lh-heading); font-weight: var(--fw-medium); letter-spacing: var(--ls-snug); color: var(--label-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -533,7 +593,9 @@ nav.tabs button.off { opacity: .6; }
     chat: fig("chatbot", '<path d="M4 5h16v11H9l-5 4z"/>'),
     search: fig("search", '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
     bell: svg('<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>'), // 피그마 아이콘 30개에 종이 없어 같은 규격으로 그림
-    refresh: fig("refresh", '<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 5v6h-6"/>')
+    refresh: fig("refresh", '<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 5v6h-6"/>'),
+    settings: fig("settings", '<circle cx="12" cy="12" r="3"/>'),
+    calendar: fig("calendar", '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/>')
   };
   var BADGE_ICON = { ok: "check", warn: "alert", info: "info" }; // Content Badge Met/Short/Pending (색 + 아이콘 + 글자)
 
@@ -689,6 +751,14 @@ nav.tabs button.off { opacity: .6; }
       return;
     }
     var c = customer(state.pid);
+    if (state.tab === "home") {
+      // 피그마 H0 Header: iMBank(회색) + 검색·알림 글자 버튼. "시연 고객" 전환은 발표자용으로 유지 (12-14)
+      var na = (noticesOf().alerts || []).length;
+      top.innerHTML = '<header class="hdr hdr-home"><div class="hdr-top"><span class="hdr-brand gray">' + esc(t("home.brand")) + '</span>' +
+        '<span class="hdr-right"><button class="txt-btn" data-off="1">' + esc(t("home.search")) + '</button><button class="txt-btn bell" data-sheet="alerts" aria-label="' + esc(t(na ? "alerts.label_new" : "alerts.title", { count: na })) + '">' + esc(t("home.alerts")) + (na ? '<span class="bell-dot"></span>' : "") + "</button>" +
+        '<button class="persona-btn" data-menu="1" aria-haspopup="true" aria-label="' + esc(t("app.persona_switch")) + '">' + esc(c ? c.name : state.pid) + ICON.chevronDown + "</button></span></div></header>";
+      return;
+    }
     top.innerHTML = '<header class="hdr"><div class="hdr-top"><span class="hdr-brand">' + esc(t("app.brand")) + '</span>' +
       '<span class="hdr-right">' + bellBtn() +
       '<button class="persona-btn" data-menu="1" aria-haspopup="true">' + esc(t("app.persona_switch")) + ICON.chevronDown + "</button></span></div>" +
@@ -718,7 +788,7 @@ nav.tabs button.off { opacity: .6; }
     var view = state.tab === "home" ? renderHome() : state.tab === "product" ? renderProduct() : state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : state.tab === "spend" ? renderSpend() : state.tab === "cards" ? renderCards() : renderTax();
     if (typeof view === "string") view = { html: view };
     // 두 가지 톤 (Overview 원칙 ②): 실적·연말정산 = 분석 톤, 그 밖(홈·상품·추천·카드 상세) = 기본 톤
-    document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" || state.tab === "spend" ? "tone-analysis" : "tone-base");
+    document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" || state.tab === "spend" ? "tone-analysis" : "tone-base") + (state.tab === "home" ? " tone-home" : "");
     renderTop(view.title !== undefined ? view.title : null);
     renderTabs(view.title !== undefined && !view.keepTabs);
     renderMenu();
@@ -745,7 +815,35 @@ nav.tabs button.off { opacity: .6; }
   }
 
   // ---------------------------------------------------------------- 홈 (앱 홈 모양: 계좌 묶음 비활성 · 내 카드 · 연말정산 진입점)
+  // 홈 (7단계 V2, 피그마 H0 iM뱅크 홈): 실제 iM 홈 구조 + 우리 것 2개(이번 달 카드 실적, 연말정산 배너)만.
+  // 소비 분석·내 카드 묶음·추천 배너는 피그마에 없어 홈에서 가는 길만 숨김 (코드는 renderHomeOld에 남김, 12-15 기본안)
   function renderHome() {
+    var c = customer(state.pid);
+    var off = function (cls, inner) { return '<button class="' + cls + '" data-off="1">' + inner + "</button>"; };
+    var out = '<div class="h0">';
+    out += '<div class="h0-acct-wrap"><span class="h0-peek"></span>' + off("h0-acct", '<span class="h0-acct-top"><span class="h0-im">iM</span><span><span class="h0-acct-name">' + esc(t("home.acct_name")) + '</span><span class="h0-acct-no">' + esc(t("home.acct_no")) + '</span></span></span><span class="h0-acct-amt">' + esc(t("home.acct_hidden")) + '</span><span class="h0-acct-btn">' + esc(t("home.acct_tx")) + '</span><span class="h0-dots"><i></i><i class="on"></i><i></i><i></i><i></i></span>') + '<span class="h0-peek"></span></div>';
+    out += off("h0-setting", esc(t("home.acct_setting")) + ICON.settings);
+    out += '<div class="h0-tiles">' + off("h0-tile tall", esc(t("home.tile_all")) + '<span class="h0-ill card"></span>') + off("h0-tile tall", esc(t("home.tile_tx")) + '<span class="h0-ill coin"></span>') + off("h0-tile", esc(t("home.tile_meet"))) + off("h0-tile", esc(t("home.tile_invest"))) + "</div>";
+    // 추가 · 이번 달 카드 실적: 부족 예상 카드가 있으면 그 카드, 없으면 첫 카드
+    var cards = imCards(c), pick = null, pp = null;
+    cards.forEach(function (k) { var p = perfOf(k); if (!p) return; if (!pick || (p.state === "short_expected" && pp.state !== "short_expected")) { pick = k; pp = p; } });
+    if (pick) {
+      var short = pp.state === "short_expected";
+      var line = short ? t("home.perf_short", { amount: man(pp.forecast ? pp.forecast.shortfall : (pp.tier ? pp.tier.shortfall : 0)) }) : t(pp.state === "met" ? "home.perf_met" : "home.perf_ok");
+      out += '<button class="h0-entry" data-goto="my"><span class="h0-entry-head"><span class="t-body b">' + esc(t("home.perf_title")) + '</span><span class="t-caption muted">' + esc(t("home.perf_asof", { date: mdText(DEMO.asof.slice(0, 10)) })) + "</span></span>" +
+        '<span class="h0-entry-row">' + cardFace(pick.product_code, pick.type, "v") + '<span class="li-main"><span class="h0-card-name">' + esc(pick.card_name) + '</span><span class="h0-perf ' + (short ? "warn" : "ok") + '">' + esc(line) + '</span></span><span class="chev">' + ICON.chevron + "</span></span></button>";
+    }
+    // 연말정산 배너 (피그마 Banner 연말정산 → B1 동의 → 연말정산)
+    out += '<button class="h0-tax" data-goto="tax"><span class="h0-tax-ill" aria-hidden="true"><span class="ill-card"></span><span class="ill-calc">%</span></span><span class="h0-tax-q">' + esc(t("home.tax_q2", { year: DEMO.asof.slice(0, 4) })) + '</span><span class="h0-tax-go">' + esc(t("home.tax_go")) + '</span><span class="h0-tax-btn">' + esc(t("home.tax_btn")) + "</span></button>";
+    // 요즘 iM (기존 앱 영역, 비활성)
+    out += '<div class="h0-now"><div class="h0-now-title">' + esc(t("home.now_title")) + '</div><div class="h0-now-icons">' +
+      [["now_pension", "gift", 1], ["now_fx", "refresh"], ["now_rody", "chat"], ["now_event", "calendar"]].map(function (x) { return off("h0-now-ic", '<span class="ic">' + (ICON[x[1]] || ICON.gift) + (x[2] ? '<span class="hot">HOT</span>' : "") + '</span><span class="t-caption">' + esc(t("home." + x[0])) + "</span>"); }).join("") + "</div>" +
+      ["etf", "loan", "kid", "biz", "rate"].map(function (k) { return off("h0-now-row", '<span class="b">' + esc(t("home.now_" + k)) + '</span><span class="muted">' + esc(t("home.now_" + k + "_sub")) + '</span><span class="chev">' + ICON.chevron + "</span>"); }).join("") + "</div>";
+    out += "</div>";
+    return { html: out };
+  }
+
+  function renderHomeOld() {
     var c = customer(state.pid);
     var out = '<div class="hub-card off"><div class="hub-head"><span class="t-body b">' + esc(t("home.accounts_title")) + '</span></div></div>';
     out += spendCard(c);
