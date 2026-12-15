@@ -1356,6 +1356,8 @@
       addTaxUsage(baseUsage, basePending, normalize(customer, ctx).txns, ty.year, ctx, income, yr);
       var baseR = taxCompute(baseUsage, income, children, yr);
       var first = null;
+      var used = new Used();
+      var mtr = used.add(ctx, "marginal_tax_rate") || 0; // 세율 가정 절세액 차이 (피그마 B3-s "세금 약 ○원", 12-16). 환급액이 아님
       var remaining = opts && typeof opts.remaining_amount === "number" ? Math.max(0, Math.floor(opts.remaining_amount)) : null;
       var list = (customer.scenarios || []).map(function (s0) {
         var s = remaining === null ? s0 : scaleScenario(s0, remaining);
@@ -1377,11 +1379,12 @@
           deduction: r.deduction,
           delta_vs_base: r.deduction.total - baseR.deduction.total,
           delta_vs_first: r.deduction.total - first,
+          tax_saving_vs_first: { confirmed: 0, assumed: Math.floor((r.deduction.total - first) * mtr + 1e-9), rate: mtr },
           base_hit: r.limits.base_hit,
           usage_added: added
         };
       });
-      return { ok: true, feature: "tax_scenarios", persona_id: customer.persona_id, year: ty.year, base_total: baseR.deduction.total, remaining_amount: remaining, scenarios: list, basis: [], warnings: schemaWarnings(ctx) };
+      return { ok: true, feature: "tax_scenarios", persona_id: customer.persona_id, year: ty.year, base_total: baseR.deduction.total, remaining_amount: remaining, scenarios: list, assumptions_used: used.list, basis: [], warnings: schemaWarnings(ctx) };
     } catch (e) {
       return err("CALC_ERROR", { message: String(e && e.message) });
     }

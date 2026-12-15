@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · 8c272ac+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · 1de366a+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -176,6 +176,57 @@
 .b3s-row { display: flex; align-items: center; width: 100%; gap: 8px; margin-top: 16px; padding: 16px 0; border: 0; background: none; font-family: inherit; font-size: 16px; color: var(--label-strong); cursor: pointer; text-align: left; }
 .b3s-row > span:first-child { flex: 1; }
 .b3s-row .b { font-size: 17px; font-weight: var(--fw-bold); }
+/* 피그마 B3 연말정산 자세한 화면 (12-16) */
+.b3-headrow { display: flex; justify-content: space-between; align-items: flex-start; }
+.b3-headrow .a-head .h { font-size: 20px; }
+.b3-chart { position: relative; display: flex; align-items: flex-end; gap: 8px; margin-top: 8px; height: 170px; }
+.b3-chart-l { position: relative; z-index: 1; flex: 0 0 auto; align-self: flex-start; margin-top: 30px; background: #fff; padding-right: 6px; }
+.b3-th { font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b3-th-sub { font-size: 13px; color: var(--label-alternative); }
+.b3-income { margin-top: 20px; padding: 6px 10px; border: 0; border-radius: 8px; background: #F0F1F2; font-family: inherit; font-size: 13px; color: var(--label-neutral); cursor: pointer; }
+.b3-dash { position: absolute; left: 0; right: 40px; top: 42px; border-top: 1.5px dashed #C9CDD0; }
+.b3-col { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.b3-pct { padding: 2px 8px; border-radius: 6px; background: #E6F0FF; color: var(--analysis-normal); font-size: 13px; font-weight: var(--fw-bold); }
+.b3-colbar { position: relative; width: 36px; height: 128px; background: #F0F1F2; border-radius: 4px; overflow: hidden; }
+.b3-colbar span { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, var(--analysis-normal), #1CC8A0); }
+.b3-ded { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 16px 20px; border-radius: 14px; background: #F4F6F6; }
+.b3-k { font-size: 14px; color: var(--label-alternative); }
+.b3-v { font-size: 20px; font-weight: var(--fw-bold); color: var(--primary-normal); }
+.b3-lim { text-align: right; font-size: 13px; color: var(--label-alternative); }
+.b3-steps { display: flex; justify-content: space-between; margin: 20px 0 8px; position: relative; }
+.b3-steps::before { content: ""; position: absolute; left: 16%; right: 16%; top: 16px; height: 2px; background: #E4E7E8; }
+.b3-step { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.b3-dot { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #F0F1F2; color: var(--label-assistive); font-weight: var(--fw-bold); font-size: 14px; }
+.b3-dot svg { width: 16px; height: 16px; }
+.b3-step.done .b3-dot { background: #DFF2EC; color: var(--primary-normal); }
+.b3-step.now .b3-dot { background: var(--primary-normal); color: #fff; }
+.b3-sl { font-size: 13px; color: var(--label-alternative); white-space: nowrap; }
+.b3-step.now .b3-sl { color: var(--label-strong); font-weight: var(--fw-bold); }
+.b3-sm { font-size: 12px; color: var(--label-alternative); }
+.b3-step.now .b3-sm { color: var(--primary-normal); font-weight: var(--fw-bold); }
+.b3-banner { display: flex; align-items: center; width: 100%; margin-top: 16px; padding: 22px 20px; border: 0; border-radius: 20px; background: linear-gradient(135deg, #D6F3EA, #BDEBDD); text-align: left; font-family: inherit; cursor: pointer; }
+.b3-bn-1 { display: block; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); color: #0C7A64; }
+.b3-bn-2 { display: inline-flex; align-items: center; gap: 2px; margin-top: 10px; font-size: 15px; color: var(--label-strong); }
+.b3-bn-2 svg { width: 16px; height: 16px; }
+.b3-bn-card .face { transform: rotate(14deg); }
+.b3-card { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line-normal-neutral); border-radius: 16px; background: #fff; text-align: left; font-family: inherit; cursor: pointer; }
+.b3-cn { font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b3-sec { margin: 24px calc(-1 * var(--screen-pad)) 0; padding: 24px var(--screen-pad) 8px; border-top: var(--section-gap) solid var(--background-section-gap); }
+.b3-big { font-size: 22px; font-weight: var(--fw-bold); color: var(--label-strong); margin-bottom: 16px; }
+.b3-stack { margin-bottom: 8px; }
+.b3-kv .sq { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 10px; vertical-align: -1px; }
+.b3-pend { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 14px 18px; border: 0; border-radius: 12px; background: #F4F6F6; font-family: inherit; font-size: 15px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; }
+.b3-pend svg { width: 16px; height: 16px; }
+.b3-addwrap { text-align: center; margin: 16px 0; }
+.b3-add { padding: 10px 18px; border: 0; border-radius: 6px; background: #DFF2EC; color: var(--primary-normal); font-family: inherit; font-size: 15px; cursor: pointer; }
+.b3-month { margin-bottom: 8px; }
+.b3-h { font-size: 18px; font-weight: var(--fw-bold); color: var(--label-strong); margin-bottom: 12px; }
+.b3-prod { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 18px 20px; border: 1px solid var(--line-normal-neutral); border-radius: 14px; background: #fff; text-align: left; font-family: inherit; font-size: 16px; color: var(--label-strong); cursor: pointer; }
+.b3-prod-ic { width: 24px; height: 24px; border-radius: 6px; background: #FF9F1C; }
+.b3-prod-ic.p1 { background: #2FB36B; }
+.b3-notice { margin: 16px calc(-1 * var(--screen-pad)) 8px; width: calc(100% + 2 * var(--screen-pad)); }
+.b3-notice .row-ic { display: inline-flex; align-items: center; gap: 8px; font-weight: var(--fw-bold); }
+.b3-notice .row-ic svg { width: 20px; height: 20px; }
 
 </style>
 <style>
@@ -30845,17 +30896,40 @@ window.COPY = {
     "s3s.forecast_hard": { "text": "지금처럼 쓰면 올해 안에는 넘기 어려워요", "where": "B2-s (기준금액 예상 도달이 내년)" },
     "s3s.ded_label": { "text": "지금까지 예상 소득공제", "where": "B3-s (deduction.total, 기준금액 넘은 뒤만, D 전달 사항)" },
     "s3s.rate_note": { "text": "체크카드는 {check}, 신용카드는 {credit} 공제돼요", "where": "B3-s 공제율 (rules/tax.js)" },
-    "s3s.rec_held": { "text": "갖고 있는 {name}로 결제하면", "where": "B3-s 추천 블록 1줄 (보유 카드)" },
-    "s3s.rec_new": { "text": "{name}로 결제하면", "where": "B3-s 추천 블록 1줄 (새 카드)" },
-    "s3s.rec_ded_1": { "text": "예상 소득공제 ", "where": "B3-s 추천 블록 2줄 앞 (피그마 '세금 약 ○원' 대신 소득공제, CLAUDE.md 6장)" },
-    "s3s.rec_ded_em": { "text": "+{amount}", "where": "B3-s 추천 블록 강조 (taxScenarios delta)" },
-    "s3s.rec_ded_2": { "text": "", "where": "B3-s 추천 블록 2줄 뒤" },
+    "s3s.rec_held": { "text": "갖고 있는 {name}로 바꾸면", "where": "B3-s 추천 블록 1줄 (보유 카드)" },
+    "s3s.rec_new": { "text": "{name}로 바꾸면", "where": "B3-s 추천 블록 1줄 (새 카드)" },
+    "s3s.rec_ded_1": { "text": "세금 ", "where": "B3-s 추천 블록 2줄 앞 (피그마 원문 그대로, 형석 12-16: 세율 가정 절세액 차이)" },
+    "s3s.rec_ded_em": { "text": "약 {amount}", "where": "B3-s 추천 블록 강조 (taxScenarios tax_saving_vs_first, 가정)" },
+    "s3s.rec_ded_2": { "text": " 더 아껴요", "where": "B3-s 추천 블록 2줄 뒤" },
     "s3s.rec_base": { "text": "남은 {month}월 {amount} 결제 기준", "where": "B3-s 추천 블록 3줄 (시나리오 결제액)" },
     "s3s.before_tip_1": { "text": "올해는 카드 혜택을 챙기세요", "where": "B2-s 앤디 블록" },
     "s3s.before_tip_2": { "text": "지금은 어느 카드로 써도 공제가 같아요", "where": "B2-s 앤디 블록 아래 줄" },
     "s3s.usage_row": { "text": "올해 카드 사용금액", "where": "B2-s·B3-s → 자세한 화면 (UI팀 답 2)" },
     "s3s.cta_compare": { "text": "결제 비교해 보기", "where": "B3-s 아래 버튼 → 남은 12월 결제(B4)" },
     "s3s.cta_cards": { "text": "내 소비에 맞는 카드 보기", "where": "B2-s 아래 버튼 → 추천" },
+    "s3_1.th_label": { "text": "기준금액 {amount}", "where": "B3 막대 왼쪽 (threshold, 피그마 12-16)" },
+    "s3_1.th_sub": { "text": "(총급여의 {rate})", "where": "B3 막대 왼쪽 아래" },
+    "s3_1.th_pct": { "text": "{pct}%", "where": "B3 세로 막대 위 (사용액/기준금액, 100%까지)" },
+    "s3_1.income_chip": { "text": "근로소득 {amount}", "where": "B3 총급여 칩 → 총급여 바꾸기(남은 12월 화면)" },
+    "s3_1.ded_label": { "text": "예상 소득공제", "where": "B3 (deduction.total, 기준금액 넘은 뒤만)" },
+    "s3_1.lim_1": { "text": "한도 {limit}까지", "where": "B3 한도 줄 1" },
+    "s3_1.lim_2": { "text": "{left} 남음", "where": "B3 한도 줄 2 (stage.base_limit_left)" },
+    "s3_1.step2": { "text": "기준금액 넘은 뒤", "where": "B3 단계 2" },
+    "s3_1.step3": { "text": "한도에 닿으면", "where": "B3 단계 3" },
+    "s3_1.step_credit": { "text": "신용카드", "where": "B3 단계 아래 유리한 결제수단" },
+    "s3_1.step_check": { "text": "체크카드", "where": "B3 단계 아래 유리한 결제수단" },
+    "s3_1.banner_1": { "text": "남은 {month}월, 체크카드로 결제하면", "where": "B3 초록 배너 1줄" },
+    "s3_1.banner_2": { "text": "소득공제 +{amount}", "where": "B3 초록 배너 2줄 (taxScenarios delta)" },
+    "s3_1.held_short": { "text": "보유 중", "where": "B3 카드 줄 배지" },
+    "s3_1.card_rate": { "text": "남은 결제를 이 카드로 하면 공제율 {rate}", "where": "B3 카드 줄 아래 (rules/tax.js 체크카드 공제율)" },
+    "s3_1.tip_switch": { "text": "더 쓰지 않아도 돼요. 남은 결제를 체크카드로만 바꿔도 공제가 늘어나요", "where": "B3 앤디 팁" },
+    "s3_1.pending_row": { "text": "분류하지 못한 결제 {count}건 · {amount}", "where": "B3 → 시트 (pending)" },
+    "s3_1.add_card": { "text": "+ 카드 추가하기", "where": "B3 (범위 밖 안내)" },
+    "s3_1.other_title": { "text": "카드 말고도 공제받을 수 있는 상품이 있어요", "where": "B3 다른 공제 상품 (범위 밖 안내)" },
+    "s3_1.other_irp": { "text": "개인형 IRP", "where": "B3 다른 공제 상품" },
+    "s3_1.other_house": { "text": "주택청약종합저축", "where": "B3 다른 공제 상품" },
+    "s3_1.other_note": { "text": "· 가입 조건과 소득, 납입액에 따라 공제 여부가 달라져요", "where": "B3 다른 공제 상품 아래" },
+    "s3_1.notice_row": { "text": "안내사항", "where": "B3 맨 아래 → 계산 기준 시트" },
     "tip.name": { "text": "앤디", "where": "Mascot Tip 이름" },
     "basis.tier_none": { "text": "실적 미달, 혜택 없음", "where": "근거 창 TIER_SELECTED (도달한 구간이 없을 때)" },
     "basis.tier_name": { "text": "전월 {min} 이상 혜택", "where": "근거 창 TIER_SELECTED의 구간 이름 (규칙 코드 T30 대신, copy_review W11)" },
@@ -32505,6 +32579,8 @@ window.ICONS = {
       addTaxUsage(baseUsage, basePending, normalize(customer, ctx).txns, ty.year, ctx, income, yr);
       var baseR = taxCompute(baseUsage, income, children, yr);
       var first = null;
+      var used = new Used();
+      var mtr = used.add(ctx, "marginal_tax_rate") || 0; // 세율 가정 절세액 차이 (피그마 B3-s "세금 약 ○원", 12-16). 환급액이 아님
       var remaining = opts && typeof opts.remaining_amount === "number" ? Math.max(0, Math.floor(opts.remaining_amount)) : null;
       var list = (customer.scenarios || []).map(function (s0) {
         var s = remaining === null ? s0 : scaleScenario(s0, remaining);
@@ -32526,11 +32602,12 @@ window.ICONS = {
           deduction: r.deduction,
           delta_vs_base: r.deduction.total - baseR.deduction.total,
           delta_vs_first: r.deduction.total - first,
+          tax_saving_vs_first: { confirmed: 0, assumed: Math.floor((r.deduction.total - first) * mtr + 1e-9), rate: mtr },
           base_hit: r.limits.base_hit,
           usage_added: added
         };
       });
-      return { ok: true, feature: "tax_scenarios", persona_id: customer.persona_id, year: ty.year, base_total: baseR.deduction.total, remaining_amount: remaining, scenarios: list, basis: [], warnings: schemaWarnings(ctx) };
+      return { ok: true, feature: "tax_scenarios", persona_id: customer.persona_id, year: ty.year, base_total: baseR.deduction.total, remaining_amount: remaining, scenarios: list, assumptions_used: used.list, basis: [], warnings: schemaWarnings(ctx) };
     } catch (e) {
       return err("CALC_ERROR", { message: String(e && e.message) });
     }
@@ -34204,7 +34281,7 @@ window.ICONS = {
     if (step === 2 && d > 0 && x) {
       var base = A && A.usage_added ? (A.usage_added.credit || A.usage_added.check || 0) : 0;
       out += '<button class="b3s-rec" data-s2="' + esc(x.product_code) + '" data-from="tax">' + cardFace(x.product_code, x.type, "sm") +
-        '<span class="li-main"><span class="b3s-rec-1">' + esc(t(x.held ? "s3s.rec_held" : "s3s.rec_new", { name: x.name })) + '</span><span class="b3s-rec-2">' + esc(t("s3s.rec_ded_1")) + '<span class="em">' + esc(t("s3s.rec_ded_em", { amount: man(d) })) + "</span>" + esc(t("s3s.rec_ded_2")) + "</span>" +
+        '<span class="li-main"><span class="b3s-rec-1">' + esc(t(x.held ? "s3s.rec_held" : "s3s.rec_new", { name: x.name })) + '</span><span class="b3s-rec-2">' + esc(t("s3s.rec_ded_1")) + '<span class="em">' + esc(t("s3s.rec_ded_em", { amount: man(B.tax_saving_vs_first ? amtTotal(B.tax_saving_vs_first) : 0) })) + "</span>" + esc(t("s3s.rec_ded_2")) + "</span>" +
         '<span class="b3s-rec-3">' + esc(t("s3s.rec_base", { month: month, amount: man(base) })) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>";
     } else if (step === 1) {
       out += '<div class="b3s-rec tipish"><span class="tip-face"></span><span class="li-main"><span class="b3s-rec-2">' + esc(t("s3s.before_tip_1")) + '</span><span class="b3s-rec-3">' + esc(t("s3s.before_tip_2")) + "</span></span></div>";
@@ -34215,45 +34292,70 @@ window.ICONS = {
     return { html: out, title: t("s3_1.app_title"), cta: cta, hideTitle: true, bg: "white" };
   }
 
+  // 피그마 B3 연말정산 자세한 화면 (12-16): 헤드라인 + 기준금액 막대 + 예상 소득공제·한도 + 3단계 + 체크카드 배너·카드·앤디 + 올해 사용금액 + 다른 공제 상품 + 안내사항
   function renderS31() {
     var r = taxNow(), yr = taxYearRules(r) || { rates: {} };
-    var st = r.stage || {};
-    // 범위 고지 (12-08 회의 S3-b)
-    var out = '<div class="notice"><div class="t-caption" style="color:var(--label-strong)">' + esc(t("s3_1.scope")) + "</div></div>";
-    // 분석 헤드라인 (N1·N2)
-    out += taxHead(r, yr);
-    // 기준금액 게이지 (실제 앱: 총급여 25% 막대) + 문턱선·라벨
-    var scale = Math.max(r.usage_eligible || 0, r.threshold || 0) * 1.15;
-    out += '<div class="panel gap-before"><div class="t-caption">' + esc(t("s3_1.eligible")) + ' <span class="b num" style="color:var(--label-strong)">' + esc(man(r.usage_eligible)) + "</span></div>" +
-      '<div class="tgauge big labeled"><span class="tg-fill" style="width:' + pct(r.usage_eligible, scale) + '%"></span>' +
-      '<span class="tg-target" style="left:' + pct(r.threshold, scale) + '%"></span>' +
-      '<span class="tg-label t-caption" style="left:' + pct(r.threshold, scale) + '%">' + esc(t("s3_1.threshold_label", { amount: man(r.threshold) })) + "</span></div>" +
-      '<div class="t-caption">' + esc(t("s3_1.threshold")) + "</div></div>";
-    // 12-14 피드백: "지금까지 예상 소득공제" 칸 삭제 (1년 소비를 평가받는 느낌) → 바로 아래 카드 추천 칸이 올라옴
-    // 앞으로 이렇게 쓰면 (N6)
-    out += taxNextBlock(r, yr);
-    // 결제수단별 가로 누적 막대 + 범례(공제율 칩)
+    var st = r.stage || {}, lim = (r.limits || {}).base_limit || 0;
+    var step = st.code === "base_limit_hit" ? 3 : r.threshold_passed ? 2 : 1;
+    var sc = (scenariosNow().scenarios || []), d = sc[1] ? sc[1].delta_vs_first : null;
+    var prof = customer(state.pid).profile || {};
+    var income = state.s3.income === null ? prof.annual_income : state.s3.income;
+    var out = '<div class="b3-headrow">' + taxHead(r, yr) + '<button class="icon-btn sm" data-sheet="taxbasis" aria-label="' + esc(t("s3_3.basis_button")) + '">' + ICON.info + "</button></div>";
+    // 기준금액 막대 (피그마 Chart: 왼쪽 기준금액 글 + 점선 → 오른쪽 세로 막대 %)
+    var fill = Math.min(100, pct(r.usage_eligible, r.threshold));
+    out += '<div class="b3-chart"><div class="b3-chart-l"><div class="b3-th">' + esc(t("s3_1.th_label", { amount: man(r.threshold) })) + '</div><div class="b3-th-sub">' + esc(t("s3_1.th_sub", { rate: rateText(yr.threshold_rate || 0) })) + "</div>" +
+      '<button class="b3-income" data-s3="scenario">' + esc(t("s3_1.income_chip", { amount: man(income) })) + ' ✎</button></div><span class="b3-dash"></span>' +
+      '<div class="b3-col"><span class="b3-pct">' + esc(t("s3_1.th_pct", { pct: Math.round(fill) })) + '</span><span class="b3-colbar"><span style="height:' + fill + '%"></span></span></div></div>';
+    // 예상 소득공제 + 한도까지 남은 금액 (D 전달 사항: 기준금액 넘은 뒤에만 '예상 소득공제')
+    if (step >= 2) out += '<div class="b3-ded"><div><div class="b3-k">' + esc(t("s3_1.ded_label")) + '</div><div class="b3-v">' + esc(man((r.deduction || {}).total || 0)) + "</div></div>" +
+      '<div class="b3-lim">' + esc(t("s3_1.lim_1", { limit: man(lim) })) + "<br>" + esc(t("s3_1.lim_2", { left: man(st.base_limit_left || 0) })) + "</div></div>";
+    // 3단계: 단계마다 유리한 결제수단
+    var steps = [["s3s.step1", "s3_1.step_credit"], ["s3_1.step2", "s3_1.step_check"], ["s3_1.step3", "s3_1.step_credit"]];
+    out += '<div class="b3-steps">' + steps.map(function (x, i) {
+      var k = i + 1, cls = k < step ? "done" : k === step ? "now" : "";
+      return '<div class="b3-step ' + cls + '"><span class="b3-dot">' + (k < step ? ICON.check : k) + '</span><span class="b3-sl">' + esc(t(x[0])) + '</span><span class="b3-sm">' + esc(t(x[1])) + "</span></div>";
+    }).join("") + "</div>";
+    // 체크카드 배너 · 추천 카드 · 앤디 (넘은 뒤 + 체크카드 쪽이 많을 때)
+    var rec = recResult();
+    var g = (rec.groups || []).filter(function (x) { return x.group_id === "check"; })[0];
+    var x = g && g.best ? (rec.ranking || []).filter(function (k) { return k.product_code === g.best; })[0] : null;
+    if (step === 2 && d > 0) {
+      out += '<button class="b3-banner" data-s3="scenario"><span class="li-main"><span class="b3-bn-1">' + esc(t("s3_1.banner_1", { month: Number(DEMO.asof.slice(5, 7)) })) + "<br>" + esc(t("s3_1.banner_2", { amount: man(d) })) + '</span><span class="b3-bn-2">' + esc(t("s3s.cta_compare")) + ICON.chevron + "</span></span>" +
+        (x ? '<span class="b3-bn-card">' + cardFace(x.product_code, x.type, "sm") + "</span>" : "") + "</button>";
+    }
+    if (x) {
+      out += '<button class="b3-card" data-s2="' + esc(x.product_code) + '" data-from="tax">' + cardFace(x.product_code, x.type, "sm") +
+        '<span class="li-main"><span class="li-top"><span class="b3-cn">' + esc(x.name || x.product_code) + "</span>" + (x.held ? badge(t("s3_1.held_short"), "ok") : "") + "</span>" +
+        '<span class="t-caption">' + esc(t("s3_1.card_rate", { rate: rateText((yr.rates || {}).check || 0) })) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>";
+    }
+    if (step === 2 && d > 0) out += tipBox(t("tip.name"), t("s3_1.tip_switch"));
+    else if (step === 1) out += tipBox(t("tip.name"), t("s3s.before_tip_2"));
+    // 올해 카드 사용금액: 결제수단별 가로 누적 막대 + 범례
     var parts = METHODS.filter(function (m) { return (r.usage || {})[m.key] > 0; });
     var sum = parts.reduce(function (a, m) { return a + r.usage[m.key]; }, 0); // 막대 폭 기준(표시용)
-    out += '<div class="section-title"><span class="t-title">' + esc(t("s3_1.by_method")) + '</span></div><div class="panel"><div class="stack">' +
+    out += '<div class="b3-sec"><div class="b3-k">' + esc(t("s3s.usage_row")) + '</div><div class="b3-big">' + esc(man(r.usage_eligible)) + '</div><div class="stack b3-stack">' +
       parts.map(function (m) { return '<span style="width:' + pct(r.usage[m.key], sum) + "%;background:" + m.color + '"></span>'; }).join("") + "</div>" +
       parts.map(function (m) {
-        var rate = yr.rates[m.key];
-        return '<div class="kv"><span><span class="dot" style="background:' + m.color + '"></span>' + esc(C.tax_class[m.label] ? C.tax_class[m.label].text : m.key) +
-          (rate !== undefined ? ' <span class="chip-rate">' + esc(t("s3_1.rate_chip", { rate: rateText(rate) })) + "</span>" : "") + '</span><span class="r">' + esc(man(r.usage[m.key])) + "</span></div>";
-      }).join("") + "</div>";
-    // 12-14 피드백: 판단 보류 줄·"이 계산의 범위"는 본문에서 빼고 계산 기준 시트(openTaxBasis) 맨 아래로
-    // 월별 카드 사용금액 (12-14 피드백, 실제 앱 구조): 평균 한 줄 + 접힌 월별 목록. 값은 엔진 monthly_usage·monthly_avg 그대로
+        return '<div class="kv sh b3-kv"><span><span class="sq" style="background:' + m.color + '"></span>' + esc(C.tax_class[m.label] ? C.tax_class[m.label].text : m.key) + '</span><span class="r b">' + esc(man(r.usage[m.key])) + "</span></div>";
+      }).join("");
+    if (r.pending && r.pending.count) out += '<button class="b3-pend" data-sheet="taxpending">' + esc(t("s3_1.pending_row", { count: r.pending.count, amount: won(r.pending.amount) })) + ICON.chevron + "</button>";
+    out += '<div class="b3-addwrap"><button class="b3-add" data-off="1">' + esc(t("s3_1.add_card")) + "</button></div>";
+    // 월별 카드 사용금액 (12-14 피드백, 피그마에 없어 지금 모양 유지)
     var mu = r.monthly_usage || [];
     if (mu.length) {
-      out += '<div class="panel"><details class="caps-fold"><summary><span class="li-main"><span class="t-body b">' + esc(t("s3_1.monthly_title")) + '</span><span class="t-caption">' +
+      out += '<details class="caps-fold b3-month"><summary><span class="li-main"><span class="t-body b">' + esc(t("s3_1.monthly_title")) + '</span><span class="t-caption">' +
         esc(t("s3_1.monthly_avg", { amount: man(r.monthly_avg || 0) })) + '</span></span><span class="chev down">' + ICON.chevron + "</span></summary>" +
         mu.map(function (x) {
           return '<div class="kv"><span>' + esc(t(x.partial ? "s3_1.monthly_month_partial" : "s3_1.monthly_month", { month: Number(x.month.slice(5)), day: Number(DEMO.asof.slice(8, 10)) })) + '</span><span class="r">' + esc(man(x.amount)) + "</span></div>";
-        }).join("") + "</details></div>";
+        }).join("") + "</details>";
     }
-    out += '<div class="footnote t-caption"><span>' + esc(t("s3_1.one_line", { year: r.year || "" })) + '</span><button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button></div>";
-    return { html: out, title: t("s3_1.app_title"), keepTabs: true, foot: true };
+    out += "</div>";
+    // 카드 말고도 공제받을 수 있는 상품 (피그마 B3, 범위 밖 안내)
+    out += '<div class="b3-sec"><div class="b3-h">' + esc(t("s3_1.other_title")) + "</div>" +
+      ["s3_1.other_irp", "s3_1.other_house"].map(function (k, i) { return '<button class="b3-prod" data-off="1"><span class="b3-prod-ic p' + i + '"></span><span class="li-main b">' + esc(t(k)) + '</span><span class="chev">' + ICON.chevron + "</span></button>"; }).join("") +
+      '<div class="t-caption" style="margin-top:8px">' + esc(t("s3_1.other_note")) + "</div></div>";
+    out += '<button class="c2-row b3-notice" data-sheet="taxbasis"><span class="row-ic">' + ICON.alert + esc(t("s3_1.notice_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button>";
+    return { html: out, title: t("s3_1.app_title"), hideTitle: true, bg: "white" };
   }
 
   // 연말정산 정보 제공 동의 (12-14 피드백 우선순위 하, 화면만): 실제로 불러오지 않는다. 불러오기 → S3-1, 직접 입력 → S3-2 총급여

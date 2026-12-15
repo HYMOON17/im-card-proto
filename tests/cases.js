@@ -1019,6 +1019,13 @@
       t.eq("0원 차이", t.E.taxScenarios(c, ctx, { remaining_amount: 0 }).scenarios[1].delta_vs_first, 0);
       t.eq("옵션 없음 = 기본 시나리오(+9만)", t.E.taxScenarios(c, ctx).scenarios[1].delta_vs_first, 90000);
     } },
+    { id: "INT-P3-TAX-SAVING-DELTA", title: "시나리오 세율 가정 절세액 차이(taxScenarios tax_saving_vs_first, 12-16 피그마 B3-s): 9만 × 한계세율 16.5%(가정) = 14,850, 첫 시나리오는 0", fn: function (t, cache) {
+      var r = t.E.taxScenarios(custOf(t.env, cache, "p3"), t.ctx({ ai: null }));
+      t.eq("B 절세액 차이(가정)", r.scenarios[1].tax_saving_vs_first.assumed, 14850);
+      t.eq("확정분 0", r.scenarios[1].tax_saving_vs_first.confirmed, 0);
+      t.eq("A 차이 0", r.scenarios[0].tax_saving_vs_first.assumed, 0);
+      t.ok("가정값 기록", (r.assumptions_used || []).some(function (u) { return u.key === "marginal_tax_rate"; }), JSON.stringify(r.assumptions_used));
+    } },
     { id: "INT-P3-PENDING-ITEMS", title: "연말정산 판단 보류 목록(calcYearEndTax.pending_items, 12-08): 건수·금액이 pending과 같고 문턱 통과 표시", fn: function (t, cache) {
       var r = t.E.calcYearEndTax(custOf(t.env, cache, "p3"), t.ctx({ ai: null }));
       var items = r.pending_items || [];
