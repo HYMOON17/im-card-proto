@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · 6aee64a+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · f26e897+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -113,6 +113,27 @@
 .a1-step.now .a1-ic { color: var(--primary-normal); }
 .a1-step:not(.done):not(.now) .a1-ic { border: 2px solid #CDD2D4; border-right-color: transparent; border-radius: 50%; width: 18px; height: 18px; animation: ldSpin .9s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .a1-orbit, .a1-slot, .a1-slot > .a1-chip, .a1-andy { animation-play-state: paused; } }
+/* 피그마 A3 추천 카드 상세 (12-16) */
+.product-hero .hero-chips { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.product-hero .hero-chip { padding: 5px 12px; border-radius: 999px; background: #fff; font-size: 13px; color: var(--label-normal); }
+.product-hero .hero-fee { margin-top: 20px; font-size: 14px; color: #E5484D; }
+.a3-sum { margin: 0 calc(-1 * var(--screen-pad)); padding: 20px var(--screen-pad); background: var(--background-normal-alternative); border-radius: 0 0 20px 20px; }
+.a3-sum-l { display: flex; align-items: center; gap: 4px; font-size: 15px; color: var(--label-neutral); }
+.a3-sum-v { font-size: 26px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--primary-normal); margin-top: 4px; }
+.a3-sum-s { font-size: 14px; color: var(--label-alternative); }
+.a3-disc { font-size: 12px; color: var(--label-alternative); margin-top: 12px; }
+.a3-h { font-size: 20px; font-weight: var(--fw-bold); color: var(--label-strong); margin: 32px 0 16px; }
+.a3-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin-bottom: 8px; }
+.a3-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.a3-tile .cat-tile { width: 48px; height: 48px; flex-basis: 48px; border-radius: 14px; }
+.a3-rows { margin-top: 24px; }
+.sh-ben { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+.sh-ben .cat-tile.c0, .sh-ben .cat-tile { background: #F0F1F2; color: var(--label-strong); }
+.sheet-btns { display: flex; gap: 8px; margin-top: 16px; }
+.sheet-btns > button { flex: 1; }
+.btn-secondary { display: block; width: 100%; min-height: 56px; border: 0; border-radius: var(--radius-control); background: #EEF1F2; color: var(--label-strong); font-family: inherit; font-size: var(--fs-heading); font-weight: var(--fw-bold); cursor: pointer; }
+.bg-white #main, .bg-white .screen { background: #fff; }
+.bg-white .panel { box-shadow: 0 0 0 1px var(--line-normal-neutral); }
 
 </style>
 <style>
@@ -30750,6 +30771,23 @@ window.COPY = {
     "s2_2.sec_check": { "text": "체크카드", "where": "A2 유형 제목 (recommend_groups id check)" },
     "s2_2.year_amount": { "text": "1년 {amount}", "where": "A2 카드 블록 연간 예상 순혜택 (annual_net, 만 원 표기)" },
     "s2_2.next_amount": { "text": "다음 달 {amount}", "where": "A2 카드 블록 다음 달 예상 혜택 (next_month, 만 원 표기)" },
+    "s2_3.fee": { "text": "연회비 {amount}", "where": "A3 연회비 (items.annual_fee)" },
+    "s2_3.fee_none": { "text": "연회비 없음", "where": "A3 연회비 0원일 때" },
+    "s2_3.fee_line": { "text": "{fee} · {type}", "where": "A3 카드 그림 아래 한 줄 (피그마 A3 12-16)" },
+    "s2_3.sum_label": { "text": "연회비를 뺀 1년 예상 혜택", "where": "A3 요약 블록 (annual_net)" },
+    "s2_3.sum_label_short": { "text": "1년 예상 혜택", "where": "A3 계산 시트 합계 줄" },
+    "s2_3.where_title": { "text": "이런 곳에서 혜택 받아요", "where": "A3 업종 타일 제목 (by_category 앞 4개)" },
+    "s2_3.detail_row": { "text": "혜택 자세히 보기", "where": "A3 접힌 줄 → 시트" },
+    "s2_3.calc_row": { "text": "예상 혜택은 이렇게 계산했어요", "where": "A3 접힌 줄 → 시트 (어떻게 계산했나요 3줄을 시트로)" },
+    "s2_3.calc_sub": { "text": "지난 6개월 결제 내역으로 계산했어요", "where": "A3 계산 시트 회색 설명" },
+    "s2_3.calc_avg": { "text": "한 달 평균 결제", "where": "A3 계산 시트 (summarizeSpending.monthly_avg)" },
+    "s2_3.calc_where": { "text": "혜택 받는 곳", "where": "A3 계산 시트 (by_category 앞 업종)" },
+    "s2_3.calc_note": { "text": "할인 한도와 전월 실적 조건을 넣어 계산했어요", "where": "A3 계산 시트 맨 아래" },
+    "s2_3.ben_title": { "text": "{name} 혜택", "where": "A3 혜택 자세히 보기 시트 제목" },
+    "s2_3.ben_sub": { "text": "이 카드는 이런 곳에서 혜택을 받아요", "where": "A3 혜택 시트 회색 설명" },
+    "s2_3.ben_line": { "text": "{area} 결제 {kind}", "where": "A3 혜택 시트 영역 아래 줄 (규칙의 혜택 종류)" },
+    "s2_3.ben_note": { "text": "할인율, 한도, 전월 실적 조건은 상품설명서에서 볼 수 있어요", "where": "A3 혜택 시트 맨 아래" },
+    "s2_3.doc_btn": { "text": "상품설명서", "where": "A3 혜택 시트 버튼 (범위 밖, 안내만)" },
     "tip.name": { "text": "앤디", "where": "Mascot Tip 이름" },
     "basis.tier_none": { "text": "실적 미달, 혜택 없음", "where": "근거 창 TIER_SELECTED (도달한 구간이 없을 때)" },
     "basis.tier_name": { "text": "전월 {min} 이상 혜택", "where": "근거 창 TIER_SELECTED의 구간 이름 (규칙 코드 T30 대신, copy_review W11)" },
@@ -33035,6 +33073,7 @@ window.ICONS = {
     toast_ms: 2400,
     loading_step_ms: 750,     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 (12-14 피드백, 보여주기용. 계산은 이미 끝나 있음)
     start: { p1: "home", p2: "rec", p3: "home" }, // 고객별 시작 화면 (step5_plan 1장)
+    hero_chip_top: 2,         // A3 카드 이름 아래 혜택 영역 칩 수 (피그마 A3)
     rec_spend_top: 3,         // A2 한 달 평균 소비 블록에 따로 보이는 업종 수 (피그마 A2: 3개 + 기타)
     rec_cat_top: 3            // S2-3 업종별 예상 혜택 기본으로 보이는 업종 수 (S2-f)
   };
@@ -33254,7 +33293,7 @@ window.ICONS = {
     var view = state.tab === "home" ? renderHome() : state.tab === "product" ? renderProduct() : state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : state.tab === "spend" ? renderSpend() : state.tab === "cards" ? renderCards() : renderTax();
     if (typeof view === "string") view = { html: view };
     // 두 가지 톤 (Overview 원칙 ②): 실적·연말정산 = 분석 톤, 그 밖(홈·상품·추천·카드 상세) = 기본 톤
-    document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" || state.tab === "spend" ? "tone-analysis" : "tone-base") + (state.tab === "home" ? " tone-home" : "") + (view.bg === "alt" ? " bg-alt" : "");
+    document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" || state.tab === "spend" ? "tone-analysis" : "tone-base") + (state.tab === "home" ? " tone-home" : "") + (view.bg ? " bg-" + view.bg : "");
     state.hideTitle = !!view.hideTitle;
     renderTop(view.title !== undefined ? view.title : null);
     renderTabs(view.title !== undefined && !view.keepTabs);
@@ -33943,36 +33982,24 @@ window.ICONS = {
     // Product Hero (피그마 17:236): 연한 블루 바탕, 카드명, 유형·연회비, 배지, 카드 자리표시
     // 12-14 피드백: 파란 혜택 한 줄 + 카드 이름 + 큰 카드 그림 (연회비 줄·가정 배지 없음)
     var tagline = cardTagline(x.product_code);
+    var areas = benefitAreas(x.product_code);
+    var fee = items.annual_fee || 0;
+    var feeText = fee ? t("s2_3.fee", { amount: won(fee) }) : t("s2_3.fee_none");
+    var feeLine = t("s2_3.fee_line", { fee: feeText, type: t(x.type === "check" ? "cards.tab_check" : "cards.tab_credit") });
     var nameKey = "s2_3.name_" + x.product_code;
     var out = '<div class="product-hero">' + (tagline ? '<div class="hero-tag">' + esc(tagline) + "</div>" : "") +
       '<div class="hero-name">' + esc(C.ui[nameKey] ? t(nameKey) : x.name) + "</div>" +
-      cardFace(x.product_code, x.type, "lg") + "</div>";
+      (areas.length ? '<div class="hero-chips">' + areas.slice(0, DEMO.hero_chip_top).map(function (n) { return '<span class="hero-chip">' + esc(n) + "</span>"; }).join("") + "</div>" : "") +
+      cardFace(x.product_code, x.type, "lg") + '<div class="hero-fee">' + esc(feeLine) + "</div></div>";
 
-    // 다음 달 예상 혜택 (12-08 회의 S2-d): 엔진 next_month 그대로, 항상 가정
+    // 피그마 A3 요약 블록: 연회비를 뺀 1년 예상 혜택(annual_net) + 연회비 · 다음 달(next_month)
     var nm = x.next_month;
-    if (nm) {
-      var bm = nm.basis_months || [];
-      out += '<div class="panel"><div class="t-caption">' + esc(t("s2_3.next_month_title", { month: Number(nm.month.slice(5)) })) + "</div>" +
-        '<div class="t-amount c-primary">' + esc(won(amtTotal(nm.amount))) + "</div>" +
-        (bm.length ? '<div class="t-caption">' + esc(t("s2_3.next_month_note", { count: bm.length, from: Number(bm[0].slice(5)), to: Number(bm[bm.length - 1].slice(5)) })) + "</div>" : "") + "</div>";
-    }
-    // 요약: 큰 금액 1개 + "가정 ○원 포함 ⓘ" + 확정·가정 막대
-    out += '<div class="panel"><div class="t-caption" style="display:flex;align-items:center;gap:4px">' + esc(t("s2_2.annual_net")) + infoBtn(basisId) + "</div>" +
-      '<div class="t-amount' + (total < 0 ? " c-neg" : " c-primary") + '">' + esc(won(total)) + "</div>";
-    out += '<div class="t-caption" style="margin-top:var(--sp-16)">' + esc(t("s2_2.disclaimer")) + "</div></div>";
-
-    // 연간 항목
-    out += '<div class="section-title"><span class="t-title">' + esc(t("s2_3.breakdown_title")) + "</span>" + infoBtn(basisId) + '</div><div class="panel">';
-    ["monthly_benefit", "mileage", "voucher", "lounge", "annual_fee"].forEach(function (k) {
-      var v = items[k];
-      var isAmt = v && typeof v === "object";
-      var tot = isAmt ? amtTotal(v) : (v || 0);
-      if (!tot && k !== "monthly_benefit" && k !== "annual_fee") return;
-      out += '<div class="kv"><span>' + esc(C.annual_item[k] ? C.annual_item[k].text : k) + '</span><span class="r">' + esc(won(tot, true)) +
-        "</span></div>";
-    });
-    out += '<div class="kv total"><span class="b">' + esc(t("s2_3.net_total")) + '</span><span class="r b' + (total < 0 ? " c-neg" : "") + '">' + esc(won(total)) + "</span></div></div>";
-
+    out += '<div class="a3-sum"><div class="a3-sum-l">' + esc(t("s2_3.sum_label")) + infoBtn(basisId) + '</div><div class="a3-sum-v' + (total < 0 ? " c-neg" : "") + '">' + esc(man(total)) + "</div>" +
+      '<div class="a3-sum-s">' + esc(feeText + (nm ? " · " + t("s2_2.next_amount", { amount: won(amtTotal(nm.amount)) }) : "")) + "</div></div>";
+    out += '<div class="a3-disc">' + esc(t("s2_2.disclaimer")) + "</div>";
+    // 이런 곳에서 혜택 받아요: 업종 타일 (by_category 앞 4개, 피그마 Category Tile)
+    var tiles = (x.by_category || []).slice(0, 4);
+    if (tiles.length) out += '<div class="a3-h">' + esc(t("s2_3.where_title")) + '</div><div class="a3-tiles">' + tiles.map(function (k, i) { return '<span class="a3-tile">' + catTile(k.category, i) + "<span>" + esc(catLabel(k.category)) + "</span></span>"; }).join("") + "</div>";
     // 업종별 예상 혜택 (by_category, 막대 = 확정 + 가정)
     var cats = x.by_category || [];
     if (cats.length) {
@@ -33994,8 +34021,10 @@ window.ICONS = {
     // 과거 월별 시뮬레이션 펼침은 뺐다 (12-08 회의 S2-e: 과거 월별 결과를 보여주지 않음)
 
     // 12-14 피드백: 가정 바꾸기 삭제, 계산 제외 혜택은 ⓘ 창 안으로 (basisId의 excluded)
-    var cta = '<button class="btn-primary" disabled>' + esc(t("s2_4.apply")) + "</button>";
-    return { html: out, title: x.name, cta: cta };
+    out += '<div class="c2-rows a3-rows"><button class="c2-row" data-sheet="cardben"><span>' + esc(t("s2_3.detail_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button>" +
+      '<button class="c2-row" data-sheet="cardcalc"><span>' + esc(t("s2_3.calc_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button></div>";
+    var cta = '<button class="btn-primary" data-off="1">' + esc(t("s2_4.apply")) + "</button>"; // 피그마 A3: 초록 버튼, 신청은 범위 밖이라 안내만
+    return { html: out, title: x.name, cta: cta, hideTitle: true, bg: "white" };
   }
 
   // ---------------------------------------------------------------- ③ 연말정산 (ui_guide v1 적용)
@@ -34315,6 +34344,41 @@ window.ICONS = {
     }
     showSheet(out + '<div class="sheet-note">' + esc(t("s1_2.caps_note")) + "</div>" + sheetClose());
   }
+  // 카드 규칙의 혜택 영역 이름 (중복 없이, 규칙 순서)
+  function benefitAreas(code) {
+    var rule = ruleOf(code), names = [];
+    ((rule && rule.benefits) || []).forEach(function (b) { var n = benefitLabel(code, b.id); if (names.indexOf(n) < 0) names.push(n); });
+    return names;
+  }
+  function curRec() { return ((recResult().ranking || []).filter(function (k) { return k.product_code === state.s2.code && k.ok; })[0]) || null; }
+  // 시트: 카드 혜택 자세히 보기 (피그마 A3 시트) — 카드 규칙의 혜택 영역 + 혜택 종류
+  function openCardBen() {
+    var x = curRec(); if (!x) return;
+    var rule = ruleOf(x.product_code), seen = {}, rows = "";
+    ((rule && rule.benefits) || []).forEach(function (b) {
+      var n = benefitLabel(x.product_code, b.id);
+      if (seen[n]) return; seen[n] = 1;
+      rows += '<div class="sh-ben">' + catTile(b.category || null, 3) + '<span class="li-main"><span class="t-body b">' + esc(n) + '</span><span class="t-caption">' + esc(t("s2_3.ben_line", { area: n, kind: t("s2_3.kind_" + (KIND[b.benefit_type] || "mixed")) })) + "</span></span></div>";
+    });
+    showSheet(sheetHeadX(t("s2_3.ben_title", { name: x.name }), t("s2_3.ben_sub")) + rows + '<div class="sheet-note">' + esc(t("s2_3.ben_note")) + "</div>" +
+      '<div class="sheet-btns"><button class="btn-secondary" data-off="1">' + esc(t("s2_3.doc_btn")) + '</button><button class="btn-primary" data-close="1">' + esc(t("common.close")) + "</button></div>");
+  }
+  // 시트: 예상 혜택은 이렇게 계산했어요 (피그마 A3 시트, "어떻게 계산했나요" 3줄을 여기로) — 엔진 items·annual_net 그대로
+  function openCardCalc() {
+    var x = curRec(); if (!x) return;
+    var items = x.items || {}, total = amtTotal(x.annual_net), sp = spendOf();
+    var out = sheetHeadX(t("s2_3.calc_row"), t("s2_3.calc_sub"));
+    if (sp && sp.ok && sp.total) out += '<div class="kv sh"><span>' + esc(t("s2_3.calc_avg")) + '</span><span class="r b">' + esc(man(sp.monthly_avg)) + "</span></div>";
+    var cats = (x.by_category || []).slice(0, DEMO.rec_reason_top);
+    if (cats.length) out += '<div class="kv sh"><span>' + esc(t("s2_3.calc_where")) + '</span><span class="r b">' + esc(cats.map(function (k) { return catLabel(k.category); }).join(" · ")) + "</span></div>";
+    ["monthly_benefit", "mileage", "voucher", "lounge", "annual_fee"].forEach(function (k) {
+      var v = items[k], isAmt = v && typeof v === "object", tot = isAmt ? amtTotal(v) : (v || 0);
+      if (!tot && k !== "monthly_benefit" && k !== "annual_fee") return;
+      out += '<div class="kv sh"><span>' + esc(C.annual_item[k] ? C.annual_item[k].text : k) + '</span><span class="r b">' + esc(won(k === "annual_fee" ? -tot : tot, k === "annual_fee" && tot > 0)) + "</span></div>";
+    });
+    out += '<div class="kv sh total-tone"><span>' + esc(t("s2_3.sum_label_short")) + '</span><span class="r">' + esc(man(total)) + "</span></div>";
+    showSheet(out + '<div class="sheet-note">' + esc(t("s2_3.calc_note")) + "</div>" + sheetClose());
+  }
   function closeSheet() {
     state.sheet = null;
     document.getElementById("sheetBg").className = "sheet-bg";
@@ -34361,6 +34425,8 @@ window.ICONS = {
     if (d.sheet === "taxpending") return openTaxPending();
     if (d.sheet === "perfex") return openPerfEx();
     if (d.sheet === "caps") return openCaps();
+    if (d.sheet === "cardben") return openCardBen();
+    if (d.sheet === "cardcalc") return openCardCalc();
     if (d.sheet === "alerts") { if (state.menu) { state.menu = false; renderMenu(); } return openAlerts(); }
     if (d.alert !== undefined) return goAlert(d.alert);
     if (d.menu) { state.menu = !menuWasOpen; return renderMenu(); }

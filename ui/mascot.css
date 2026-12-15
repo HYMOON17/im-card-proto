@@ -97,3 +97,24 @@
 .a1-step.now .a1-ic { color: var(--primary-normal); }
 .a1-step:not(.done):not(.now) .a1-ic { border: 2px solid #CDD2D4; border-right-color: transparent; border-radius: 50%; width: 18px; height: 18px; animation: ldSpin .9s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .a1-orbit, .a1-slot, .a1-slot > .a1-chip, .a1-andy { animation-play-state: paused; } }
+/* 피그마 A3 추천 카드 상세 (12-16) */
+.product-hero .hero-chips { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.product-hero .hero-chip { padding: 5px 12px; border-radius: 999px; background: #fff; font-size: 13px; color: var(--label-normal); }
+.product-hero .hero-fee { margin-top: 20px; font-size: 14px; color: #E5484D; }
+.a3-sum { margin: 0 calc(-1 * var(--screen-pad)); padding: 20px var(--screen-pad); background: var(--background-normal-alternative); border-radius: 0 0 20px 20px; }
+.a3-sum-l { display: flex; align-items: center; gap: 4px; font-size: 15px; color: var(--label-neutral); }
+.a3-sum-v { font-size: 26px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--primary-normal); margin-top: 4px; }
+.a3-sum-s { font-size: 14px; color: var(--label-alternative); }
+.a3-disc { font-size: 12px; color: var(--label-alternative); margin-top: 12px; }
+.a3-h { font-size: 20px; font-weight: var(--fw-bold); color: var(--label-strong); margin: 32px 0 16px; }
+.a3-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin-bottom: 8px; }
+.a3-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.a3-tile .cat-tile { width: 48px; height: 48px; flex-basis: 48px; border-radius: 14px; }
+.a3-rows { margin-top: 24px; }
+.sh-ben { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+.sh-ben .cat-tile.c0, .sh-ben .cat-tile { background: #F0F1F2; color: var(--label-strong); }
+.sheet-btns { display: flex; gap: 8px; margin-top: 16px; }
+.sheet-btns > button { flex: 1; }
+.btn-secondary { display: block; width: 100%; min-height: 56px; border: 0; border-radius: var(--radius-control); background: #EEF1F2; color: var(--label-strong); font-family: inherit; font-size: var(--fs-heading); font-weight: var(--fw-bold); cursor: pointer; }
+.bg-white #main, .bg-white .screen { background: #fff; }
+.bg-white .panel { box-shadow: 0 0 0 1px var(--line-normal-neutral); }
