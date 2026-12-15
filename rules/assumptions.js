@@ -193,7 +193,7 @@ window.ASSUMPTIONS = {
     },
     {
       "key": "next_month_avg_months", "label": "추천 카드 다음 달 예상 혜택 평균 개월 수",
-      "value": 3, "unit": "개월", "status": "temporary",
+      "value": 6, "unit": "개월", "status": "temporary",
       "editable_by": ["planner"],
       "ui": { "screen": "planner", "control": "number", "min": 1, "max": 6 },
       "note": "12-08 회의: 다음 달 예상 혜택 = 시뮬레이션 최근 N개월 월 혜택(마일 환산 포함) 평균. 이 카드로 계속 결제한다고 가정한 값이라 항상 가정분(step5_plan E2)"
