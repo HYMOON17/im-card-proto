@@ -487,6 +487,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 - **6단계 Batch 3 보완(12-12, 선택 필드만 추가라 schema_version `1.0` 유지)**
   - `calcYearEndTax(customer, ctx, opts)`·`taxScenarios(customer, ctx, opts)`의 `opts.annual_income`(선택, N4 총급여 슬라이더): 양의 정수면 profile 대신 이 총급여로 계산. 결과 `income_source`: `profile` / `input`.
   - `stage`: `{ code, to_threshold, over_threshold, reached_date, forecast, base_limit_left }`. `code`: `before_threshold`(문턱 전) / `over_threshold`(문턱 넘음) / `base_limit_hit`(기본 한도 도달). `reached_date`: 공제 대상 사용액 누적이 문턱을 처음 넘은 날(관측, `YYYY-MM-DD`). `forecast`(문턱 전일 때만): `{ date, within_year, monthly_avg, basis_months, method: "avg_recent_months", certainty: "assumed" }` — 기준월을 뺀 최근 `tax_reach_avg_months`개월 일평균으로 남은 금액을 채우는 날. `base_limit_left`: 기본 한도 − 기본 공제액(공제액 기준).
+  - **12-15 보완(12-14 피드백, 선택 필드만 추가라 schema_version `1.0` 유지)** `monthly_usage`: `[ { month: "YYYY-MM", amount, partial } ]` — 귀속연도 1월 ~ 기준일이 속한 달의 공제 대상 사용액(카드·대중교통·전통시장 등, 판단 보류·공제 제외는 뺌) 월별 합. `partial`: 기준일이 그 달 마지막 날 전이면 true. `monthly_avg`: 다 지난 달(partial 제외) 평균, 버림. 화면 "월별 카드 사용금액".
   - `tax_saving`: `{ confirmed: 0, assumed, rate }` = 예상 소득공제액 × `marginal_tax_rate`(가정, 버림). 근거 창에만 표시, 환급액 아님.
   - `assumptions_used`에 `marginal_tax_rate`(+ 문턱 전이면 `tax_reach_avg_months`). 근거 코드 `TAX_REACHED`, `TAX_REACH_FORECAST`, `TAX_SAVING` 추가.
   - `recommendCards` ranking 항목 `held`(boolean): 고객이 이미 가진 상품인지(S3-1 "앞으로 이렇게 쓰면" 추천 체크카드 배지).

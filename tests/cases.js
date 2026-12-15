@@ -631,6 +631,30 @@
     t.eq("올해 넘김", r2.stage && r2.stage.forecast && r2.stage.forecast.within_year, false);
   });
 
+  test("rule", "세법", "X8M", "월별 카드 사용금액(12-14): 6월 850만·9~11월 100만씩 → 1~12월 12칸, 12월은 15일까지라 평균에서 빼고 1~11월 1,150만/11 = 1,045,454(버림)", function (t) {
+    var r = t.E.calcYearEndTax(reachCust(t, 8500000), t.ctx());
+    var m = r.monthly_usage || [];
+    t.eq("달 수", m.length, 12);
+    t.eq("1월·6월·11월", [m[0].amount, m[5].amount, m[10].amount], [0, 8500000, 1000000]);
+    t.eq("12월 진행 중", [m[11].month, m[11].amount, m[11].partial], ["2026-12", 0, true]);
+    t.eq("평균(다 지난 달)", r.monthly_avg, 1045454);
+  });
+
+  test("rule", "세법", "X8N", "월별 카드 사용금액: 공제 대상이 아닌 사용액·판단 보류는 월별 합계에 넣지 않음 (합계 = 공제 대상 사용액)", function (t) {
+    var r = t.E.calcYearEndTax(reachCust(t, 8500000), t.ctx());
+    var sum = (r.monthly_usage || []).reduce(function (a, x) { return a + x.amount; }, 0);
+    t.eq("월별 합 = 공제 대상 사용액", sum, r.usage_eligible);
+  });
+
+  test("rule", "세법", "X8O", "월별 카드 사용금액: 기준일이 달의 마지막 날이면 그 달도 평균에 넣음 (11-30 기준 → 1~11월 11칸, 평균 1,150만/11)", function (t) {
+    var ctx = t.ctx();
+    var c2 = {}; Object.keys(ctx).forEach(function (k) { c2[k] = ctx[k]; }); c2.asof = "2026-11-30T23:59:59";
+    var r = t.E.calcYearEndTax(reachCust(t, 8500000), c2);
+    t.eq("달 수", (r.monthly_usage || []).length, 11);
+    t.eq("마지막 달 완료", r.monthly_usage[10].partial, false);
+    t.eq("평균", r.monthly_avg, 1045454);
+  });
+
   test("rule", "세법", "X9", "기본 한도 도달 단계: 신용 3,500만이면 base_limit_hit, 남은 공제액 0", function (t) {
     var r = t.E.calcYearEndTax(limitCust(t, false), t.ctx());
     t.eq("단계", r.stage && r.stage.code, "base_limit_hit");

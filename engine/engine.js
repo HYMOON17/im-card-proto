@@ -1244,6 +1244,26 @@
   }
 
   // opts(선택, 12-12): { annual_income } — 총급여를 바꿔 다시 계산 (N4)
+  // 월별 카드 사용금액 (12-14 피드백, 실제 앱 "월별 카드 사용금액"): 공제 대상 사용액 거래를 월별로 더한다.
+  // 1월 ~ 기준일이 속한 달(귀속연도가 기준일보다 앞이면 12월까지). 평균은 다 지난 달만으로(기준일이 속한 달 제외), 버림.
+  function taxMonthly(timeline, year, asof) {
+    var lastM = asof && asof.slice(0, 4) === year ? +asof.slice(5, 7) : 12;
+    var list = [];
+    for (var m = 1; m <= lastM; m++) list.push({ month: year + "-" + (m < 10 ? "0" : "") + m, amount: 0, partial: false });
+    (timeline || []).forEach(function (t) {
+      var i = +t.dtime.slice(5, 7) - 1;
+      if (i >= 0 && i < list.length) list[i].amount += t.amount;
+    });
+    var full = list.length;
+    if (asof && asof.slice(0, 4) === year && list.length) {
+      var lastDay = new Date(Date.UTC(+year, lastM, 0)).getUTCDate();
+      if (+asof.slice(8, 10) < lastDay) { list[list.length - 1].partial = true; full -= 1; }
+    }
+    var sum = 0;
+    for (var k = 0; k < full; k++) sum += list[k].amount;
+    return { list: list, avg: full > 0 ? Math.floor(sum / full) : 0 };
+  }
+
   function calcYearEndTax(customer, ctx, opts) {
     try {
       ctx = withInputs(ctx, customer.profile && customer.profile.inputs);
@@ -1261,6 +1281,7 @@
       pendingItems.sort(byDtime);
       var r = taxCompute(usage, income, children, yr);
       var stage = taxStage(r, timeline, ctx, used, ty.year);
+      var monthly = taxMonthly(timeline, ty.year, ctx.asof);
       // 세율 가정 절세액 (N5): 예상 소득공제액 × 한계세율(가정). 근거 창에만 보임. 환급액이 아님
       var mtr = used.add(ctx, "marginal_tax_rate") || 0;
       var saving = Math.floor(r.deduction.total * mtr + 1e-9);
@@ -1285,6 +1306,8 @@
         pending: pending,
         pending_items: pendingItems,
         stage: stage,
+        monthly_usage: monthly.list,
+        monthly_avg: monthly.avg,
         tax_saving: { confirmed: 0, assumed: saving, rate: mtr },
         income_source: opts && typeof opts.annual_income === "number" && opts.annual_income > 0 ? "input" : "profile",
         rules_status: yr.status || null,

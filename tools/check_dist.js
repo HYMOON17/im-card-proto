@@ -58,7 +58,7 @@ const url = "file://" + file;
   // ---------------------------------------------------------------- 클릭 확인
   const pg = await newPage(390);
   const click = async (sel) => { await pg.click(sel); clicks++; await pg.waitForTimeout(120); };
-  const check = async (label) => {
+  const check = async (label) => { if (process.env.DBG) console.log("check", label);
     const t = await pg.innerText("#phone");
     const bad = t.match(/\{\w+\}|NaN|undefined/g);
     if (bad) errs.push("표시 이상 [" + label + "]: " + bad.join(","));
@@ -69,6 +69,18 @@ const url = "file://" + file;
   };
   // 시연 고객 메뉴는 홈·상품 머리에만 있다: 하단 탭이 보이면 홈으로
   const toHub = async () => { if (await pg.isVisible('nav.tabs button[data-tab="home"]')) await click('nav.tabs button[data-tab="home"]'); };
+  // 12-14 피드백: "내게 맞는 혜택 찾기" 로딩 화면이 닫힐 때까지, 연말정산 첫 진입 정보 제공 동의(필수만 체크 → 불러오기)
+  const waitLoading = async () => {
+    if (!(await pg.isVisible("#loading.open"))) { errs.push("로딩 화면이 안 뜸"); return; }
+    await pg.waitForSelector("#loading.open", { state: "hidden", timeout: 8000 });
+    await pg.waitForTimeout(200);
+  };
+  const acceptConsent = async () => {
+    if (!(await pg.$('button[data-consent="nts"]'))) { errs.push("연말정산 첫 진입에 정보 제공 동의 화면이 없음"); return; }
+    await check("정보 제공 동의");
+    if (!(await pg.$eval("button[data-s3load]", (el) => el.disabled))) errs.push("필수 동의 전에는 불러오기 버튼이 꺼져 있어야 함");
+    await click('button[data-consent="nts"]'); await click("button[data-s3load]");
+  };
   const closeSheet = async () => { await pg.click("#sheetBg", { position: { x: 10, y: 10 } }); await pg.waitForTimeout(300); };
 
   await pg.goto(url);
@@ -76,9 +88,13 @@ const url = "file://" + file;
     await toHub(); await click("button[data-menu]");
     await click('#menu button[data-pid="' + pid + '"]');
     for (const [tab, route] of [["home", ['button[data-tab="home"]']], ["product", ['button[data-tab="product"]']],
-      ["my", ['button[data-tab="home"]', 'button[data-goto="my"]']], ["rec", ['button[data-tab="product"]', 'button[data-goto="rec"]']],
-      ["tax", ['button[data-tab="home"]', 'button[data-goto="tax"]']], ["spend", ['button[data-tab="home"]', 'button[data-goto="spend"]']]]) {
-      for (const sel of route) await click(sel);
+      ["my", ['button[data-tab="home"]', 'button[data-goto="my"]']], ["rec", ['button[data-tab="product"]', 'button[data-goto="cards"]', 'button[data-find]', "wait"]],
+      ["tax", ['button[data-tab="home"]', 'button[data-goto="tax"]', "consent"]], ["spend", ['button[data-tab="home"]', 'button[data-goto="spend"]']]]) {
+      for (const sel of route) {
+        if (sel === "wait") { await waitLoading(); continue; }
+        if (sel === "consent") { await acceptConsent(); continue; }
+        await click(sel);
+      }
       await check(pid + "/" + tab);
       if (tab === "home" || tab === "product") continue;
       const info = await pg.$("#main button[data-basis]");
@@ -109,7 +125,7 @@ const url = "file://" + file;
   if (move) { await move.click(); clicks++; await pg.waitForTimeout(300); } else errs.push("옮기기 버튼 없음 (S1-4)");
   await check("S1-1 옮긴 뒤");
   // 이소비: 추천 → 다른 카드도 보기 → 카드 상품 목록(신용·체크·프리미엄) → 상세 (12-14 피드백, 가정 바꾸기 삭제)
-  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p2"]'); await click('button[data-tab="product"]'); await click('button[data-goto="rec"]');
+  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p2"]'); await click('button[data-tab="product"]'); await click('button[data-goto="cards"]'); await click("button[data-find]"); await waitLoading();
   if (await pg.$('button[data-sheet="mile"]')) errs.push("S2-2에 가정 바꾸기가 남아 있음");
   await click('#main button[data-goto="cards"]'); await check("카드 상품 목록");
   if ((await pg.$$("#main button[data-s2]")).length < 3) errs.push("카드 상품 목록이 비어 있음");
@@ -118,7 +134,7 @@ const url = "file://" + file;
   await click("button[data-back]");
   if (!(await pg.$('button[data-ckind]'))) errs.push("상세에서 뒤로 가면 카드 상품 목록으로 돌아와야 함");
   // 박연말: 슬라이더 + 계산 기준
-  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p3"]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]');
+  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p3"]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]'); await acceptConsent();
   await click('button[data-s3="scenario"]');
   // 총급여 슬라이더 (6단계 N4): 6,000만이면 문턱 전 → 단계 줄이 바뀌어야 함
   await pg.$eval("#s3slider", (el) => { el.value = 60000000; el.dispatchEvent(new Event("input", { bubbles: true })); });
@@ -163,7 +179,7 @@ const url = "file://" + file;
     fs.mkdirSync(shotsDir, { recursive: true });
     for (const w of [360, 390]) {
       const p = await newPage(w, 2);
-      for (const [q, name] of [["?p=p1&tab=home", "H-home"], ["?p=p1&tab=my&s1=detail&card=C002", "S1-2"], ["?p=p2&tab=product", "H-product"],
+      for (const [q, name] of [["?p=p1&tab=home", "H-home"], ["?p=p1&tab=my&s1=detail&card=C002", "S1-2"], ["?p=p2&tab=product", "H-product"], ["?p=p3&s3=consent", "S3-consent"],
         ["?p=p2&tab=rec", "S2-2"], ["?p=p2&tab=cards", "cards"], ["?p=p2&s2=IM_TRAVEL", "S2-3"], ["?p=p3&tab=tax", "S3-1"], ["?p=p3&s3=scenario", "S3-2"], ["?p=p3&tab=home", "H-home_p3"], ["?p=p2&tab=home", "H-home_p2"]]) {
         await p.goto(url + q);
         await p.waitForTimeout(450);

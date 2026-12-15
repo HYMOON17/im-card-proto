@@ -387,6 +387,71 @@ nav.tabs button.off { opacity: .6; }
 .mini-hero .t-title { flex: 1; min-width: 0; }
 .scope-list { margin: var(--sp-4) 0 var(--sp-8); padding-left: 18px; }
 .scope-list li { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--label-neutral); margin: var(--sp-2) 0; }
+/* 상품 첫 화면 타일 (12-14 피드백, 실제 앱 상품 탭 모양: 카드 타일만 눌림) */
+.ptiles { display: flex; flex-direction: column; gap: var(--sp-12); margin-top: var(--sp-16); }
+.pt-line { display: flex; gap: var(--sp-12); }
+.pt-line > * { flex: 1 1 0; min-width: 0; }
+.pt-col { display: flex; flex-direction: column; gap: var(--sp-12); }
+.ptile { background: var(--background-elevated-normal); border-radius: var(--radius-card); box-shadow: var(--shadow-xsmall); border: 0; padding: var(--sp-16) var(--sp-8); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-8); font-family: inherit; font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--label-strong); min-height: 92px; cursor: pointer; }
+.ptile.off { cursor: default; }
+.ptile.pt-stack { align-items: stretch; justify-content: space-around; padding: var(--sp-8) var(--sp-16); }
+.ptile.pt-stack .pt-row { display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-12) 0; }
+.ptile.pt-stack .pt-row + .pt-row { border-top: 1px solid var(--line-alternative, #EEE); }
+.ptile.pair { flex-direction: row; justify-content: space-around; }
+.ptile.pair .pt-half { display: flex; flex-direction: column; align-items: center; gap: var(--sp-8); border: 0; background: none; font: inherit; color: inherit; cursor: default; }
+.ptile.pair .pt-half.on { cursor: pointer; }
+.pt-ic { width: 30px; height: 30px; border-radius: 8px; display: inline-block; flex: 0 0 auto; }
+.pt-ic.card { width: 22px; height: 30px; border-radius: 4px; background: linear-gradient(135deg, #7FB3FF, #3E7BD6); }
+/* 카드 화면 이벤트 카드 */
+.ev-card { display: block; width: 100%; margin-top: var(--sp-16); border: 0; border-radius: var(--radius-card); background: #2B2D2C; color: #fff; padding: var(--sp-20) var(--sp-20) var(--sp-16); text-align: left; font-family: inherit; cursor: pointer; }
+.ev-card .ev-name { font-size: var(--fs-caption); opacity: .85; }
+.ev-card .ev-head { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--fw-bold); margin-top: var(--sp-4); }
+.ev-card .ev-face { display: flex; justify-content: center; margin: var(--sp-16) 0; }
+.ev-card .ev-tags { font-size: var(--fs-caption); opacity: .85; }
+.find-btn { display: flex; align-items: center; justify-content: center; gap: var(--sp-8); width: auto; margin: var(--sp-16) auto 0; padding: var(--sp-12) var(--sp-20); border: 0; border-radius: 999px; background: var(--background-elevated-normal); box-shadow: var(--shadow-xsmall); font-family: inherit; font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; }
+.find-btn svg { width: 18px; height: 18px; color: var(--primary-normal); }
+/* 연말정산 정보 제공 동의 (12-14 피드백, 화면만) */
+.cs-head { margin-top: var(--sp-16); }
+.cs-head .h { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-bold); color: var(--label-strong); margin: 0; }
+.cs-head .h .em { color: var(--primary-normal); }
+.cs-all { display: flex; align-items: center; gap: var(--sp-12); width: 100%; margin-top: var(--sp-24); padding: var(--sp-16); border: 0; border-radius: var(--radius-card); background: var(--fill-alternative, #F2F4F5); font-family: inherit; font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; }
+.cs-box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line-normal, #CCC); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; background: #fff; color: #fff; }
+.cs-box.on { background: var(--primary-normal); border-color: var(--primary-normal); }
+.cs-box svg { width: 14px; height: 14px; }
+.cs-row { display: flex; align-items: center; gap: var(--sp-12); width: 100%; padding: var(--sp-12) 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.cs-row + .cs-row { border-top: 1px solid var(--line-alternative, #EEE); }
+.cs-ic { width: 40px; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--primary-brand) 14%, #fff); color: var(--primary-normal); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.cs-ic svg { width: 22px; height: 22px; }
+.cs-req { color: var(--primary-normal); }
+.cs-note { display: flex; gap: var(--sp-8); margin-top: var(--sp-16); padding: var(--sp-12) var(--sp-16); border-radius: var(--radius-card); background: color-mix(in srgb, var(--primary-brand) 8%, #fff); color: var(--label-neutral); }
+.cs-note svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.link-under { display: block; margin: var(--sp-12) auto 0; border: 0; background: none; font-family: inherit; font-size: var(--fs-body); color: var(--label-neutral); text-decoration: underline; cursor: pointer; }
+/* 로딩 화면 (12-14 피드백): 단계가 하나씩 체크되고 막대가 차오름 */
+.loading { position: absolute; inset: 0; z-index: 40; background: var(--background-normal, #fff); display: none; flex-direction: column; align-items: center; padding: var(--sp-48, 48px) var(--sp-24) var(--sp-24); }
+.loading.open { display: flex; }
+.loading .ld-brand { font-size: var(--fs-title); font-weight: var(--fw-bold); color: var(--primary-normal); }
+.loading .ld-art { width: 160px; height: 160px; border-radius: 50%; background: var(--analysis-background); display: flex; align-items: center; justify-content: center; margin: var(--sp-24) 0; }
+.loading .ld-art .ld-card { width: 92px; height: 58px; border-radius: 10px; background: linear-gradient(135deg, var(--primary-brand), var(--primary-normal)); box-shadow: -14px -10px 0 0 color-mix(in srgb, var(--primary-brand) 25%, #fff); position: relative; animation: ldBob 1.2s ease-in-out infinite alternate; }
+.loading .ld-art .ld-card::after { content: ""; position: absolute; left: 14px; top: 20px; width: 16px; height: 12px; border-radius: 3px; background: #E8E8E8; }
+@keyframes ldBob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+.loading .ld-title { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-bold); color: var(--label-strong); text-align: center; }
+.loading .ld-title .ai { color: var(--primary-normal); }
+.loading .ld-sub { text-align: center; color: var(--label-neutral); margin-top: var(--sp-8); }
+.loading .ld-bar { display: flex; align-items: center; gap: var(--sp-12); width: 100%; margin: var(--sp-32) 0 var(--sp-24); }
+.loading .ld-track { flex: 1; height: 12px; border-radius: 6px; background: var(--fill-normal, #EEE); overflow: hidden; }
+.loading .ld-fill { display: block; height: 100%; width: 0; background: var(--primary-brand); border-radius: 6px; transition: width .7s ease-out; }
+.loading .ld-pct { min-width: 44px; text-align: right; font-weight: var(--fw-bold); color: var(--primary-normal); font-variant-numeric: tabular-nums; }
+.loading .ld-steps { width: 100%; display: flex; flex-direction: column; gap: var(--sp-16); }
+.loading .ld-step { display: flex; align-items: center; gap: var(--sp-12); color: var(--label-alternative); }
+.loading .ld-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line-normal, #DDD); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.loading .ld-step.now { color: var(--primary-normal); font-weight: var(--fw-bold); }
+.loading .ld-step.now .ld-dot { border-color: var(--primary-brand); border-right-color: transparent; animation: ldSpin .8s linear infinite; }
+.loading .ld-step.done { color: var(--label-strong); }
+.loading .ld-step.done .ld-dot { background: var(--primary-brand); border-color: var(--primary-brand); color: #fff; }
+.loading .ld-step.done .ld-dot svg { width: 14px; height: 14px; }
+@keyframes ldSpin { to { transform: rotate(360deg); } }
+.loading .ld-foot { margin-top: auto; width: 100%; text-align: center; padding: var(--sp-16); border-radius: var(--radius-card); background: var(--analysis-background); color: var(--label-neutral); }
+@media (prefers-reduced-motion: reduce) { .loading .ld-card, .loading .ld-step.now .ld-dot { animation: none; } .loading .ld-fill { transition: none; } }
 .next-box { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-8); flex-wrap: wrap; }
 </style>
 </head>
@@ -402,6 +467,7 @@ nav.tabs button.off { opacity: .6; }
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="sheet-bg" id="sheetBg"></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="loading" id="loading" role="status" aria-live="polite"></div>
 </div>
 
 <script src="rules/cards.js"></script>
@@ -443,6 +509,7 @@ nav.tabs button.off { opacity: .6; }
     income_max: 100000000,
     income_step: 1000000,
     toast_ms: 2400,
+    loading_step_ms: 750,     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 (12-14 피드백, 보여주기용. 계산은 이미 끝나 있음)
     start: { p1: "home", p2: "rec", p3: "home" }, // 고객별 시작 화면 (step5_plan 1장)
     rec_cat_top: 3            // S2-3 업종별 예상 혜택 기본으로 보이는 업종 수 (S2-f)
   };
@@ -813,15 +880,48 @@ nav.tabs button.off { opacity: .6; }
   }
 
   // ---------------------------------------------------------------- 상품 탭 → 카드 → 내 소비에 맞는 카드
+  // 상품 첫 화면 (12-14 피드백 우선순위 하): 실제 앱 상품 탭 타일 모양. 카드 타일만 눌리고 나머지는 준비 중
   function renderProduct() {
+    function ic(color) { return '<span class="pt-ic" style="background:' + color + '"></span>'; }
     var out = '<div class="t-title page-title">' + esc(t("product.title")) + "</div>";
-    out += '<div class="hub-card"><div class="hub-head"><span class="t-body b">' + esc(t("product.card_section")) + "</span></div>" +
-      '<button class="li" data-goto="rec"><span class="li-main"><span class="t-body b c-primary">' + esc(t("product.match")) + '</span><span class="t-caption">' + esc(t("product.match_sub")) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>" +
-      '<button class="li" data-goto="cards"><span class="li-main"><span class="t-body">' + esc(t("product.browse")) + '</span></span><span class="chev">' + ICON.chevron + "</span></button></div>";
-    out += '<div class="hub-card off">' + ["product.deposit", "product.loan", "product.fund", "product.insurance"].map(function (k) {
-      return '<button class="li" data-off="1"><span class="li-main"><span class="t-body">' + esc(t(k)) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>";
-    }).join("") + "</div>";
+    out += '<div class="ptiles"><div class="pt-line">' +
+      '<div class="ptile pt-stack off">' +
+        '<div class="pt-row" data-off="1">' + ic("#5ED3B5") + esc(t("product.t_deposit")) + "</div>" +
+        '<div class="pt-row" data-off="1">' + ic("#FF9B6B") + esc(t("product.t_savings")) + "</div>" +
+        '<div class="pt-row" data-off="1">' + ic("#6FB6FF") + esc(t("product.t_fx")) + "</div></div>" +
+      '<div class="pt-col"><div class="ptile pair"><button class="pt-half" data-off="1">' + ic("#F5C451") + esc(t("product.t_loan")) + '</button><button class="pt-half on" data-goto="cards">' + '<span class="pt-ic card"></span>' + esc(t("product.t_card")) + "</button></div>" +
+        '<div class="pt-line"><button class="ptile off" data-off="1">' + ic("#FF7A7A") + esc(t("product.t_invest")) + '</button><button class="ptile off" data-off="1">' + ic("#8FA8FF") + esc(t("product.t_biz")) + "</button></div></div></div>" +
+      '<div class="pt-line"><button class="ptile off" data-off="1">' + ic("#FFD86B") + esc(t("product.t_insurance")) + "</button>" +
+      '<button class="ptile off" data-off="1">' + ic("#FFC2A8") + esc(t("product.t_kids")) + "</button>" +
+      '<button class="ptile off" data-off="1">' + ic("#6ED48B") + esc(t("product.t_group")) + "</button></div></div>";
     return { html: out };
+  }
+  // "내게 맞는 혜택 찾기" 로딩 화면 (12-14 피드백 우선순위 중): 계산은 엔진이 이미 끝냈고, 단계를 차례로 보여주기만 한다
+  var loadingTimer = null;
+  function startLoading(done) {
+    var el = document.getElementById("loading");
+    var steps = ["loading.step1", "loading.step2", "loading.step3", "loading.step4"];
+    el.innerHTML = '<div class="ld-brand">' + esc(t("app.brand")) + '</div><div class="ld-art"><span class="ld-card"></span></div>' +
+      '<div class="ld-title"><span class="ai">' + esc(t("loading.title_ai")) + "</span>" + esc(t("loading.title_rest")) + '</div><div class="ld-sub t-body">' + esc(t("loading.sub")) + "</div>" +
+      '<div class="ld-bar"><span class="ld-track"><span class="ld-fill" id="ldFill"></span></span><span class="ld-pct" id="ldPct">0%</span></div>' +
+      '<div class="ld-steps">' + steps.map(function (k, i) { return '<div class="ld-step" id="ldStep' + i + '"><span class="ld-dot"></span><span>' + esc(t(k)) + "</span></div>"; }).join("") + "</div>" +
+      '<div class="ld-foot t-body">' + esc(t("loading.foot")) + "</div>";
+    el.className = "loading open";
+    var i = 0, n = steps.length;
+    function tick() {
+      for (var k = 0; k < n; k++) {
+        var st = document.getElementById("ldStep" + k);
+        st.className = "ld-step" + (k < i ? " done" : k === i ? " now" : "");
+        st.querySelector(".ld-dot").innerHTML = k < i ? ICON.check : "";
+      }
+      var p = Math.round((i / n) * 100); // 막대 폭: 지난 단계 수 비율 (표시용)
+      document.getElementById("ldFill").style.width = p + "%";
+      document.getElementById("ldPct").textContent = p + "%";
+      if (i >= n) { loadingTimer = setTimeout(function () { el.className = "loading"; done(); }, DEMO.loading_step_ms / 2); return; }
+      i += 1;
+      loadingTimer = setTimeout(tick, DEMO.loading_step_ms);
+    }
+    tick();
   }
   var toastTimer = null;
   function showToast(text) {
@@ -1205,7 +1305,15 @@ nav.tabs button.off { opacity: .6; }
     var kind = state.cards.kind;
     var all = ((window.CARD_RULES || {}).cards || []);
     var list = all.filter(function (r) { return kind === "premium" ? !!((FACES.cards || {})[r.product_code] || {}).premium : r.type === kind; });
-    var out = '<div class="cat-tabs">' + [["credit", "cards.tab_credit"], ["check", "cards.tab_check"], ["premium", "cards.tab_premium"]].map(function (x) {
+    var ev = (FACES.event || null);
+    var evRule = ev ? ruleOf(ev) : null;
+    var out = "";
+    if (evRule) {
+      out += '<button class="ev-card" data-s2="' + esc(ev) + '" data-from="cards"><div class="ev-name">' + esc(evRule.name) + '</div><div class="ev-head">' + esc(t("cards.event_head")) + "</div>" +
+        '<div class="ev-face">' + cardFace(ev, evRule.type, "md") + '</div><div class="ev-tags">' + esc(cardTagline(ev)) + "</div></button>";
+    }
+    out += '<button class="find-btn" data-find="1">' + ICON.search + esc(t("cards.find")) + '<span class="chev">' + ICON.chevron + "</span></button>";
+    out += '<div class="cat-tabs">' + [["credit", "cards.tab_credit"], ["check", "cards.tab_check"], ["premium", "cards.tab_premium"]].map(function (x) {
       return '<button data-ckind="' + x[0] + '" class="' + (kind === x[0] ? "on" : "") + '">' + esc(t(x[1])) + "</button>";
     }).join("") + "</div>";
     out += '<div class="t-caption" style="margin-bottom:var(--sp-8)">' + esc(t("cards.count", { count: list.length })) + "</div>";
@@ -1317,6 +1425,7 @@ nav.tabs button.off { opacity: .6; }
   ];
   function rateText(v) { return (Math.round(v * 1000) / 10) + "%"; }
   function renderTax() {
+    if (state.s3.view === "consent") return renderConsent();
     if (state.s3.view === "scenario") return renderS32();
     return renderS31();
   }
@@ -1399,8 +1508,49 @@ nav.tabs button.off { opacity: .6; }
           (rate !== undefined ? ' <span class="chip-rate">' + esc(t("s3_1.rate_chip", { rate: rateText(rate) })) + "</span>" : "") + '</span><span class="r">' + esc(man(r.usage[m.key])) + "</span></div>";
       }).join("") + "</div>";
     // 12-14 피드백: 판단 보류 줄·"이 계산의 범위"는 본문에서 빼고 계산 기준 시트(openTaxBasis) 맨 아래로
+    // 월별 카드 사용금액 (12-14 피드백, 실제 앱 구조): 평균 한 줄 + 접힌 월별 목록. 값은 엔진 monthly_usage·monthly_avg 그대로
+    var mu = r.monthly_usage || [];
+    if (mu.length) {
+      out += '<div class="panel"><details class="caps-fold"><summary><span class="li-main"><span class="t-body b">' + esc(t("s3_1.monthly_title")) + '</span><span class="t-caption">' +
+        esc(t("s3_1.monthly_avg", { amount: man(r.monthly_avg || 0) })) + '</span></span><span class="chev down">' + ICON.chevron + "</span></summary>" +
+        mu.map(function (x) {
+          return '<div class="kv"><span>' + esc(t(x.partial ? "s3_1.monthly_month_partial" : "s3_1.monthly_month", { month: Number(x.month.slice(5)), day: Number(DEMO.asof.slice(8, 10)) })) + '</span><span class="r">' + esc(man(x.amount)) + "</span></div>";
+        }).join("") + "</details></div>";
+    }
     out += '<div class="footnote t-caption"><span>' + esc(t("s3_1.one_line", { year: r.year || "" })) + '</span><button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button></div>";
     return { html: out, title: t("s3_1.app_title"), keepTabs: true, foot: true };
+  }
+
+  // 연말정산 정보 제공 동의 (12-14 피드백 우선순위 하, 화면만): 실제로 불러오지 않는다. 불러오기 → S3-1, 직접 입력 → S3-2 총급여
+  var CS_ICON = {
+    bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20h17"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/></svg>',
+    coin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg>',
+    id: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13.5h4"/></svg>'
+  };
+  var CONSENT = [
+    { id: "nts", icon: "bank", req: true, name: "consent.nts", sub: "consent.nts_sub" },
+    { id: "nhis", icon: "heart", name: "consent.nhis", sub: "consent.nhis_sub" },
+    { id: "nps", icon: "coin", name: "consent.nps", sub: "consent.nps_sub" },
+    { id: "mois", icon: "id", name: "consent.mois", sub: "consent.mois_sub" }
+  ];
+  function renderConsent() {
+    var on = state.s3.consent || {};
+    var all = CONSENT.every(function (x) { return on[x.id]; });
+    function box(v) { return '<span class="cs-box' + (v ? " on" : "") + '">' + (v ? ICON.check : "") + "</span>"; }
+    function row(x) {
+      return '<button class="cs-row" data-consent="' + x.id + '">' + box(on[x.id]) + '<span class="cs-ic">' + CS_ICON[x.icon] + '</span><span class="li-main"><span class="t-body b">' +
+        (x.req ? '<span class="cs-req">' + esc(t("consent.required")) + "</span> " : "") + esc(t(x.name)) + '</span><span class="t-caption">' + esc(t(x.sub)) + "</span></span></button>";
+    }
+    var out = '<div class="cs-head"><p class="h"><span class="em">' + esc(t("consent.head_em")) + "</span>" + esc(t("consent.head_1")) + '</p><p class="h">' + esc(t("consent.head_2")) + '</p><div class="t-caption" style="margin-top:var(--sp-8)">' + esc(t("consent.sub")) + "</div></div>";
+    out += '<button class="cs-all" data-consent="all">' + box(all) + esc(t("consent.all")) + "</button>";
+    out += '<div class="panel flush" style="margin-top:var(--sp-12)">' + row(CONSENT[0]) + "</div>";
+    out += '<div class="section-title"><span class="t-body b">' + esc(t("consent.optional_title")) + ' <span class="t-caption">' + esc(t("consent.optional")) + "</span></span></div>";
+    out += '<div class="panel flush">' + CONSENT.slice(1).map(row).join("") + "</div>";
+    out += '<div class="cs-note t-caption">' + ICON.info + "<span>" + esc(t("consent.note")) + "</span></div>";
+    out += '<div class="t-caption" style="margin-top:var(--sp-16)">' + esc(t("consent.optional_ok")) + "</div>";
+    var cta = '<button class="btn-primary" data-s3load="1"' + (on.nts ? "" : " disabled") + ">" + esc(t("consent.load")) + '</button><button class="link-under" data-s3="scenario">' + esc(t("consent.manual")) + "</button>";
+    return { html: out, title: t("consent.app_title"), cta: cta };
   }
 
   // S3-2 남은 12월 시나리오: 결론 + 2열 막대 + 총급여 슬라이더(N4, 입력만 넘김)
@@ -1541,7 +1691,11 @@ nav.tabs button.off { opacity: .6; }
       if (state.s2.view === "detail" && (state.s2.from === "tax" || state.s2.from === "spend" || state.s2.from === "cards")) { state.tab = state.s2.from; state.s2.view = "list"; state.s2.from = null; } // 연말정산·소비 분석 추천 카드에서 들어온 경우
       else if (state.s2.view === "detail") state.s2.view = "list"; else state.tab = "product";
     }
-    else if (state.tab === "tax") { if (state.s3.view !== "main") state.s3.view = "main"; else state.tab = "home"; }
+    else if (state.tab === "tax") {
+      if (state.s3.view === "consent") state.tab = "home";
+      else if (state.s3.view === "scenario" && !state.s3.consented) state.s3.view = "consent";
+      else if (state.s3.view !== "main") state.s3.view = "main"; else state.tab = "home";
+    }
     else if (state.tab === "spend") state.tab = "home";
     else if (state.tab === "cards") state.tab = state.cardsFrom || "product";
     else if (state.tab === "my") {
@@ -1566,6 +1720,7 @@ nav.tabs button.off { opacity: .6; }
     if (d.alert !== undefined) return goAlert(d.alert);
     if (d.menu) { state.menu = !menuWasOpen; return renderMenu(); }
     if (d.off) return showToast(t("app.disabled"));
+    if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
     // S1-3 입력: 화면 다시 그리지 않고 입력칸만 바꿈
     if (d.add !== undefined) {
       var inp = document.getElementById("f_amount");
@@ -1581,11 +1736,18 @@ nav.tabs button.off { opacity: .6; }
     var scrollTop = false;
     if (d.pid) { state.pid = d.pid; resetPersona(); state.tab = DEMO.start[d.pid] || "home"; scrollTop = true; }
     else if (d.tab) { state.tab = d.tab; state.s1.view = "list"; state.s2.view = "list"; state.s3.view = "main"; scrollTop = true; }
+    else if (d.goto === "tax" && !state.s3.consented) { state.tab = "tax"; state.s3.view = "consent"; state.nav = "push"; scrollTop = true; }
     else if (d.goto) { if (d.goto === "cards") state.cardsFrom = state.tab === "cards" ? state.cardsFrom : state.tab; state.tab = d.goto === "rec_all" ? "rec" : d.goto; state.s1.view = "list"; state.s2.view = "list"; state.s2.all = d.goto === "rec_all"; state.s3.view = "main"; state.nav = "push"; scrollTop = true; }
     else if (d.more === "all") { state.s2.all = !state.s2.all; }
     else if (d.more === "cat") { state.s2.moreCat = !state.s2.moreCat; }
     else if (d.back) { readForm(); goBack(); scrollTop = true; }
     else if (d.ckind) { state.cards.kind = d.ckind; }
+    else if (d.consent) {
+      var cs = state.s3.consent = state.s3.consent || {};
+      if (d.consent === "all") { var allOn = CONSENT.every(function (x) { return cs[x.id]; }); CONSENT.forEach(function (x) { cs[x.id] = !allOn; }); }
+      else cs[d.consent] = !cs[d.consent];
+    }
+    else if (d.s3load) { state.s3.consented = true; state.s3.view = "main"; state.nav = "push"; scrollTop = true; }
     else if (d.s2) { if (d.from === "tax" || d.from === "spend" || d.from === "cards") { state.tab = "rec"; state.s2.from = d.from; } state.s2.view = "detail"; state.s2.code = d.s2; state.s2.moreCat = false; state.nav = "push"; scrollTop = true; }
     else if (d.s3income === "reset") { state.s3.income = null; }
     else if (d.s3) { state.s3.view = d.s3; state.nav = "push"; scrollTop = true; }
@@ -1619,6 +1781,7 @@ nav.tabs button.off { opacity: .6; }
   if (q.card) state.s1.card_id = q.card;
   if (q.s2) { state.tab = "rec"; state.s2.view = "detail"; state.s2.code = q.s2; }
   if (q.s3) { state.tab = "tax"; state.s3.view = q.s3; }
+  if (q.tab === "tax" && !q.s3) state.s3.consented = true; // 주소로 바로 연말정산 결과를 열 때(캡처용)는 동의 화면을 건너뜀
   render();
 })();
 </script>
