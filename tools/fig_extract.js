@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const { makeSpec } = require('./fig_spec');
+const { buildComponents } = require('./fig_components');
 
 const ROOT = path.dirname(__dirname);
 const OUT = path.join(ROOT, 'assets', 'figma');
@@ -352,7 +353,7 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
   // 화면 세분화 (블록 그림 + 화면 구성표)
   const specDirs = new Map();
   if (specs.length) {
-    const screenSpec = makeSpec(doc, { safe, pngRead, pngWrite, flatten, textOf });
+    const { screenSpec } = makeSpec(doc, { safe, pngRead, pngWrite, flatten, textOf });
     for (const sp of specs) { const r = screenSpec(sp.c, sp.png, sp.out, sp.rel, flows.filter(f => f.screen === sp.c.name)); specDirs.set(sp.c.id, { rel: sp.rel, n: r.blocks }); }
   }
 
@@ -497,10 +498,18 @@ function main() {
     if (!page) { console.error('페이지 없음:', cfg.name); continue; }
     res.push(doPage(doc, page, cfg, get, pngDir, meta));
   }
+  // 부품 목록 (변형별 그림·구성표·쓰는 화면)
+  const spec = makeSpec(doc, { safe, pngRead, pngWrite, flatten, textOf });
+  const comp = buildComponents(doc, pages, { safe, pngRead, pngWrite, flatten, textOf, describeInter: describe, spec }, {
+    out: path.join(OUT, 'components'), areaDir: path.join(ROOT, 'docs', 'design_system', 'figma', 'components'), pngDirs: pngDir ? pngDir.split(',') : [],
+    usePages: [{ name: 'Screens v2', label: 'Screens v2' }, { name: 'Screens – Prototype', label: 'Prototype(12-08)' }] });
+  console.log('부품', comp);
   const log = ['# .fig에서 뽑은 기록', '', `- 파일: ${path.basename(fig)} (피그마 이름 "${metaJson.file_name || ''}")`, `- 뽑은 날: ${meta.date}`, `- 페이지 ${pages.length}개 중 아래만 뽑음`, '',
+    `- 부품 ${comp.groups}개(아이콘 ${comp.icons}) · 변형 그림 ${comp.cropped}장 → components/`, '',
     '| 폴더 | 섹션 | 화면 | 연결 | 원본 그림 | 펜슬 획 |', '|---|---|---|---|---|---|', ...res.map(r => `| ${r.folder} | ${r.sections} | ${r.screens} | ${r.flows} | ${r.images} | ${r.pencil} |`), ''];
   if (meta.png.length) log.push('## 잘라 넣은 PNG', '', ...meta.png.map(s => `- ${s}`), '');
   fs.writeFileSync(path.join(OUT, 'extract_log.md'), log.join('\n'));
   console.log(res);
 }
-main();
+if (require.main === module) main();
+module.exports = { unzip, decodeKiwi, buildDoc, flatten, describe, pngRead, pngWrite, safe, textOf };

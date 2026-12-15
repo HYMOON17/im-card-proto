@@ -55,6 +55,7 @@
 | [screens_prototype_1208/](screens_prototype_1208/README.md) | Screens – Prototype (12.08 버전) |
 | [video_page1/](video_page1/README.md) | 힉스필드 영상 page1 |
 | [updates/](updates/README.md) | Updates |
+| [components/](components/README.md) | 부품 68개: 변형별 그림(2배)·구성표·속성·부품 안 움직임(카드 뒤집기, AI 분석 로딩 반복 등)·쓰는 화면 (12-15 2단계) |
 | [images/](images/) | 원본 그림 (페이지별) |
 
 뽑은 기록: [extract_log.md](extract_log.md). 어느 자료가 구버전인지는 나중에 `status.md`로 정한다.

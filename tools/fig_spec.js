@@ -98,7 +98,8 @@ function makeSpec(doc, helpers) {
   }
 
   // 화면 하나: 블록 그림 + README
-  return function screenSpec(screen, screenPng, outDir, relFromSection, flowsOut) {
+  const api = { describe, tree, componentOf };
+  api.screenSpec = function screenSpec(screen, screenPng, outDir, relFromSection, flowsOut) {
     const sp = doc.pos(screen);
     fs.mkdirSync(outDir, { recursive: true });
     const img = screenPng && fs.existsSync(screenPng) ? pngRead(fs.readFileSync(screenPng)) : null;
@@ -133,6 +134,7 @@ function makeSpec(doc, helpers) {
     fs.writeFileSync(path.join(outDir, 'README.md'), L.join('\n'));
     return { blocks: blocks.length, dir: relFromSection };
   };
+  return api;
 }
 
 module.exports = { makeSpec };
