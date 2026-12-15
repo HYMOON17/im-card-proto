@@ -68,7 +68,7 @@ const url = "file://" + file;
     if (demo) errs.push("시연·가정 표시 [" + label + "]: " + demo.join(","));
   };
   // 시연 고객 메뉴는 홈·상품 머리에만 있다: 하단 탭이 보이면 홈으로
-  const toHub = async () => { if (await pg.isVisible('nav.tabs button[data-tab="home"]')) await click('nav.tabs button[data-tab="home"]'); };
+  const toHub = async () => { if (await pg.isVisible('nav.tabs button[data-tab="home"]')) await click('nav.tabs button[data-tab="home"]'); else if (await pg.$('.appbar button[data-tab="home"]')) await click('.appbar button[data-tab="home"]'); }; // 상단 바 홈 아이콘도 (12-16)
   // 12-14 피드백: "내게 맞는 혜택 찾기" 로딩 화면이 닫힐 때까지, 연말정산 첫 진입 정보 제공 동의(필수만 체크 → 불러오기)
   const waitLoading = async () => {
     if (!(await pg.isVisible("#loading.open"))) { errs.push("로딩 화면이 안 뜸"); return; }
@@ -89,12 +89,15 @@ const url = "file://" + file;
     await click('#menu button[data-pid="' + pid + '"]');
     for (const [tab, route] of [["home", ['button[data-tab="home"]']], ["product", ['button[data-tab="product"]']],
       ["my", ['button[data-tab="home"]', 'button[data-goto="my"]']], ["rec", ['button[data-tab="product"]', 'button[data-goto="cards"]', 'button[data-find]', "wait"]],
-      ["tax", ['button[data-tab="home"]', 'button[data-goto="tax"]', "consent"]], ["spend", ['button[data-tab="home"]', 'button[data-goto="spend"]']]]) {
+      ["tax", ['button[data-tab="home"]', 'button[data-goto="tax"]', "consent"]]]) { // 소비 분석(spend)은 피그마 H0 홈에 진입점이 없어 뺌 (12-16)
+      let skip = false;
       for (const sel of route) {
+        if (sel === 'button[data-goto="my"]' && !(await pg.$(sel))) { skip = true; break; } // 보유 iM 카드가 없으면 홈에 실적 카드가 없음 (피그마 H0)
         if (sel === "wait") { await waitLoading(); continue; }
         if (sel === "consent") { await acceptConsent(); continue; }
         await click(sel);
       }
+      if (skip) continue;
       await check(pid + "/" + tab);
       if (tab === "home" || tab === "product") continue;
       const info = await pg.$("#main button[data-basis]");
@@ -114,6 +117,7 @@ const url = "file://" + file;
   if (!(await pg.isVisible("#toast.show"))) errs.push("비활성 메뉴 토스트 없음");
   // 김실적: 홈 → A 체크(충족) 상세 → 다른 카드 안내의 결제 전 비교(숨은 화면) → 옮기기
   await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p1"]'); await click('button[data-tab="home"]');
+  await click('button[data-goto="my"]');
   await click('button[data-detail="C001"]');
   await check("S1-2 A 체크");
   await click('#main button[data-go="compare"]');
@@ -159,17 +163,19 @@ const url = "file://" + file;
     if (expectTab) {
       if (!al) { errs.push(pid + " 알림이 있어야 함"); await closeSheet(); continue; }
       await al.click(); clicks++; await pg.waitForTimeout(300);
-      if (expectTab === "my" && !(await pg.$("details.caps-fold"))) errs.push("p1 알림 → S1-2(혜택 영역별 한도 접힘)로 가야 함");
-      if (expectTab === "my") { await click("details.caps-fold summary"); await check("S1-2 한도 펼침"); }
+      if (expectTab === "my" && !(await pg.$('button[data-sheet="caps"]'))) errs.push("p1 알림 → C2(혜택 영역별 한도 줄)로 가야 함");
+      if (expectTab === "my") { await click('button[data-sheet="caps"]'); await check("C2 한도 시트"); await closeSheet(); await click('button[data-sheet="perfex"]'); await check("C2 빠진 결제 시트"); await closeSheet(); }
       if (expectTab === "tax" && !(await pg.$('button[data-sheet="taxbasis"]'))) errs.push("p3 알림 → 연말정산으로 가야 함");
       await check(pid + " 알림 → 화면");
     } else {
       if (al) errs.push(pid + " 알림이 없어야 함");
       await closeSheet();
     }
+    // 피그마 H0 홈: 추천 배너 대신 실적 진입 카드·연말정산 배너 (12-16)
     await toHub(); await click('button[data-tab="home"]');
-    if (await pg.$('#main button.home-banner')) { await click('#main button.home-banner'); await check(pid + " 홈 추천 배너 → 추천"); }
-    else errs.push(pid + " 홈 추천 배너 없음");
+    if (await pg.$('#main button.h0-entry')) { await click('#main button.h0-entry'); await check(pid + " 홈 실적 카드 → 실적"); } else if (pid !== "p2") errs.push(pid + " 홈 실적 카드 없음");
+    await toHub(); await click('button[data-tab="home"]');
+    await click('#main button.h0-tax'); await check(pid + " 홈 연말정산 배너");
   }
   await pg.close();
 

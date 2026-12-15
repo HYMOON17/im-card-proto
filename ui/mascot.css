@@ -1,0 +1,28 @@
+/* 피그마 C2 카드 실적 상세 (12-16) */
+.bg-pre { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #D3E4FF; }
+.bgauge.an .bg-fill { background: var(--analysis-normal); z-index: 1; }
+.bgauge.an .bg-fc { background: var(--analysis-normal); }
+.c2-sum { padding-bottom: var(--sp-24); }
+.c2-sum .bgauge { margin-top: var(--sp-16); }
+.c2-legend { margin-top: var(--sp-12); font-size: 15px; color: var(--label-alternative); }
+.c2-kv { margin-top: var(--sp-24); }
+.c2-kv .kv, .kv.sh { border-bottom: 0; padding: 14px 0; font-size: 16px; color: var(--label-normal); }
+.c2-kv .kv.strong { font-size: 18px; font-weight: var(--fw-bold); color: var(--label-strong); border-bottom: 2px solid var(--label-strong); padding-bottom: 16px; margin-bottom: 4px; }
+.c2-kv .r.c-tone { color: var(--analysis-normal); }
+.tip { display: flex; gap: 12px; align-items: flex-start; margin-top: var(--sp-16); }
+.tip-face { flex: 0 0 44px; height: 44px; border-radius: 50%; background: #EEF4E8 url("../assets/ui/andy.png") center / cover no-repeat; }
+.tip-bubble { flex: 1; background: #DFF2EC; border-radius: 16px; padding: 14px 16px; }
+.tip-name { font-size: 13px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--analysis-normal); }
+.tip-msg { font-size: 15px; line-height: 1.5; color: var(--label-normal); margin-top: 2px; }
+.c2-rows { margin: 0 calc(-1 * var(--screen-pad)); border-top: var(--section-gap) solid var(--background-section-gap); }
+.c2-row { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 20px var(--screen-pad); border: 0; border-bottom: 1px solid var(--line-normal-neutral); background: none; font-family: inherit; font-size: 17px; color: var(--label-strong); text-align: left; cursor: pointer; }
+.c2-row .chev { color: var(--label-alternative); }
+.c2-link { display: flex; width: 100%; justify-content: space-between; align-items: center; margin: var(--sp-24) 0 var(--sp-8); padding: 18px 20px; border: 0; border-radius: 12px; background: var(--background-normal-alternative); font-family: inherit; font-size: 16px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; }
+.sheet-sub { font-size: 15px; line-height: 1.5; color: var(--label-alternative); margin: 4px 0 8px; }
+.kv.total-tone { border-top: 1px solid var(--line-normal-neutral); margin-top: 8px; padding-top: 18px; font-weight: var(--fw-bold); color: var(--label-strong); font-size: 17px; }
+.kv.total-tone .r { color: var(--primary-normal); }
+.sheet-note { font-size: 13px; color: var(--label-assistive, #A5A9AB); margin-top: var(--sp-16); }
+.sheet-btn { width: 100%; margin-top: var(--sp-16); }
+.caps-list { margin-top: var(--sp-8); }
+.kv.sh > span:first-child { color: var(--label-neutral); }
+.kv.sh.total-tone > span:first-child { color: var(--label-strong); }
