@@ -113,7 +113,7 @@ const url = "file://" + file;
     }
   }
   // 비활성 메뉴: 토스트만
-  await click('nav.tabs button[data-off]');
+  await toHub(); await click('nav.tabs button[data-off]'); // 연말정산 심플 화면은 하단 탭이 없음 (12-16)
   if (!(await pg.isVisible("#toast.show"))) errs.push("비활성 메뉴 토스트 없음");
   // 김실적: 홈 → A 체크(충족) 상세 → 다른 카드 안내의 결제 전 비교(숨은 화면) → 옮기기
   await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p1"]'); await click('button[data-tab="home"]');

@@ -132,3 +132,31 @@
 .fb-name { position: absolute; left: 10%; bottom: 8%; font-size: 11px; color: rgba(255,255,255,.75); }
 @keyframes cardSpin { from { transform: rotateY(-360deg) rotateX(12deg); } to { transform: rotateY(0deg) rotateX(0deg); } }
 @media (prefers-reduced-motion: reduce) { .flip3d .flip-in { animation: none; transition: none; } }
+/* 피그마 B2-s·B3-s 연말정산 심플 (12-16) */
+.b3s-kicker { font-size: 14px; color: var(--label-assistive); margin-top: 12px; }
+.b3s-head p { margin: 0; font-size: 24px; line-height: 1.45; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b3s-head { margin-top: 8px; }
+.b3s-head .em { color: var(--primary-normal); }
+.b3s-stage { margin-top: 24px; background: #EEF1F2; border-radius: 20px; padding: 20px; }
+.b3s-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--label-alternative); }
+.b3s-badge { padding: 5px 10px; border-radius: 999px; background: #DFF2EC; color: var(--primary-normal); font-weight: var(--fw-bold); font-size: 13px; }
+.b3s-bar { display: flex; gap: 4px; margin-top: 16px; }
+.b3s-bar .seg { flex: 1; height: 8px; border-radius: 4px; background: #F4F6F6; position: relative; }
+.b3s-bar .seg.done { background: #A6DDD0; }
+.b3s-bar .seg.now { background: linear-gradient(90deg, var(--primary-normal) 0 10px, transparent 10px); }
+.b3s-bar .seg.now::before { content: ""; position: absolute; left: 0; top: 0; width: 10px; height: 8px; border-radius: 4px; background: var(--primary-normal); }
+.b3s-labels { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--label-assistive); }
+.b3s-labels .on { color: var(--primary-normal); font-weight: var(--fw-bold); }
+.b3s-k { margin-top: 18px; font-size: 14px; color: var(--label-alternative); }
+.b3s-v { font-size: 20px; font-weight: var(--fw-bold); color: var(--label-strong); margin-top: 2px; }
+.b3s-note { margin-top: 12px; font-size: 14px; color: var(--label-alternative); }
+.b3s-rec { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 12px; padding: 18px 20px; border: 0; border-radius: 20px; background: #DFF2EC; text-align: left; font-family: inherit; cursor: pointer; }
+.b3s-rec.tipish { cursor: default; }
+.b3s-rec .tip-face { flex-basis: 44px; }
+.b3s-rec-1, .b3s-rec-3 { display: block; font-size: 13px; color: var(--label-alternative); }
+.b3s-rec-2 { display: block; font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); margin: 2px 0; }
+.b3s-rec-2 .em { color: var(--primary-normal); }
+.b3s-rec .chev { color: var(--label-strong); }
+.b3s-row { display: flex; align-items: center; width: 100%; gap: 8px; margin-top: 16px; padding: 16px 0; border: 0; background: none; font-family: inherit; font-size: 16px; color: var(--label-strong); cursor: pointer; text-align: left; }
+.b3s-row > span:first-child { flex: 1; }
+.b3s-row .b { font-size: 17px; font-weight: var(--fw-bold); }

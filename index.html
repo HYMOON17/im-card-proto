@@ -291,9 +291,9 @@ nav.tabs button.on { color: var(--label-strong); font-weight: var(--fw-bold); }
 .product-hero .face { margin-top: var(--sp-24); }
 
 /* Bottom Sheet (피그마 19:227) */
-.sheet-bg { position: absolute; inset: 0; background: var(--material-dimmer); opacity: 0; pointer-events: none; transition: opacity var(--t-mid) ease-out; z-index: 30; }
+.sheet-bg { position: absolute; inset: 0; background: var(--material-dimmer); opacity: 0; pointer-events: none; transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1); z-index: 30; }
 .sheet-bg.open { opacity: 1; pointer-events: auto; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 80%; overflow-y: auto; background: var(--background-elevated-normal); border-radius: var(--radius-card) var(--radius-card) 0 0; padding: var(--sp-12) var(--screen-pad) var(--sp-32); z-index: 31; transform: translateY(100%); transition: transform var(--t-mid) ease-out; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 80%; overflow-y: auto; background: var(--background-elevated-normal); border-radius: var(--radius-card) var(--radius-card) 0 0; padding: var(--sp-12) var(--screen-pad) var(--sp-32); z-index: 31; transform: translateY(100%); transition: transform 300ms cubic-bezier(0.2, 0, 0, 1); /* UI팀 12-16: Move in ↑, Gentle(0.2,0,0,1), 300ms */ }
 .sheet.open { transform: translateY(0); }
 .sheet-handle { width: 36px; height: 4px; border-radius: var(--radius-chip); background: var(--fill-strong); margin: 0 auto var(--sp-16); }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-8); }
@@ -1563,7 +1563,8 @@ nav.tabs button.off { opacity: .6; }
   function renderTax() {
     if (state.s3.view === "consent") return renderConsent();
     if (state.s3.view === "scenario") return renderS32();
-    return renderS31();
+    if (state.s3.view === "detail") return renderS31();
+    return renderS3Simple();
   }
   function taxOpts() { return state.s3.income === null ? undefined : { annual_income: state.s3.income }; }
   function taxNow() { return call("calcYearEndTax", [customer(state.pid), ctx(), taxOpts()], "tax") || {}; }
@@ -1614,6 +1615,53 @@ nav.tabs button.off { opacity: .6; }
     out += "</div>";
     out += '<div class="t-caption" style="margin-top:var(--sp-8)">' + esc(t("s3_1.next_note")) + "</div>";
     return out;
+  }
+
+  // 피그마 B2-s·B3-s 연말정산 심플 (12-16, UI팀 답 2: 심플 → 자세한 화면 순서). 값은 엔진 calcYearEndTax·taxScenarios 그대로
+  function renderS3Simple() {
+    var r = taxNow(), yr = taxYearRules(r) || { rates: {} }, st = r.stage || {};
+    var lim = (r.limits || {}).base_limit || 0;
+    var step = st.code === "base_limit_hit" ? 3 : r.threshold_passed ? 2 : 1;
+    var sc = (scenariosNow().scenarios || []), A = sc[0], B = sc[1], d = B ? B.delta_vs_first : null;
+    var month = Number(DEMO.asof.slice(5, 7));
+    var out = '<div class="b3s-kicker">' + esc(t("s3s.kicker", { date: mdText(DEMO.asof.slice(0, 10)) })) + "</div>";
+    // 헤드라인: 넘은 뒤 + 체크카드가 유리 / 기준금액 전 / 한도
+    var l1, em, rest;
+    if (step === 2 && d > 0) { l1 = t("s3s.over_1", { month: month }); em = t("s3s.over_em"); rest = t("s3s.over_2"); }
+    else if (step === 1) { l1 = t("s3_1.head_before_1"); em = t("s3_1.head_before_em", { amount: man(st.to_threshold) }); rest = t("s3_1.head_before_2"); }
+    else if (step === 3) { l1 = t("s3_1.head_limit_1"); em = t("s3_1.head_limit_em"); rest = ""; }
+    else { l1 = t("s3_1.head_over_1"); em = t("s3_1.head_over_em", { amount: man(st.over_threshold) }); rest = t("s3_1.head_over_2"); }
+    out += '<div class="b3s-head"><p>' + esc(l1) + '</p><p><span class="em">' + esc(em) + "</span>" + esc(rest) + "</p></div>";
+    // 내 연말정산 단계 (3칸 막대 + 배지)
+    var labels = [t("s3s.step1"), t("s3s.step2"), t("s3s.step3", { limit: man(lim) })];
+    out += '<div class="b3s-stage"><div class="b3s-top"><span>' + esc(t("s3s.stage_title")) + '</span><span class="b3s-badge">' + esc(t("s3s.stage_badge", { n: step, label: labels[step - 1] })) + "</span></div>" +
+      '<div class="b3s-bar">' + [1, 2, 3].map(function (k) { return '<span class="seg' + (k < step ? " done" : k === step ? " now" : "") + '"></span>'; }).join("") + "</div>" +
+      '<div class="b3s-labels">' + labels.map(function (x, i) { return '<span class="' + (i + 1 === step ? "on" : "") + '">' + esc(x) + "</span>"; }).join("") + "</div>";
+    if (step === 1) {
+      var f = st.forecast || {}, n = (f.basis_months || []).length;
+      out += '<div class="b3s-k">' + esc(t("s3s.used_label")) + '</div><div class="b3s-v">' + esc(t("s3s.used_value", { used: man(r.usage_eligible), threshold: man(r.threshold) })) + "</div>" +
+        '<div class="b3s-note">' + esc(!f.date ? t("s3_1.forecast_none") : f.within_year ? t("s3_1.forecast_in_year", { months: n, date: mdText(f.date) }) : t("s3s.forecast_hard")) + "</div>";
+    } else {
+      out += '<div class="b3s-k">' + esc(t("s3s.ded_label")) + '</div><div class="b3s-v">' + esc(man((r.deduction || {}).total || 0)) + "</div>" +
+        '<div class="b3s-note">' + esc(t("s3s.rate_note", { check: rateText((yr.rates || {}).check || 0), credit: rateText((yr.rates || {}).credit || 0) })) + "</div>";
+    }
+    out += "</div>";
+    // 추천 블록: 넘은 뒤 = 체크카드로 바꾸면 예상 소득공제 +○ (taxScenarios), 기준금액 전 = 앤디 안내
+    var rec = recResult();
+    var g = (rec.groups || []).filter(function (x) { return x.group_id === "check"; })[0];
+    var x = g && g.best ? (rec.ranking || []).filter(function (k) { return k.product_code === g.best; })[0] : null;
+    if (step === 2 && d > 0 && x) {
+      var base = A && A.usage_added ? (A.usage_added.credit || A.usage_added.check || 0) : 0;
+      out += '<button class="b3s-rec" data-s2="' + esc(x.product_code) + '" data-from="tax">' + cardFace(x.product_code, x.type, "sm") +
+        '<span class="li-main"><span class="b3s-rec-1">' + esc(t(x.held ? "s3s.rec_held" : "s3s.rec_new", { name: x.name })) + '</span><span class="b3s-rec-2">' + esc(t("s3s.rec_ded_1")) + '<span class="em">' + esc(t("s3s.rec_ded_em", { amount: man(d) })) + "</span>" + esc(t("s3s.rec_ded_2")) + "</span>" +
+        '<span class="b3s-rec-3">' + esc(t("s3s.rec_base", { month: month, amount: man(base) })) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>";
+    } else if (step === 1) {
+      out += '<div class="b3s-rec tipish"><span class="tip-face"></span><span class="li-main"><span class="b3s-rec-2">' + esc(t("s3s.before_tip_1")) + '</span><span class="b3s-rec-3">' + esc(t("s3s.before_tip_2")) + "</span></span></div>";
+    }
+    out += '<button class="b3s-row" data-s3="detail"><span>' + esc(t("s3s.usage_row")) + '</span><span class="b">' + esc(man(r.usage_eligible)) + '</span><span class="chev">' + ICON.chevron + "</span></button>";
+    out += '<div class="footnote t-caption"><span>' + esc(t("s3_1.one_line", { year: r.year || "" })) + '</span><button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button></div>";
+    var cta = step === 1 ? '<button class="btn-primary" data-find="1">' + esc(t("s3s.cta_cards")) + "</button>" : '<button class="btn-primary" data-s3="scenario">' + esc(t("s3s.cta_compare")) + "</button>";
+    return { html: out, title: t("s3_1.app_title"), cta: cta, hideTitle: true, bg: "white" };
   }
 
   function renderS31() {
