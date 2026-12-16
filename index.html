@@ -1368,8 +1368,8 @@ nav.tabs button.off { opacity: .6; }
     // 실적 막대 (피그마 Chart/Gauge, 분석 톤 블루): 막대 전체 = 목표, 연한 채움·예상 눈금 = 월말 예상 + 범례 (만 단위)
     out += '<div class="c2-sum">';
     if (target) {
-      out += barGauge(rec, target, met ? null : fc, "an") +
-        '<div class="legend c2-legend"><span><span class="dot c-tone"></span>' + esc(t("s1_2.legend_recognized", { amount: manNum(rec) })) + "</span>" +
+      out += barGauge(rec, target, met ? null : fc, met ? "ok" : "warn") +
+        '<div class="legend c2-legend"><span><span class="dot rec"></span>' + esc(t("s1_2.legend_recognized", { amount: manNum(rec) })) + "</span>" +
         '<span><span class="dot tick"></span>' + esc(t("s1_2.legend_target", { amount: manNum(target) })) + "</span>" +
         (!met && fc ? '<span><span class="dot fc"></span>' + esc(t("s1_2.legend_forecast", { amount: manNum(fc) })) + "</span>" : "") + "</div>";
     }

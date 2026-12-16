@@ -15,3 +15,4 @@
 - 2026-12-16 | share/temp1/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 확인용 임시 공유본 갱신: 상품 탭 메뉴 아이콘·오늘의 금융 발견·카드뉴스, 홈 요즘 iM 아이콘, A1 로딩 피그마 4단계 반복(초록 호 90°씩). 클릭 158회 오류 0
 - 2026-12-16 | share/temp1/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 확인용 임시 공유본 갱신(3차): A1 로딩 회전(움직임 줄이기 설정에서도), 게이지 연한 채움, C2 카드 그림 116px, 홈·연말정산 그림 아이콘, 분류하지 못한 결제 고르기 칩 |
 - 2026-12-16 | share/temp1/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 확인용 임시 공유본: 홈 이번 달 카드 실적을 디자인팀 시안대로(카드별 막대, N장 중 M장 채웠어요) |
+- 2026-12-16 | share/temp2/index.html (새로) = dist/im-card-prototype_1216.html | 이 PR | 새 피그마(12-16) 반영 확인용 임시 공유본: C1 내 카드 실적 큰 카드·뒤집기·앤디 하루 ○원, 실적 막대 색(주황 인정·연한 주황 월말 예상·초록 달성). share/temp1(심플 연말정산 포함)은 그대로 | 클릭 163회 오류 0

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · c2d42c3+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · 9ead7ce+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -443,6 +443,14 @@ button.b1-card { cursor: default; }
 .c1-tip .tip-bubble::before, .c1-tip .tip-bubble::after { display: none; }
 .c1-tip .tip-name { font-size: 16px; font-weight: 700; color: var(--label-strong); margin: 0; }
 .c1-tip .tip-msg { font-size: 13px; color: var(--label-alternative); margin-top: 4px; }
+
+/* 실적 막대 색 규칙 (피그마 12-16 D-3): 주황 = 인정 실적, 연한 주황 = 월말 예상, 초록 = 달성 */
+.bgauge .bg-fill, .bgauge.warn .bg-fill, .bgauge.home:not(.ok):not(.warn) .bg-fill { background: #FFA51F; }
+.bgauge .bg-fcfill, .bgauge.warn .bg-fcfill { background: #FFA51F; opacity: .32; }
+.bgauge .bg-fc, .bgauge.warn .bg-fc { background: #F59A00; }
+.bgauge.ok .bg-fill { background: var(--primary-normal); }
+.c2-legend .dot.rec { background: #FFA51F; }
+.c2-legend .dot.fc { background: #F59A00 !important; }
 
 </style>
 <style>
@@ -34425,8 +34433,8 @@ window.ICONS = {
     // 실적 막대 (피그마 Chart/Gauge, 분석 톤 블루): 막대 전체 = 목표, 연한 채움·예상 눈금 = 월말 예상 + 범례 (만 단위)
     out += '<div class="c2-sum">';
     if (target) {
-      out += barGauge(rec, target, met ? null : fc, "an") +
-        '<div class="legend c2-legend"><span><span class="dot c-tone"></span>' + esc(t("s1_2.legend_recognized", { amount: manNum(rec) })) + "</span>" +
+      out += barGauge(rec, target, met ? null : fc, met ? "ok" : "warn") +
+        '<div class="legend c2-legend"><span><span class="dot rec"></span>' + esc(t("s1_2.legend_recognized", { amount: manNum(rec) })) + "</span>" +
         '<span><span class="dot tick"></span>' + esc(t("s1_2.legend_target", { amount: manNum(target) })) + "</span>" +
         (!met && fc ? '<span><span class="dot fc"></span>' + esc(t("s1_2.legend_forecast", { amount: manNum(fc) })) + "</span>" : "") + "</div>";
     }
