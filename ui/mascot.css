@@ -507,3 +507,13 @@ button.b1-card { cursor: default; }
 .b3-state .b3-ded { border: 0; border-top: 1px solid rgba(0,0,0,.06); border-radius: 0; padding: 14px 0 0; box-shadow: none; }
 .h0-fit-link { display: block; font-size: 16px; font-weight: 700; color: var(--im-primary, #00A88F); margin-top: 2px; text-align: left; }
 .h0-entry-row .li-main { display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
+/* 피그마 12-16 B-2 사업소득: 알림 토글·푸시 미리보기 */
+.biz-tog { align-items: center; }
+.biz-tog .tog { position: relative; width: 44px; height: 26px; flex: 0 0 auto; border-radius: 13px; background: #D6D9DB; transition: background .2s; }
+.biz-tog .tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); transition: transform .2s; }
+.biz-tog.on .tog { background: var(--primary-normal); }
+.biz-tog.on .tog::after { transform: translateX(18px); }
+.biz-push { margin-top: 8px; padding: 14px 16px; border-radius: 16px; background: #F0F3F3; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--label-strong); }
+.biz-push-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--label-neutral, #757575); }
+.biz-push-top b { font-weight: var(--fw-medium, 500); }
+.biz-push-top .h0-im { width: 22px; height: 22px; border-radius: 6px; font-size: 10px; }

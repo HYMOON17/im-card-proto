@@ -86,6 +86,16 @@ const url = "file://" + file;
     await click('button[data-itype="both"]');
     if (!(await pg.$(".b1-info"))) errs.push("근로 + 사업소득 안내가 없음");
     await click('button[data-itype="biz"]'); await check("사업소득자 안내");
+    // 피그마 12-16 B-2: 5월 알림 설정 → 토글 → 저장(켜 둔 알림) → 사업자 상품 → 시트 3개 → 뒤로 뒤로
+    await click('button[data-s3="bizalert"]'); await check("사업 알림 설정");
+    await click('button[data-bizalert="loan"]');
+    if (!(await pg.$('button[data-bizalert="loan"].on'))) errs.push("사업 알림 토글이 켜지지 않음");
+    await click('button[data-s3="bizdone"]'); await check("사업 알림 완료");
+    if ((await pg.$$("#main .apply-kv .kv")).length !== 3) errs.push("켜 둔 알림 3개가 보여야 함");
+    await click('button[data-s3="bizprod"]'); await check("사업자 상품");
+    for (const k of ["soho", "bank", "loan"]) { await click('button[data-sheet="biz_' + k + '"]'); await check("사업자 상품 시트 " + k); if (k === "soho") { await click('#sheet button[data-sheet="apply"]'); await check("소호 카드 신청 시트"); } await closeSheet(); }
+    await click('button[data-back]');
+    if (!(await pg.$('button[data-s3="bizalert"]'))) errs.push("사업 상품 → 뒤로 → 사업소득자 안내로 돌아와야 함");
     await click('button[data-back]');
     await click('button[data-itype="wage"]'); await click("button[data-s3done]"); await waitLoading(); // B1-3 AI 분석 중 (12-16)
   };

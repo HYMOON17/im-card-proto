@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · e9e5480+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · 8f7420f+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -523,6 +523,16 @@ button.b1-card { cursor: default; }
 .b3-state .b3-ded { border: 0; border-top: 1px solid rgba(0,0,0,.06); border-radius: 0; padding: 14px 0 0; box-shadow: none; }
 .h0-fit-link { display: block; font-size: 16px; font-weight: 700; color: var(--im-primary, #00A88F); margin-top: 2px; text-align: left; }
 .h0-entry-row .li-main { display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
+/* 피그마 12-16 B-2 사업소득: 알림 토글·푸시 미리보기 */
+.biz-tog { align-items: center; }
+.biz-tog .tog { position: relative; width: 44px; height: 26px; flex: 0 0 auto; border-radius: 13px; background: #D6D9DB; transition: background .2s; }
+.biz-tog .tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); transition: transform .2s; }
+.biz-tog.on .tog { background: var(--primary-normal); }
+.biz-tog.on .tog::after { transform: translateX(18px); }
+.biz-push { margin-top: 8px; padding: 14px 16px; border-radius: 16px; background: #F0F3F3; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--label-strong); }
+.biz-push-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--label-neutral, #757575); }
+.biz-push-top b { font-weight: var(--fw-medium, 500); }
+.biz-push-top .h0-im { width: 22px; height: 22px; border-radius: 6px; font-size: 10px; }
 
 </style>
 <style>
@@ -31148,6 +31158,57 @@ window.COPY = {
     "imp.sub": { "text": "iM 카드가 없어도 지금 쓰는 카드 결제 내역으로 맞는 카드를 찾아드려요", "where": "시트 소비 불러오기 설명" },
     "imp.other": { "text": "다른 카드사", "where": "시트 소비 불러오기 카드 이름 앞 (데이터의 '타사' 대신, 피그마 원문)" },
     "imp.go": { "text": "불러오고 분석하기", "where": "시트 소비 불러오기 버튼 → A1 → A2" },
+    "biz2.head_em": {"text": "사업소득", "where": "B-2 사업소득 (피그마 12-16) B1-1b 제목 강조"},
+    "biz2.head_1": {"text": "은", "where": "B-2 사업소득 (피그마 12-16) B1-1b 제목 1줄"},
+    "biz2.head_2": {"text": "5월에 챙겨드릴게요", "where": "B-2 사업소득 (피그마 12-16) B1-1b 제목 2줄"},
+    "biz2.sub": {"text": "종합소득세 신고는 다음 해 5월 1일 ~ 31일이에요", "where": "B-2 사업소득 (피그마 12-16) B1-1b 제목 아래"},
+    "biz2.alert": {"text": "5월 신고 알림 받기", "where": "B-2 사업소득 (피그마 12-16) B1-1b 카드 1"},
+    "biz2.alert_sub": {"text": "신고 일정과 카드 결제일을 미리 알려드려요", "where": "B-2 사업소득 (피그마 12-16) B1-1b 카드 1 설명"},
+    "biz2.prod": {"text": "사업자 맞춤 상품 보기", "where": "B-2 사업소득 (피그마 12-16) B1-1b 카드 2"},
+    "biz2.prod_sub": {"text": "사업에 필요한 카드 · 통장 · 대출을 모았어요", "where": "B-2 사업소득 (피그마 12-16) B1-1b 카드 2 설명"},
+    "biz2.also_wage": {"text": "직장에도 다니고 있다면, 근로소득으로 카드 공제를 계산해 드려요", "where": "B-2 사업소득 (피그마 12-16) B1-1b 회색 링크 → 소득 유형 둘 다"},
+    "biz2.home": {"text": "홈으로", "where": "B-2 사업소득 (피그마 12-16) B-2 주 버튼"},
+    "biz2.alert_em": {"text": "사업 일정", "where": "B-2 사업소득 (피그마 12-16) B1-1c 제목 강조"},
+    "biz2.alert_1": {"text": "을 놓치지 않게", "where": "B-2 사업소득 (피그마 12-16) B1-1c 제목 1줄"},
+    "biz2.alert_2": {"text": "알려드려요", "where": "B-2 사업소득 (피그마 12-16) B1-1c 제목 2줄"},
+    "biz2.alert_sub2": {"text": "받고 싶은 알림만 켜 주세요", "where": "B-2 사업소득 (피그마 12-16) B1-1c 제목 아래"},
+    "biz2.a_tax": {"text": "5월 종합소득세 신고", "where": "B-2 사업소득 (피그마 12-16) 알림 1"},
+    "biz2.a_tax_sub": {"text": "신고 시작일과 마감 3일 전에 알려드려요", "where": "B-2 사업소득 (피그마 12-16) 알림 1 설명"},
+    "biz2.a_tax_when": {"text": "신고 시작일 · 마감 3일 전", "where": "B-2 사업소득 (피그마 12-16) B1-1d 켜 둔 알림"},
+    "biz2.a_card": {"text": "카드 결제일", "where": "B-2 사업소득 (피그마 12-16) 알림 2"},
+    "biz2.a_card_sub": {"text": "결제일 3일 전에 이용대금을 알려드려요", "where": "B-2 사업소득 (피그마 12-16) 알림 2 설명"},
+    "biz2.a_card_when": {"text": "결제일 3일 전", "where": "B-2 사업소득 (피그마 12-16) B1-1d 켜 둔 알림"},
+    "biz2.a_loan": {"text": "사업자 대출 이자 · 만기", "where": "B-2 사업소득 (피그마 12-16) 알림 3"},
+    "biz2.a_loan_sub": {"text": "이자 내는 날과 만기일을 알려드려요", "where": "B-2 사업소득 (피그마 12-16) 알림 3 설명"},
+    "biz2.a_loan_when": {"text": "이자일 · 만기일", "where": "B-2 사업소득 (피그마 12-16) B1-1d 켜 둔 알림"},
+    "biz2.alert_note": {"text": "입출금 · 환율 알림은 전체메뉴 > 알림 설정에서 바꿀 수 있어요", "where": "B-2 사업소득 (피그마 12-16) B1-1c 아래 안내"},
+    "biz2.save": {"text": "저장하기", "where": "B-2 사업소득 (피그마 12-16) B1-1c 버튼"},
+    "biz2.done_em": {"text": "알림", "where": "B-2 사업소득 (피그마 12-16) B1-1d 제목 강조"},
+    "biz2.done_1": {"text": "을 켜 두었어요", "where": "B-2 사업소득 (피그마 12-16) B1-1d 제목 1줄"},
+    "biz2.done_2": {"text": "5월 1일이 되면 이렇게 알려드려요", "where": "B-2 사업소득 (피그마 12-16) B1-1d 제목 2줄"},
+    "biz2.done_sub": {"text": "알림은 언제든 끌 수 있어요", "where": "B-2 사업소득 (피그마 12-16) B1-1d 제목 아래"},
+    "biz2.push_from": {"text": "iM뱅크 · 지금", "where": "B-2 사업소득 (피그마 12-16) B1-1d 푸시 미리보기"},
+    "biz2.push_t": {"text": "종합소득세 신고가 시작됐어요", "where": "B-2 사업소득 (피그마 12-16) B1-1d 푸시 제목"},
+    "biz2.push_s": {"text": "5월 31일까지 신고해요. 홈택스에서 사업용 카드 내역을 불러올 수 있어요", "where": "B-2 사업소득 (피그마 12-16) B1-1d 푸시 본문"},
+    "biz2.on_title": {"text": "켜 둔 알림", "where": "B-2 사업소득 (피그마 12-16) B1-1d 목록 제목"},
+    "biz2.prod_short": {"text": "사업자 상품 보기", "where": "B-2 사업소득 (피그마 12-16) B1-1d 보조 버튼"},
+    "biz2.p_em": {"text": "사업자", "where": "B-2 사업소득 (피그마 12-16) B1-1e 제목 강조"},
+    "biz2.p_1": {"text": "에게 맞는", "where": "B-2 사업소득 (피그마 12-16) B1-1e 제목 1줄"},
+    "biz2.p_2": {"text": "상품을 모았어요", "where": "B-2 사업소득 (피그마 12-16) B1-1e 제목 2줄"},
+    "biz2.p_sub": {"text": "사업 운영에 필요한 iM뱅크 상품이에요", "where": "B-2 사업소득 (피그마 12-16) B1-1e 제목 아래"},
+    "biz2.soho": {"text": "iM BIZ 소호(SOHO)카드", "where": "B-2 사업소득 (피그마 12-16) B1-1e 상품 1"},
+    "biz2.soho_sub": {"text": "연회비 없음 · 전월 실적 조건 없음", "where": "B-2 사업소득 (피그마 12-16) B1-1e 상품 1 설명"},
+    "biz2.soho_desc": {"text": "사업 결제를 한 장으로 모아 관리해요", "where": "B-2 사업소득 (피그마 12-16) 소호 카드 시트 설명"},
+    "biz2.soho_rows": {"text": "대상=개인사업자|연회비=없음|전월 실적 조건=없음", "where": "B-2 사업소득 (피그마 12-16) 소호 카드 시트 줄 (이름=값|...)"},
+    "biz2.soho_fee": {"text": "없음", "where": "B-2 사업소득 (피그마 12-16) 신청 시트 연회비"},
+    "biz2.bank": {"text": "新사업자우대통장", "where": "B-2 사업소득 (피그마 12-16) B1-1e 상품 2"},
+    "biz2.bank_sub": {"text": "수수료 면제를 받을 수 있는 사업자 전용 입출금통장", "where": "B-2 사업소득 (피그마 12-16) B1-1e 상품 2 설명"},
+    "biz2.bank_desc": {"text": "사업 돈을 생활비와 나눠 관리할 수 있어요", "where": "B-2 사업소득 (피그마 12-16) 통장 시트 설명"},
+    "biz2.bank_rows": {"text": "대상=개인사업자 · 단체 · 법인|혜택=조건에 따라 수수료 면제|가입=영업점 · iM뱅크 앱", "where": "B-2 사업소득 (피그마 12-16) 통장 시트 줄"},
+    "biz2.loan": {"text": "사업자 대출", "where": "B-2 사업소득 (피그마 12-16) B1-1e 상품 3"},
+    "biz2.loan_sub": {"text": "운영자금 · 통장 한도 · 소상공인 정책자금", "where": "B-2 사업소득 (피그마 12-16) B1-1e 상품 3 설명"},
+    "biz2.loan_desc": {"text": "필요한 자금에 맞게 골라요", "where": "B-2 사업소득 (피그마 12-16) 대출 시트 설명"},
+    "biz2.loan_rows": {"text": "운영자금=기업운전자금대출|통장 한도=기업통장대출|정책자금=소상공인 정책자금|한도 · 금리=심사 후 정해져요", "where": "B-2 사업소득 (피그마 12-16) 대출 시트 줄"},
     "c1.tip_need": { "text": "하루 {amount}원이면 돼요", "where": "C1 내 카드 실적 앤디 팁 1줄 (피그마 12-16 C1, 부족 예상 카드)" },
     "c1.tip_need_sub": { "text": "남은 {days}일, 평소 결제에 더해서요", "where": "C1 앤디 팁 2줄" },
     "c1.tip_met": { "text": "{card}는 이번 달 다 채웠어요", "where": "C1 앤디 팁 1줄 (피그마 C1-T, 채운 카드)" },
@@ -35096,6 +35157,9 @@ window.ICONS = {
     if (state.s3.view === "consent") return renderConsent();
     if (state.s3.view === "income") return renderIncomeType();
     if (state.s3.view === "biz") return renderBizInfo();
+    if (state.s3.view === "bizalert") return renderBizAlert(false);
+    if (state.s3.view === "bizdone") return renderBizAlert(true);
+    if (state.s3.view === "bizprod") return renderBizProd();
     if (state.s3.view === "manual") return renderManual();
     if (state.s3.view === "scenario") return renderS32();
     // 12-16 형석(새 피그마): 심플(B2-s·B3-s)과 토글 삭제 → 피그마 B2·B3(기존 개선) 한 화면. 심플 화면은 share/temp1에만 남음
@@ -35294,13 +35358,43 @@ window.ICONS = {
     return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
   }
   // 피그마 B1-1b 사업소득자 안내 (바뀔 수 있음)
+  // 피그마 12-16 B-2 사업소득: B1-1b 5월 안내 → B1-1c 알림 설정 → B1-1d 완료 / B1-1e 사업자 맞춤 상품 (화면만: 실제 알림·가입 없음)
   function renderBizInfo() {
-    var out = b1Head("itype.biz_head_em", "itype.biz_head_1", "itype.biz_head_2", "itype.biz_sub2");
-    out += '<div class="b1-list"><div class="b1-card"><span class="b1-ic">' + ICON.calendar + '</span><span class="li-main"><span class="b1-cname">' + esc(t("itype.when")) + '</span><span class="b1-desc">' + esc(t("itype.when_sub")) + "</span></span></div>" +
-      '<button class="b1-card" data-off="1"><span class="b1-ic">' + (FIG.card || ICON.info) + '</span><span class="li-main"><span class="b1-cname">' + esc(t("itype.bizcard")) + '</span><span class="b1-desc">' + esc(t("itype.bizcard_sub")) + "</span></span></button>" +
-      '<button class="b1-link" data-itype="both"><span>' + esc(t("itype.also_wage")) + "</span>" + ICON.chevron + "</button></div>";
-    var cta = '<div class="b4-cta"><button class="btn-secondary" data-back="1">' + esc(t("itype.reselect")) + '</button><button class="btn-primary" data-goto="home">' + esc(t("s3_2.ok")) + "</button></div>";
+    var out = b1Head("biz2.head_em", "biz2.head_1", "biz2.head_2", "biz2.sub");
+    out += '<div class="b1-list"><button class="b1-card" data-s3="bizalert"><span class="b1-ic">' + ICON.calendar + '</span><span class="li-main"><span class="b1-cname">' + esc(t("biz2.alert")) + '</span><span class="b1-desc">' + esc(t("biz2.alert_sub")) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>" +
+      '<button class="b1-card" data-s3="bizprod"><span class="b1-ic">' + (FIG.card || ICON.info) + '</span><span class="li-main"><span class="b1-cname">' + esc(t("biz2.prod")) + '</span><span class="b1-desc">' + esc(t("biz2.prod_sub")) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>" +
+      '<button class="b1-link" data-itype="both"><span>' + esc(t("biz2.also_wage")) + "</span>" + ICON.chevron + "</button></div>";
+    var cta = '<div class="b4-cta"><button class="btn-secondary" data-back="1">' + esc(t("itype.reselect")) + '</button><button class="btn-primary" data-goto="home">' + esc(t("biz2.home")) + "</button></div>";
     return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
+  }
+  var BIZ_ALERTS = ["tax", "card", "loan"];
+  function renderBizAlert(done) {
+    var on = state.s3.bizAlerts = state.s3.bizAlerts || { tax: true, card: true, loan: false };
+    if (done) {
+      var out = b1Head("biz2.done_em", "biz2.done_1", "biz2.done_2", "biz2.done_sub");
+      out += '<div class="biz-push"><div class="biz-push-top"><span class="h0-im">iM</span><b>' + esc(t("biz2.push_from")) + "</b></div><b>" + esc(t("biz2.push_t")) + '</b><div class="t-caption">' + esc(t("biz2.push_s")) + "</div></div>";
+      out += '<div class="b3-h" style="margin-top:20px">' + esc(t("biz2.on_title")) + '</div><div class="apply-kv">' + BIZ_ALERTS.filter(function (k) { return on[k]; }).map(function (k) { return '<div class="kv"><span>' + esc(t("biz2.a_" + k)) + '</span><span class="r">' + esc(t("biz2.a_" + k + "_when")) + "</span></div>"; }).join("") + "</div>";
+      return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: '<div class="b4-cta"><button class="btn-secondary" data-s3="bizprod">' + esc(t("biz2.prod_short")) + '</button><button class="btn-primary" data-goto="home">' + esc(t("common.ok")) + "</button></div>" };
+    }
+    var out2 = b1Head("biz2.alert_em", "biz2.alert_1", "biz2.alert_2", "biz2.alert_sub2");
+    out2 += '<div class="b1-list">' + BIZ_ALERTS.map(function (k) {
+      return '<button class="b1-card biz-tog' + (on[k] ? " on" : "") + '" data-bizalert="' + k + '"><span class="li-main"><span class="b1-cname">' + esc(t("biz2.a_" + k)) + '</span><span class="b1-desc">' + esc(t("biz2.a_" + k + "_sub")) + '</span></span><span class="tog" aria-hidden="true"></span></button>';
+    }).join("") + '</div><div class="t-caption" style="margin-top:12px">' + esc(t("biz2.alert_note")) + "</div>";
+    return { html: out2, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: '<button class="btn-primary" data-s3="bizdone">' + esc(t("biz2.save")) + "</button>" };
+  }
+  function renderBizProd() {
+    var out = b1Head("biz2.p_em", "biz2.p_1", "biz2.p_2", "biz2.p_sub");
+    out += '<div class="b1-list">' + [["soho", "card"], ["bank", "bank"], ["loan", "loan"]].map(function (x) {
+      return '<button class="b1-card" data-sheet="biz_' + x[0] + '"><span class="li-main"><span class="b1-cname">' + esc(t("biz2." + x[0])) + '</span><span class="b1-desc">' + esc(t("biz2." + x[0] + "_sub")) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>";
+    }).join("") + "</div>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: '<button class="btn-primary" data-goto="home">' + esc(t("biz2.home")) + "</button>" };
+  }
+  // 사업자 상품 시트 (피그마 X7 소호 카드·新사업자우대통장·사업자 대출): 상품 안내만, 소호 카드는 카드 신청 시트로
+  function openBizSheet(k) {
+    var rows = t("biz2." + k + "_rows").split("|").map(function (r) { var a = r.split("="); return '<div class="kv"><span>' + esc(a[0]) + '</span><span class="r b">' + esc(a[1]) + "</span></div>"; }).join("");
+    if (k === "soho") state.s2.applyCard = { name: t("biz2.soho"), fee: t("biz2.soho_fee") };
+    showSheet(sheetHeadX(t("biz2." + k), t("biz2." + k + "_desc")) + '<div class="apply-kv">' + rows + "</div>" +
+      (k === "soho" ? '<div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("common.close")) + '</button><button class="btn-primary" data-sheet="apply">' + esc(t("s2_4.apply")) + "</button></div>" : '<button class="btn-primary sheet-btn" data-close="1">' + esc(t("common.ok")) + "</button>"));
   }
   // 피그마 B1-2 직접 입력: 소득 유형 + 올해 예상 총급여(만 원) → 엔진 opts.annual_income
   function renderManual() {
@@ -35609,6 +35703,8 @@ window.ICONS = {
     }
     else if (state.tab === "tax") {
       if (state.s3.view === "consent") state.tab = "home";
+      else if (state.s3.view === "bizalert" || state.s3.view === "bizprod") state.s3.view = "biz";
+      else if (state.s3.view === "bizdone") state.s3.view = "bizalert";
       else if (state.s3.view === "biz") state.s3.view = state.s3.bizFrom || "income";
       else if ((state.s3.view === "income" || state.s3.view === "manual") && !state.s3.consented) state.s3.view = "consent";
       else if (state.s3.view === "scenario" && !state.s3.consented) state.s3.view = "consent";
@@ -35651,6 +35747,8 @@ window.ICONS = {
     if (d.sheet === "irp" || d.sheet === "house") return openTaxProduct(d.sheet);
     if (d.sheet === "addcard") return openAddCard(false);
     if (d.sheet === "import") return openImport();
+    if (/^biz_/.test(d.sheet || "")) return openBizSheet(d.sheet.slice(4));
+    if (d.bizalert) { var ba = state.s3.bizAlerts = state.s3.bizAlerts || { tax: true, card: true, loan: false }; ba[d.bizalert] = !ba[d.bizalert]; el.classList.toggle("on", ba[d.bizalert]); return; }
     if (d.sheet === "addcard_done") return openAddCard(true);
     if (d.sheet === "applied") return openApply(true);
     if (d.sheet === "cardben") return openCardBen();
