@@ -87,7 +87,7 @@ const url = "file://" + file;
     if (!(await pg.$(".b1-info"))) errs.push("근로 + 사업소득 안내가 없음");
     await click('button[data-itype="biz"]'); await check("사업소득자 안내");
     await click('button[data-back]');
-    await click('button[data-itype="wage"]'); await click("button[data-s3done]");
+    await click('button[data-itype="wage"]'); await click("button[data-s3done]"); await waitLoading(); // B1-3 AI 분석 중 (12-16)
   };
   const closeSheet = async () => { await pg.click("#sheetBg", { position: { x: 10, y: 10 } }); await pg.waitForTimeout(300); };
 
@@ -156,16 +156,16 @@ const url = "file://" + file;
   if (!(await pg.$('button[data-ckind]'))) errs.push("상세에서 뒤로 가면 카드 상품 목록으로 돌아와야 함");
   // 박연말: 슬라이더 + 계산 기준
   await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p3"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]'); await acceptConsent();
-  // 심플/상세 토글 (12-16): 상세(B3) → 배너로 B4 → 뒤로 → 심플
-  await click('button[data-s3mode="detail"]'); await check("연말정산 상세(B3)");
-  if (!(await pg.$(".b3-chart"))) errs.push("상세 토글에 기준금액 막대(B3)가 없음");
+  // 12-16 새 피그마: 심플 삭제 → B3(기존 개선) 한 화면 + 내 상태 카드
+  await check("연말정산 B3");
+  if (!(await pg.$(".b3-chart"))) errs.push("B3에 기준금액 막대가 없음");
+  if (!(await pg.$(".b3-state.after"))) errs.push("B3에 내 상태 카드(기준금액 넘음)가 없음");
   // 분류하지 못한 결제 시트 (12-16 3차): 칩을 고르면 엔진이 다시 계산해 "계산에 넣었어요"가 떠야 함, 다시 누르면 취소
   await click(".b3-pend"); await check("분류 못한 결제 시트");
   await click(".b3-pchip"); if (!(await pg.$(".sheet .b3-pdone"))) errs.push("분류 못한 결제 칩을 골라도 계산에 넣었다는 줄이 없음");
   await click(".b3-pchip.on"); if (await pg.$(".sheet .b3-pdone")) errs.push("분류 못한 결제 칩을 다시 눌러도 고르기가 안 풀림");
   await closeSheet();
   await click(".b3-banner"); await check("B3 → B4"); await click("button[data-back]");
-  await click('button[data-s3mode="simple"]');
   await click('button[data-s3="scenario"]');
   // 총급여 슬라이더 (6단계 N4): 6,000만이면 문턱 전 → 단계 줄이 바뀌어야 함
   await pg.$eval("#s3slider", (el) => { el.value = 60000000; el.dispatchEvent(new Event("input", { bubbles: true })); });

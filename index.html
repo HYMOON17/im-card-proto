@@ -608,7 +608,8 @@ nav.tabs button.off { opacity: .6; }
     income_step: 1000000,
     toast_ms: 2400,
     c1_fold_ms: 160,          // C1 카드 뒤집기: 접힘 0.15초 뒤 반대 면으로 바꿈 (피그마 Flip Card 0.15초 EASE_IN + 0.18초 OUT_CUBIC)
-    loading_step_ms: 900,     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 = 피그마 Loading/AI Analysis Hero 한 단계 0.9초 (12-16 3차. 보여주기용, 계산은 이미 끝나 있음)
+    loading_step_ms: 900,
+    tax_loading_step_ms: 875, // B1-3 연말정산 AI 분석 중: 4단계 × 0.875초 = 3.5초 (피그마 D "AI 분석(3.5초)")     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 = 피그마 Loading/AI Analysis Hero 한 단계 0.9초 (12-16 3차. 보여주기용, 계산은 이미 끝나 있음)
     start: { p1: "home", p2: "rec", p3: "home" }, // 고객별 시작 화면 (step5_plan 1장)
     hero_chip_top: 2,
     remain_options: [300000, 600000, 900000], // B4 남은 12월 결제할 금액 고르기 (피그마 시트, 보여주기용 선택지)         // A3 카드 이름 아래 혜택 영역 칩 수 (피그마 A3)
@@ -1143,20 +1144,25 @@ nav.tabs button.off { opacity: .6; }
   var loadingTimer = null;
   // 피그마 A1 AI 소비 분석 중 (12-16): 앤디 + 업종 칩(고정) + 초록 호가 4단계로 옮겨 가는 반복 움직임 + 단계 체크 4줄.
   // 칩 값은 엔진 소비 요약(상위 업종 비율) 그대로. 단계 시간 = DEMO.loading_step_ms (피그마 0.9초 × 4단계 = 한 바퀴 3.6초, 마지막 체크 뒤 0.3초에 닫힘)
-  function startLoading(done) {
+  function startLoading(done, kind) {
+    var L = kind === "tax" ? "loading_tax." : "loading."; // 피그마 B1-3 연말정산 AI 분석 중 = 같은 부품, 글·칩만 다름 (12-16)
+    var stepMs = kind === "tax" ? DEMO.tax_loading_step_ms : DEMO.loading_step_ms;
     var el = document.getElementById("loading");
-    var steps = ["loading.step1", "loading.step2", "loading.step3", "loading.step4"];
+    var steps = [L + "step1", L + "step2", L + "step3", L + "step4"];
     var sp = recSpendOf();
-    var chips = ((sp && sp.top) || []).slice(0, 3).map(function (x, i) {
+    var yr0 = ((window.TAX_RULES || {}).years || {})[DEMO.asof.slice(0, 4)] || { rates: {} };
+    var chips = (kind === "tax" ? ["credit", "check", "transit"].map(function (k, i) {
+      return '<span class="a1-slot s' + i + '"><span class="a1-chip">' + esc(t("loading_tax.chip", { name: (C.tax_class[k] || C.tax_class[k.toUpperCase()] || { text: k }).text, rate: rateText((yr0.rates || {})[k] || 0) })) + "</span></span>";
+    }) : ((sp && sp.top) || []).slice(0, 3).map(function (x, i) {
       return '<span class="a1-slot s' + i + '"><span class="a1-chip">' + catTile(x.category, i) + esc(t("loading.chip", { category: catLabel(x.category), pct: x.share_pct })) + "</span></span>";
-    }).join("") + '<span class="a1-slot s3"><span class="a1-chip on">' + (FIG.card || "") + esc(t("loading.chip_calc")) + "</span></span>";
+    })).join("") + '<span class="a1-slot s3"><span class="a1-chip on">' + (FIG.card || "") + esc(t(L + "chip_calc")) + "</span></span>";
     el.innerHTML = '<div class="a1-bar"><span class="icon-btn">' + ICON.back + '</span><span class="a1-bar-r"><span class="icon-btn sm">' + ICON.chat + '</span><span class="icon-btn sm">' + ICON.home + '</span><span class="icon-btn sm">' + ICON.search + '</span><span class="icon-btn sm">' + ICON.grid + "</span></span></div>" +
       // 피그마 A1 (12-16 형석 2차): Loading/AI Analysis Hero 4단계(1→2→3→4→1) 반복. 초록 호와 바깥 점이 단계마다 90°씩 옮겨 감, 칩은 정한 자리에 고정
-      '<div class="a1-hero" aria-hidden="true"><div class="a1-stage" style="--a1-cycle:' + (DEMO.loading_step_ms * steps.length) + 'ms"><span class="a1-ring dash"></span>' +
+      '<div class="a1-hero" aria-hidden="true"><div class="a1-stage" style="--a1-cycle:' + (stepMs * steps.length) + 'ms"><span class="a1-ring dash"></span>' +
       '<span class="a1-dots"><i class="d0"></i><i class="d1"></i><i class="d2"></i></span>' +
       '<svg class="a1-prog" viewBox="0 0 240 240"><circle class="bg" cx="120" cy="120" r="114"/><g class="a1-arc"><circle class="fg" cx="120" cy="120" r="114"/></g></svg>' +
       '<span class="a1-disc"></span><span class="a1-andy"></span><span class="a1-pill">' + esc(t("loading.pill")) + "</span></div>" + chips + "</div>" +
-      '<div class="a1-text"><div class="a1-title"><span class="ai">' + esc(t("loading.title_ai")) + "</span>" + esc(t("loading.title_rest")) + "<br>" + esc(t("loading.title_2")) + '</div><div class="a1-sub">' + esc(t("loading.foot")) + "</div>" +
+      '<div class="a1-text"><div class="a1-title"><span class="ai">' + esc(t("loading.title_ai")) + "</span>" + esc(t(L + "title_rest")) + "<br>" + esc(t("loading.title_2")) + '</div><div class="a1-sub">' + esc(t("loading.foot")) + "</div>" +
       '<div class="a1-steps">' + steps.map(function (k, i) { return '<div class="a1-step" id="ldStep' + i + '"><span class="a1-ic"></span><span>' + esc(t(k)) + "</span></div>"; }).join("") + "</div></div>";
     el.className = "loading open a1";
     var i = 0, n = steps.length;
@@ -1166,9 +1172,9 @@ nav.tabs button.off { opacity: .6; }
         st.className = "a1-step" + (k < i ? " done" : k === i ? " now" : "");
         st.querySelector(".a1-ic").innerHTML = k <= i ? ICON.check : "";
       }
-      if (i >= n) { loadingTimer = setTimeout(function () { el.className = "loading"; done(); }, DEMO.loading_step_ms / 3); return; }
+      if (i >= n) { loadingTimer = setTimeout(function () { el.className = "loading"; done(); }, stepMs / 3); return; }
       i += 1;
-      loadingTimer = setTimeout(tick, DEMO.loading_step_ms);
+      loadingTimer = setTimeout(tick, stepMs);
     }
     tick();
   }
@@ -1775,18 +1781,11 @@ nav.tabs button.off { opacity: .6; }
     if (state.s3.view === "biz") return renderBizInfo();
     if (state.s3.view === "manual") return renderManual();
     if (state.s3.view === "scenario") return renderS32();
-    // 12-16 형석: 동의 → 소득 유형 → 연말정산 결과. 맨 위 토글로 심플(B2-s·B3-s)과 상세(B2·B3)를 오감. 둘 다 B4로 이어짐
-    if (state.s3.view === "detail") { state.s3.mode = "detail"; state.s3.view = "main"; }
-    var v = state.s3.mode === "detail" ? renderS31() : renderS3Simple();
-    v.html = taxToggle() + v.html;
-    return v;
+    // 12-16 형석(새 피그마): 심플(B2-s·B3-s)과 토글 삭제 → 피그마 B2·B3(기존 개선) 한 화면. 심플 화면은 share/temp1에만 남음
+    if (state.s3.view === "detail") state.s3.view = "main";
+    return renderS31();
   }
-  function taxToggle() {
-    var m = state.s3.mode === "detail" ? "detail" : "simple";
-    return '<div class="tax-tog" role="tablist">' + [["simple", "s3t.simple"], ["detail", "s3t.detail"]].map(function (x) {
-      return '<button role="tab" aria-selected="' + (m === x[0]) + '" class="' + (m === x[0] ? "on" : "") + '" data-s3mode="' + x[0] + '">' + esc(t(x[1])) + "</button>";
-    }).join("") + "</div>";
-  }
+
   // 총급여(고객 입력) + 분류하지 못한 결제에서 고른 값(피그마 B3 시트, 엔진 opts.pending_assign)
   function taxOpts() {
     var o = {};
@@ -1851,53 +1850,6 @@ nav.tabs button.off { opacity: .6; }
   }
 
   // 피그마 B2-s·B3-s 연말정산 심플 (12-16, UI팀 답 2: 심플 → 자세한 화면 순서). 값은 엔진 calcYearEndTax·taxScenarios 그대로
-  function renderS3Simple() {
-    var r = taxNow(), yr = taxYearRules(r) || { rates: {} }, st = r.stage || {};
-    var lim = (r.limits || {}).base_limit || 0;
-    var step = st.code === "base_limit_hit" ? 3 : r.threshold_passed ? 2 : 1;
-    var sc = (scenariosNow().scenarios || []), A = sc[0], B = sc[1], d = B ? B.delta_vs_first : null;
-    var month = Number(DEMO.asof.slice(5, 7));
-    var out = '<div class="b3s-kicker">' + esc(t("s3s.kicker", { date: mdText(DEMO.asof.slice(0, 10)) })) + "</div>";
-    // 헤드라인: 넘은 뒤 + 체크카드가 유리 / 기준금액 전 / 한도
-    var l1, em, rest;
-    if (step === 2 && d > 0) { l1 = t("s3s.over_1", { month: month }); em = t("s3s.over_em"); rest = t("s3s.over_2"); }
-    else if (step === 1) { l1 = t("s3_1.head_before_1"); em = t("s3_1.head_before_em", { amount: man(st.to_threshold) }); rest = t("s3_1.head_before_2"); }
-    else if (step === 3) { l1 = t("s3_1.head_limit_1"); em = t("s3_1.head_limit_em"); rest = ""; }
-    else { l1 = t("s3_1.head_over_1"); em = t("s3_1.head_over_em", { amount: man(st.over_threshold) }); rest = t("s3_1.head_over_2"); }
-    out += '<div class="b3s-head"><p>' + esc(l1) + '</p><p><span class="em">' + esc(em) + "</span>" + esc(rest) + "</p></div>";
-    // 내 연말정산 단계 (3칸 막대 + 배지)
-    var labels = [t("s3s.step1"), t("s3s.step2"), t("s3s.step3", { limit: man(lim) })];
-    out += '<div class="b3s-stage"><div class="b3s-top"><span>' + esc(t("s3s.stage_title")) + '</span><span class="b3s-badge">' + esc(t("s3s.stage_badge", { n: step, label: labels[step - 1] })) + "</span></div>" +
-      '<div class="b3s-bar">' + [1, 2, 3].map(function (k) { return '<span class="seg' + (k < step ? " done" : k === step ? " now" : "") + '"></span>'; }).join("") + "</div>" +
-      '<div class="b3s-labels">' + labels.map(function (x, i) { return '<span class="' + (i + 1 === step ? "on" : "") + '">' + esc(x) + "</span>"; }).join("") + "</div>";
-    if (step === 1) {
-      var f = st.forecast || {}, n = (f.basis_months || []).length;
-      out += '<div class="b3s-k">' + esc(t("s3s.used_label")) + '</div><div class="b3s-v">' + esc(t("s3s.used_value", { used: man(r.usage_eligible), threshold: man(r.threshold) })) + "</div>" +
-        '<div class="b3s-note">' + esc(!f.date ? t("s3_1.forecast_none") : f.within_year ? t("s3_1.forecast_in_year", { months: n, date: mdText(f.date) }) : t("s3s.forecast_hard")) + "</div>";
-    } else {
-      out += '<div class="b3s-k">' + esc(t("s3s.ded_label")) + '</div><div class="b3s-v">' + esc(man((r.deduction || {}).total || 0)) + "</div>" +
-        '<div class="b3s-note">' + esc(t("s3s.rate_note", { check: rateText((yr.rates || {}).check || 0), credit: rateText((yr.rates || {}).credit || 0) })) + "</div>";
-    }
-    out += "</div>";
-    // 추천 블록: 넘은 뒤 = 체크카드로 바꾸면 예상 소득공제 +○ (taxScenarios), 기준금액 전 = 앤디 안내
-    var rec = recResult();
-    var g = (rec.groups || []).filter(function (x) { return x.group_id === "check"; })[0];
-    var x = g && g.best ? (rec.ranking || []).filter(function (k) { return k.product_code === g.best; })[0] : null;
-    if (step === 2 && d > 0 && x) {
-      var base = A && A.usage_added ? (A.usage_added.credit || A.usage_added.check || 0) : 0;
-      out += '<button class="b3s-rec" data-s2="' + esc(x.product_code) + '" data-from="tax">' + cardFace(x.product_code, x.type, "sm") +
-        '<span class="li-main"><span class="b3s-rec-1">' + esc(t(x.held ? "s3s.rec_held" : "s3s.rec_new", { name: x.name })) + '</span><span class="b3s-rec-2">' + esc(t("s3s.rec_ded_1")) + '<span class="em">' + esc(t("s3s.rec_ded_em", { amount: man(B.tax_saving_vs_first ? amtTotal(B.tax_saving_vs_first) : 0) })) + "</span>" + esc(t("s3s.rec_ded_2")) + "</span>" +
-        '<span class="b3s-rec-3">' + esc(t("s3s.rec_base", { month: month, amount: man(base) })) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>";
-    } else if (step === 1) {
-      out += '<div class="b3s-rec tipish"><span class="tip-face"></span><span class="li-main"><span class="b3s-rec-2">' + esc(t("s3s.before_tip_1")) + '</span><span class="b3s-rec-3">' + esc(t("s3s.before_tip_2")) + "</span></span></div>";
-    }
-    out += '<button class="b3s-row" data-s3mode="detail"><span>' + esc(t("s3s.usage_row")) + '</span><span class="b">' + esc(man(r.usage_eligible)) + '</span><span class="chev">' + ICON.chevron + "</span></button>";
-    out += '<div class="footnote t-caption"><span>' + esc(t("s3_1.one_line", { year: r.year || "" })) + '</span><button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button></div>";
-    var cta = step === 1 ? '<button class="btn-primary" data-find="1">' + esc(t("s3s.cta_cards")) + "</button>" : '<button class="btn-primary" data-s3="scenario">' + esc(t("s3s.cta_compare")) + "</button>";
-    return { html: out, title: t("s3_1.app_title"), cta: cta, hideTitle: true, bg: "white" };
-  }
-
-  // 피그마 B3 연말정산 자세한 화면 (12-16): 헤드라인 + 기준금액 막대 + 예상 소득공제·한도 + 3단계 + 체크카드 배너·카드·앤디 + 올해 사용금액 + 다른 공제 상품 + 안내사항
   function renderS31() {
     var r = taxNow(), yr = taxYearRules(r) || { rates: {} };
     var st = r.stage || {}, lim = (r.limits || {}).base_limit || 0;
@@ -1911,20 +1863,17 @@ nav.tabs button.off { opacity: .6; }
     out += '<div class="b3-chart"><div class="b3-chart-l"><div class="b3-th">' + esc(t("s3_1.th_label", { amount: man(r.threshold) })) + '</div><div class="b3-th-sub">' + esc(t("s3_1.th_sub", { rate: rateText(yr.threshold_rate || 0) })) + "</div>" +
       '<button class="b3-income" data-s3="scenario">' + esc(t("s3_1.income_chip", { amount: man(income) })) + ' ✎</button></div><span class="b3-dash"></span>' +
       '<div class="b3-col"><span class="b3-pct">' + esc(t("s3_1.th_pct", { pct: Math.round(fill) })) + '</span><span class="b3-colbar"><span style="height:' + fill + '%"></span></span></div></div>';
-    // 예상 소득공제 + 한도까지 남은 금액 (D 전달 사항: 기준금액 넘은 뒤에만 '예상 소득공제')
-    if (step >= 2) out += '<div class="b3-ded"><div><div class="b3-k">' + esc(t("s3_1.ded_label")) + '</div><div class="b3-v">' + esc(man((r.deduction || {}).total || 0)) + "</div></div>" +
-      '<div class="b3-lim">' + esc(t("s3_1.lim_1", { limit: man(lim) })) + "<br>" + esc(t("s3_1.lim_2", { left: man(st.base_limit_left || 0) })) + "</div></div>";
-    // B2 (기준금액 전, 피그마): 체크카드 둘러보기 배너 → A2 체크카드 먼저. 3단계 표시·추천 카드 줄·앤디 팁은 B3에만
+    // 피그마 12-16 "내 상태" 카드 (3단계 막대 대신 지금 상태만): 기준금액 전 = 신용카드 혜택 먼저, 넘은 뒤 = 체크카드 공제 (D-3)
     var crR = (yr.rates || {}).credit || 0, ckR = (yr.rates || {}).check || 0;
+    var sk = step === 3 ? "lim" : step === 2 ? "after" : "before";
+    out += '<div class="b3-state ' + sk + '"><span class="b3-st-chip">' + esc(t("s3st." + sk + "_chip")) + '</span><div class="b3-st-t">' + esc(t("s3st." + sk + "_t", { times: Math.round((ckR / (crR || 1)) * 10) / 10 })) + "</div>" +
+      '<div class="b3-st-s">' + esc(t("s3st." + sk + "_s", { check: rateText(ckR), credit: rateText(crR) })) + "</div>";
+    if (step >= 2) out += '<div class="b3-ded"><div><div class="b3-k">' + esc(t("s3_1.ded_label")) + '</div><div class="b3-lim">' + esc(t("s3st.lim_left", { left: man(st.base_limit_left || 0) })) + "<br>" +
+      (r.tax_saving && amtTotal(r.tax_saving) > 0 ? esc(t("s3st.saving", { amount: man(amtTotal(r.tax_saving)) })) : "") + '</div></div><div class="b3-v">' + esc(man((r.deduction || {}).total || 0)) + "</div></div>";
+    out += "</div>";
     if (step === 1 && ckR > crR && crR > 0) {
-      out += '<button class="b3-banner" data-find="check"><span class="li-main"><span class="b3-bn-1">' + esc(t("s3_1.b2_banner_1")) + "<br>" + esc(t("s3_1.b2_banner_2", { times: Math.round((ckR / crR) * 10) / 10 })) + '</span><span class="b3-bn-2">' + esc(t("s3_1.b2_banner_cta")) + ICON.chevron + "</span></span></button>";
+      out += '<button class="b3-banner" data-find="credit"><span class="li-main"><span class="b3-bn-1">' + esc(t("s3st.b2_banner_1")) + "<br>" + esc(t("s3st.b2_banner_2")) + '</span><span class="b3-bn-link">' + esc(t("s3st.b2_banner_link")) + ICON.chevron + "</span></span></button>";
     }
-    // 3단계: 단계마다 유리한 결제수단
-    var steps = [["s3s.step1", "s3_1.step_credit"], ["s3_1.step2", "s3_1.step_check"], ["s3_1.step3", "s3_1.step_credit"]];
-    if (step >= 2) out += '<div class="b3-steps">' + steps.map(function (x, i) {
-      var k = i + 1, cls = k < step ? "done" : k === step ? "now" : "";
-      return '<div class="b3-step ' + cls + '"><span class="b3-dot">' + (k < step ? ICON.check : k) + '</span><span class="b3-sl">' + esc(t(x[0])) + '</span><span class="b3-sm">' + esc(t(x[1])) + "</span></div>";
-    }).join("") + "</div>";
     // 체크카드 배너 · 추천 카드 · 앤디 (넘은 뒤 + 체크카드 쪽이 많을 때)
     var rec = recResult();
     var g = (rec.groups || []).filter(function (x) { return x.group_id === "check"; })[0];
@@ -1938,7 +1887,16 @@ nav.tabs button.off { opacity: .6; }
         '<span class="li-main"><span class="li-top"><span class="b3-cn">' + esc(x.name || x.product_code) + "</span>" + (x.held ? badge(t("s3_1.held_short"), "ok") : "") + "</span>" +
         '<span class="t-caption">' + esc(t("s3_1.card_rate", { rate: rateText((yr.rates || {}).check || 0) })) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>";
     }
-    if (step === 2 && d > 0) out += tipBox(t("tip.name"), t("s3_1.tip_switch"));
+    if (step === 2 && d > 0) out += c2Tip(t("s3st.tip_after"), t("s3st.tip_after_sub", { times: Math.round((ckR / (crR || 1)) * 10) / 10 }));
+    if (step === 1) { // 피그마 B2: 보유 iM 신용카드(실적 남은 금액) → C2, 앤디 "지금은 신용카드 혜택부터"
+      var hc = imCards(customer(state.pid)).filter(function (k) { return k.type === "credit"; })[0];
+      if (hc) {
+        var hp = perfOf(hc), hl = hp.tier ? hp.tier.shortfall : 0;
+        out += '<button class="b3-card" data-detail="' + esc(hc.card_id) + '" data-from="tax">' + cardFace(hc.product_code, hc.type, "sm") + '<span class="li-main"><span class="li-top"><span class="b3-cn">' + esc(hc.card_name) + "</span>" + badge(t("s3_1.held_short"), "ok") + "</span>" +
+          '<span class="t-caption">' + esc(hl ? t("s3st.held_left", { amount: man(hl) }) : t("s3st.held_met")) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>";
+        out += c2Tip(t("s3st.tip_before"), t("s3st.tip_before_sub", { card: shortName(hc.card_name) }));
+      }
+    }
     // 올해 카드 사용금액: 결제수단별 가로 누적 막대 + 범례
     var parts = METHODS.filter(function (m) { return (r.usage || {})[m.key] > 0; });
     var sum = parts.reduce(function (a, m) { return a + r.usage[m.key]; }, 0); // 막대 폭 기준(표시용)
@@ -2420,10 +2378,10 @@ nav.tabs button.off { opacity: .6; }
     }
     else if (d.s3done) {
       if (d.s3done === "manual") { var iv = document.getElementById("b1income"); var mv = iv ? Number(String(iv.value).replace(/[^0-9]/g, "")) : 0; if (mv > 0) state.s3.income = mv * 10000; }
-      state.s3.consented = true; state.s3.view = "main"; state.nav = "push"; scrollTop = true;
+      state.s3.consented = true; state.s3.view = "main"; state.nav = "push";
+      return startLoading(function () { render(); document.getElementById("main").scrollTop = 0; }, "tax"); // 피그마 B1-3 (첫 진입만)
     }
     else if (d.s2) { if (d.from === "tax" || d.from === "spend" || d.from === "cards") { state.tab = "rec"; state.s2.from = d.from; } state.s2.view = "detail"; state.s2.code = d.s2; state.s2.moreCat = false; state.nav = "push"; scrollTop = true; }
-    else if (d.s3mode) { state.s3.mode = d.s3mode; scrollTop = true; }
     else if (d.s3income === "reset") { state.s3.income = null; }
     else if (d.s3) { state.s3.view = d.s3; state.nav = "push"; scrollTop = true; }
     else if (d.detail) { if (d.from === "pick") closeSheet(); state.tab = "my"; state.s1.view = "detail"; state.s1.card_id = d.detail; state.s1.from = d.from || "list"; state.s1.txTab = "rec"; state.nav = "push"; scrollTop = true; }

@@ -492,3 +492,16 @@ button.b1-card { cursor: default; }
 .c3-opt { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line-normal, #E6E8EA); border-radius: 14px; padding: 14px 16px; }
 .c3-opt.on { border-color: var(--im-primary, #00A88F); background: #F2FBF8; }
 .c3-opt .li-main { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; }
+
+/* ---- 피그마 12-16 B2·B3 "내 상태" 카드 (3단계 막대 대신) ---- */
+.b3-state { margin-top: 20px; border-radius: 16px; padding: 18px; background: #F2FBF8; }
+.b3-state.before { background: #FFF6E9; }
+.b3-st-chip { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: #DDF3EC; color: var(--im-primary, #00A88F); }
+.b3-state.before .b3-st-chip { background: #FFE9C7; color: #E08A00; }
+.b3-st-t { font-size: 17px; font-weight: 700; margin-top: 10px; color: var(--label-strong); }
+.b3-st-s { font-size: 13px; color: var(--label-alternative); margin-top: 4px; }
+.b3-state .b3-ded { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(0,0,0,.06); display: flex; justify-content: space-between; align-items: flex-end; background: none; }
+.b3-state .b3-v { color: var(--im-primary, #00A88F); font-size: 20px; font-weight: 700; }
+.b3-bn-link { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; color: var(--label-neutral); margin-top: 6px; }
+.b3-bn-link svg { width: 16px; height: 16px; }
+.b3-state .b3-ded { border: 0; border-top: 1px solid rgba(0,0,0,.06); border-radius: 0; padding: 14px 0 0; box-shadow: none; }
