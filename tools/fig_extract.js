@@ -2,6 +2,8 @@
 //
 //   node tools/fig_extract.js "<파일>.fig"                    글·구조·연결·원본 그림
 //   node tools/fig_extract.js "<파일>.fig" --png <폴더>       + 피그마에서 PNG 2x로 내보낸 섹션 그림을 화면별로 잘라 넣기
+//   ... --out assets/figma_MMDD                              새 버전을 따로 저장 (없으면 assets/figma에 덮어씀)
+//   섹션 그림이 없으면(8000px 넘는 큰 섹션) 화면 이름과 같은 화면별 PNG를 그대로 쓴다.
 //
 // - 피그마를 다시 열지 않아도 되게: 섹션 설명문·화면 위 메모·화면 안 글(원문)·화면 전환(화살표)·펜슬 메모 위치·"추가" 표시.
 // - 파일·폴더 이름 = 피그마 레이어 이름 그대로 (파일 이름에 못 쓰는 \ / : * ? " < > | 만 _).
@@ -17,7 +19,7 @@ const { buildMotion } = require('./fig_motion');
 const { buildIcons } = require('./fig_icons');
 
 const ROOT = path.dirname(__dirname);
-const OUT = path.join(ROOT, 'assets', 'figma');
+const OUT = (() => { const i = process.argv.indexOf('--out'); return i >= 0 ? path.resolve(process.argv[i + 1]) : path.join(ROOT, 'assets', 'figma'); })();
 
 // 받는 페이지: 피그마 페이지 이름 → 저장 폴더, 원본 그림을 넣을지
 const PAGES = [
@@ -310,25 +312,30 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
     for (const s of sections.concat(loose.filter(n => SCREEN_TYPES.has(n.type)))) {
       const want = safe(s.name);
       const f = pngs.find(p => p.replace(/(@\dx)?\.png$/i, '').trim() === want) || pngs.find(p => p.startsWith(want));
-      if (!f) continue;
-      const img = pngRead(fs.readFileSync(path.join(where.get(f), f)));
-      const r = doc.pos(s), sc = img.w / r.w;
+      // 섹션 그림이 없으면 화면(프레임)별로 따로 내보낸 PNG를 그대로 쓴다 (섹션이 커서 8000px 제한에 걸릴 때)
+      const perFrame = new Map();
+      if (!f && s.type === 'SECTION') for (const c of screensOf(s)) { const pf = safe(c.name) + '.png'; if (where.has(pf) && !perFrame.has(c.name)) perFrame.set(c.name, path.join(where.get(pf), pf)); }
+      if (!f && !perFrame.size) continue;
+      const img = f ? pngRead(fs.readFileSync(path.join(where.get(f), f))) : null;
+      const r = doc.pos(s), sc = img ? img.w / r.w : 2;
       const dir = path.join(base, s.type === 'SECTION' ? want : '_섹션 밖');
       fs.mkdirSync(dir, { recursive: true });
-      fs.copyFileSync(path.join(where.get(f), f), path.join(dir, `_${want} (섹션 전체).png`));
+      if (f) fs.copyFileSync(path.join(where.get(f), f), path.join(dir, `_${want} (섹션 전체).png`));
       const list = s.type === 'SECTION' ? screensOf(s) : [s];
       for (const c of list) {
+        if (!img && !perFrame.has(c.name)) continue;
         let nm = safe(c.name); const key = dir + '|' + nm;
         if (used.has(key)) nm += ` (${c.id.replace(':', '-')})`; used.set(key, 1);
         const q = doc.pos(c);
-        fs.writeFileSync(path.join(dir, nm + '.png'), pngWrite(img, (q.x - r.x) * sc, (q.y - r.y) * sc, q.w * sc, q.h * sc));
+        if (img) fs.writeFileSync(path.join(dir, nm + '.png'), pngWrite(img, (q.x - r.x) * sc, (q.y - r.y) * sc, q.w * sc, q.h * sc));
+        else fs.copyFileSync(perFrame.get(c.name), path.join(dir, nm + '.png'));
         shots.set(c.id, path.relative(base, path.join(dir, nm + '.png')));
         if (s.type === 'SECTION' && (c.type === 'FRAME' || c.type === 'INSTANCE') && !/^Note/.test(c.name)) {
           specs.push({ c, png: path.join(dir, nm + '.png'), out: path.join(dir, nm), rel: nm });
         }
         // 펜슬 선(따로 내보낸 Vector N.png)을 이 화면 그림 위에 겹친 사본
         const mine = pencilV.filter(v => { const b = doc.pos(v), cx = b.x + b.w / 2, cy = b.y + b.h / 2; return cx > q.x - 60 && cx < q.x + q.w + 60 && cy > q.y - 60 && cy < q.y + q.h + 60; });
-        const avail = mine.filter(v => where.has(v.name + '.png'));
+        const avail = img ? mine.filter(v => where.has(v.name + '.png')) : [];
         if (avail.length) {
           const ox = Math.round((q.x - r.x) * sc) - 120, oy = Math.round((q.y - r.y) * sc) - 120;
           const W = Math.round(q.w * sc) + 240, H = Math.round(q.h * sc) + 240;
@@ -348,7 +355,7 @@ function doPage(doc, page, cfg, getFile, pngDir, meta) {
           shots.set(c.id + '#pencil', path.relative(base, path.join(dir, nm + ' (펜슬 메모).png')));
         }
       }
-      meta.png.push(`${cfg.folder}/${want}: ${f} (${img.w}×${img.h}, ${sc.toFixed(2)}배)`);
+      meta.png.push(img ? `${cfg.folder}/${want}: ${f} (${img.w}×${img.h}, ${sc.toFixed(2)}배)` : `${cfg.folder}/${want}: 화면별 PNG ${perFrame.size}장 (섹션 그림 없음)`);
     }
   }
 

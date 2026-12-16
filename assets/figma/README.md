@@ -1,5 +1,7 @@
 # 피그마에서 가져온 그림 자료 (12-12, Batch 1)
 
+> **12-16 새 버전은 [`assets/figma_1216/`](../figma_1216/README.md)에 따로 있다** (UI팀 수정본, 섹션 12개·화면 137개). 차이는 [CHANGES.md](../figma_1216/CHANGES.md). 이 폴더는 12-15 .fig 기준 그대로 둔다(로고·아이콘 SVG·플로우차트 등 안 바뀐 자료는 계속 여기 것을 쓴다).
+
 출처: 디자인팀 피그마 "imbank-design-system (복사)" `mWbM5U7UXXZFcgwXtHutys`(SIVC 사본과 같은 내용). 파일 이름 ↔ 피그마 노드 번호를 아래에 적었다. 피그마가 바뀌면 같은 노드에서 다시 받는다.
 
 ## 로고 `logo/` — 1 Theme › Logo (5:94)
