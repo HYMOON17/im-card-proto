@@ -57,7 +57,7 @@ const url = "file://" + file;
 
   // ---------------------------------------------------------------- 클릭 확인
   const pg = await newPage(390);
-  const click = async (sel) => { await pg.click(sel); clicks++; await pg.waitForTimeout(120); };
+  const click = async (sel) => { try { await pg.click(sel, { timeout: 8000 }); } catch (e) { await pg.screenshot({ path: "/tmp/cd_fail.png" }); throw e; } clicks++; await pg.waitForTimeout(120); };
   const check = async (label) => { if (process.env.DBG) console.log("check", label);
     const t = await pg.innerText("#phone");
     const bad = t.match(/\{\w+\}|NaN|undefined/g);
@@ -86,6 +86,16 @@ const url = "file://" + file;
     await click('button[data-itype="both"]');
     if (!(await pg.$(".b1-info"))) errs.push("근로 + 사업소득 안내가 없음");
     await click('button[data-itype="biz"]'); await check("사업소득자 안내");
+    // 피그마 12-16 B-2: 5월 알림 설정 → 토글 → 저장(켜 둔 알림) → 사업자 상품 → 시트 3개 → 뒤로 뒤로
+    await click('button[data-s3="bizalert"]'); await check("사업 알림 설정");
+    await click('button[data-bizalert="loan"]');
+    if (!(await pg.$('button[data-bizalert="loan"].on'))) errs.push("사업 알림 토글이 켜지지 않음");
+    await click('button[data-s3="bizdone"]'); await check("사업 알림 완료");
+    if ((await pg.$$("#main .apply-kv .kv")).length !== 3) errs.push("켜 둔 알림 3개가 보여야 함");
+    await click('button[data-s3="bizprod"]'); await check("사업자 상품");
+    for (const k of ["soho", "bank", "loan"]) { await click('button[data-sheet="biz_' + k + '"]'); await check("사업자 상품 시트 " + k); if (k === "soho") { await click('#sheet button[data-sheet="apply"]'); await check("소호 카드 신청 시트"); } await closeSheet(); }
+    await click('button[data-back]');
+    if (!(await pg.$('button[data-s3="bizalert"]'))) errs.push("사업 상품 → 뒤로 → 사업소득자 안내로 돌아와야 함");
     await click('button[data-back]');
     await click('button[data-itype="wage"]'); await click("button[data-s3done]"); await waitLoading(); // B1-3 AI 분석 중 (12-16)
   };
@@ -125,6 +135,9 @@ const url = "file://" + file;
     }
   }
   // 비활성 메뉴: 토스트만
+  // 이소비 홈 '내게 맞는 카드' → 다른 카드사 소비 불러오기 시트 → A1 → A2 (피그마 12-16 P2)
+  await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p2"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]');
+  await click('button[data-sheet="import"]'); await check("소비 불러오기 시트"); await click('#sheet button[data-imp]'); await waitLoading(); await check("소비 불러오기 → A2"); await click("button[data-back]");
   await toHub(); await click('nav.tabs button[data-off]'); // 연말정산 심플 화면은 하단 탭이 없음 (12-16)
   if (!(await pg.isVisible("#toast.show"))) errs.push("비활성 메뉴 토스트 없음");
   // 김실적: 홈 → A 체크(충족) 상세 → 다른 카드 안내의 결제 전 비교(숨은 화면) → 옮기기
@@ -154,12 +167,36 @@ const url = "file://" + file;
   await click('#main button[data-s2][data-from="cards"]'); await check("카드 상품 목록 → 상세");
   await click("button[data-back]");
   if (!(await pg.$('button[data-ckind]'))) errs.push("상세에서 뒤로 가면 카드 상품 목록으로 돌아와야 함");
+  // 피그마 12-16 X: 카드 상품몰 → X1 트래블 상세 → 신청 확인 시트 → X3 상품설명서 → 뒤로 뒤로 → 상품몰
+  await click('button[data-ckind="credit"]'); await click('#main button[data-x="card"][data-code="IM_TRAVEL"]'); await check("X1 트래블 상세");
+  await click('#cta button[data-xapply]'); await check("X 신청 확인 시트 트래블"); await closeSheet();
+  await click('#main button[data-x="doc"]'); await check("X3 상품설명서");
+  await click("button[data-back]"); await click("button[data-back]");
+  if (!(await pg.$('button[data-ckind]'))) errs.push("X1에서 뒤로 가면 카드 상품 목록으로 돌아와야 함");
+  await click('button[data-ckind="premium"]'); await click('#main button[data-x="card"][data-code="IM_ZENITH"]'); await check("X2 ZENITH 상세"); await click("button[data-back]");
+  // X5 전체메뉴 · X6 검색 (이소비: iM 카드 없음 → 실적충족현황은 다른 카드사 소비 불러오기 시트)
+  await click('nav.tabs button[data-x="menu"]'); await check("X5 전체메뉴 이소비");
+  await click('#main button[data-sheet="import"]'); await check("X5 → 다른 카드사 소비 불러오기"); await closeSheet();
+  await click('#main button[data-x="search"]'); await check("X6 검색");
+  await click('button[data-xdel="tax"]'); if (await pg.$('button[data-xdel="tax"]')) errs.push("X6 최근검색어 지우기가 안 됨");
+  await click("button[data-back]"); await click("button[data-back]");
+  if (!(await pg.$('button[data-ckind]'))) errs.push("X5에서 뒤로 가면 원래 화면으로 돌아와야 함");
+  // 김실적: 상단 바 메뉴 아이콘 → X5 → 이용내역조회(X4) → 기간·구분·카드 바꾸기
+  await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p1"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]');
+  await click('nav.tabs button[data-x="menu"]'); await click('#main button[data-x="usage"]'); await check("X4 카드 이용내역 조회");
+  if (!(await pg.$$(".x-tx")).length) errs.push("X4 이용내역이 비어 있음");
+  for (const k of ["w1", "m6"]) await click('button[data-xper="' + k + '"]');
+  await click('button[data-xkind="inst"]'); await click('button[data-xkind="all"]'); await click("button[data-xgo]");
+  await click('button[data-sheet="xcard"]'); await click("#sheet button[data-xucard]:last-child"); await check("X4 카드 바꾸기");
+  await click('.appbar button[data-x="search"]'); await click('#main button[data-goto="my"]'); await check("X6 → 카드 실적");
   // 박연말: 슬라이더 + 계산 기준
   await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p3"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]'); await acceptConsent();
   // 12-16 새 피그마: 심플 삭제 → B3(기존 개선) 한 화면 + 내 상태 카드
   await check("연말정산 B3");
   if (!(await pg.$(".b3-chart"))) errs.push("B3에 기준금액 막대가 없음");
   if (!(await pg.$(".b3-state.after"))) errs.push("B3에 내 상태 카드(기준금액 넘음)가 없음");
+  for (const k of ["irp", "house"]) { await click('button[data-sheet="' + k + '"]'); await check("시트 " + k); await closeSheet(); }
+  await click('button[data-sheet="addcard"]'); await check("다른 카드사 카드 더하기"); await click('#sheet button[data-sheet="addcard_done"]'); await check("카드사 연결 완료"); await closeSheet();
   // 분류하지 못한 결제 시트 (12-16 3차): 칩을 고르면 엔진이 다시 계산해 "계산에 넣었어요"가 떠야 함, 다시 누르면 취소
   await click(".b3-pend"); await check("분류 못한 결제 시트");
   await click(".b3-pchip"); if (!(await pg.$(".sheet .b3-pdone"))) errs.push("분류 못한 결제 칩을 골라도 계산에 넣었다는 줄이 없음");
@@ -202,7 +239,7 @@ const url = "file://" + file;
     }
     // 피그마 H0 홈: 추천 배너 대신 실적 진입 카드·연말정산 배너 (12-16)
     await toHub(); await click('button[data-tab="home"]');
-    if (await pg.$('#main button.h0-entry')) { await click('#main button.h0-entry'); await check(pid + " 홈 실적 카드 → 실적"); } else if (pid !== "p2") errs.push(pid + " 홈 실적 카드 없음");
+    if (await pg.$('#main button.h0-entry[data-goto]')) { await click('#main button.h0-entry[data-goto]'); await check(pid + " 홈 실적 카드 → 실적"); } else if (pid !== "p2") errs.push(pid + " 홈 실적 카드 없음");
     await toHub(); await click('button[data-tab="home"]');
     await click('#main button.h0-tax'); await check(pid + " 홈 연말정산 배너");
   }

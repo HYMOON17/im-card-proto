@@ -862,7 +862,7 @@ nav.tabs button.off { opacity: .6; }
   function ruleOf(code) { return ((window.CARD_RULES || {}).cards || []).filter(function (r) { return r.product_code === code; })[0] || null; }
 
   // ---------------------------------------------------------------- 공통 틀 (앱 구조: 홈·상품·혜택·전체, 12-08 회의 X-4)
-  var NAV_TAB = { home: "home", my: "home", tax: "home", spend: "home", product: "product", rec: "product", cards: "product" }; // 기능 화면이 어느 하단 탭 아래인지
+  var NAV_TAB = { x: "all", home: "home", my: "home", tax: "home", spend: "home", product: "product", rec: "product", cards: "product" }; // 기능 화면이 어느 하단 탭 아래인지
   // 조회 기준 시각 "26.12.15 23:59 기준 ⟳" (값은 DEMO.asof = demo_asof, 표시 형식만)
   function asofLine() {
     var a = DEMO.asof;
@@ -876,8 +876,8 @@ nav.tabs button.off { opacity: .6; }
         '<div class="appbar-right">' +
         '<button class="icon-btn sm off" data-off="1" aria-label="' + esc(t("app.icon_chatbot")) + '">' + ICON.chat + "</button>" +
         '<button class="icon-btn sm" data-tab="home" aria-label="' + esc(t("app.icon_home")) + '">' + ICON.home + "</button>" +
-        '<button class="icon-btn sm off" data-off="1" aria-label="' + esc(t("app.icon_search")) + '">' + ICON.search + "</button>" +
-        '<button class="icon-btn sm off" data-off="1" aria-label="' + esc(t("app.icon_menu")) + '">' + ICON.grid + "</button></div></div>";
+        '<button class="icon-btn sm" data-x="search" aria-label="' + esc(t("app.icon_search")) + '">' + ICON.search + "</button>" +
+        '<button class="icon-btn sm" data-x="menu" aria-label="' + esc(t("app.icon_menu")) + '">' + ICON.grid + "</button></div></div>"; // 피그마 12-16 X5 전체메뉴·X6 검색
       return;
     }
     var c = customer(state.pid);
@@ -885,7 +885,7 @@ nav.tabs button.off { opacity: .6; }
       // 피그마 H0 Header: iMBank(회색) + 검색·알림 글자 버튼. "시연 고객" 전환은 발표자용으로 유지 (12-14)
       var na = (noticesOf().alerts || []).length;
       top.innerHTML = '<header class="hdr hdr-home"><div class="hdr-top"><span class="hdr-brand gray">' + esc(t("home.brand")) + '</span>' +
-        '<span class="hdr-right"><button class="txt-btn" data-off="1">' + esc(t("home.search")) + '</button><button class="txt-btn bell" data-sheet="alerts" aria-label="' + esc(t(na ? "alerts.label_new" : "alerts.title", { count: na })) + '">' + esc(t("home.alerts")) + (na ? '<span class="bell-dot"></span>' : "") + "</button>" +
+        '<span class="hdr-right"><button class="txt-btn" data-x="search">' + esc(t("home.search")) + '</button><button class="txt-btn bell" data-sheet="alerts" aria-label="' + esc(t(na ? "alerts.label_new" : "alerts.title", { count: na })) + '">' + esc(t("home.alerts")) + (na ? '<span class="bell-dot"></span>' : "") + "</button>" +
         '<button class="persona-btn" data-menu="1" aria-haspopup="true" aria-label="' + esc(t("app.persona_switch")) + '">' + esc(t("ppick.btn", { name: c ? c.name : state.pid })) + ICON.chevronDown + "</button></span></div></header>";
       return;
     }
@@ -906,7 +906,8 @@ nav.tabs button.off { opacity: .6; }
     var el = document.getElementById("tabs");
     el.style.display = hidden ? "none" : "flex";
     var cur = NAV_TAB[state.tab] || "home";
-    el.innerHTML = [["home", "tab.home", "home"], ["product", "tab.product", "bag"], ["benefit", "tab.benefit", "gift", 1], ["all", "tab.all", "grid", 1]].map(function (x) {
+    el.innerHTML = [["home", "tab.home", "home"], ["product", "tab.product", "bag"], ["benefit", "tab.benefit", "gift", 1], ["all", "tab.all", "grid", 2]].map(function (x) {
+      if (x[3] === 2) return '<button data-x="menu" class="' + (cur === "all" ? "on" : "") + '">' + ICON[x[2]] + "<span>" + esc(t(x[1])) + "</span></button>"; // 피그마 X5 전체메뉴
       if (x[3]) return '<button data-off="1" class="off">' + ICON[x[2]] + "<span>" + esc(t(x[1])) + "</span></button>";
       return '<button data-tab="' + x[0] + '" class="' + (cur === x[0] ? "on" : "") + '"' + (cur === x[0] ? ' aria-current="page"' : "") + ">" + ICON[x[2]] + "<span>" + esc(t(x[1])) + "</span></button>";
     }).join("");
@@ -915,13 +916,14 @@ nav.tabs button.off { opacity: .6; }
     state.mockUsed = false;
     state.warnings = [];
     BASIS = {};
-    var view = state.intro ? renderIntro() : state.tab === "home" ? renderHome() : state.tab === "product" ? renderProduct() : state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : state.tab === "spend" ? renderSpend() : state.tab === "cards" ? renderCards() : renderTax();
+    var view = state.intro ? renderIntro() : state.tab === "home" ? renderHome() : state.tab === "product" ? renderProduct() : state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : state.tab === "spend" ? renderSpend() : state.tab === "cards" ? renderCards() : state.tab === "x" ? renderX() : renderTax();
     if (typeof view === "string") view = { html: view };
     // 두 가지 톤 (Overview 원칙 ②): 실적·연말정산 = 분석 톤, 그 밖(홈·상품·추천·카드 상세) = 기본 톤
     document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" || state.tab === "spend" ? "tone-analysis" : "tone-base") + (state.tab === "home" ? " tone-home" : "") + (view.bg ? " bg-" + view.bg : "");
     state.hideTitle = !!view.hideTitle;
     renderTop(view.title !== undefined ? view.title : null);
     if (view.intro) document.getElementById("top").innerHTML = "";
+    if (view.plainBar) document.getElementById("top").innerHTML = '<div class="appbar x-bar-top"><button class="icon-btn" data-back="1" aria-label="' + esc(t("common.back_label")) + '">' + ICON.back + '</button><div class="x-bar-title">' + esc(view.title) + "</div></div>"; // 피그마 X5·X6: 뒤로 + 제목만
     renderTabs(view.title !== undefined && !view.keepTabs);
     renderMenu();
     var cta = document.getElementById("cta");
@@ -970,6 +972,12 @@ nav.tabs button.off { opacity: .6; }
           return '<span class="h0-prow">' + cardFace(r.card.product_code, r.card.type, "v") + '<span class="h0-pmain"><span class="h0-ptop"><span class="h0-pname">' + esc(r.card.card_name) + '</span><span class="h0-pst">' + esc(st) + "</span></span>" +
             barGauge(amtTotal(p.recognized), targetOf(p), null, (met ? "ok" : short ? "warn" : "") + " home") + "</span></span>";
         }).join("") + "</button>";
+    }
+    // iM 카드가 없을 때 (피그마 12-16 P2 홈 · 이소비): '내게 맞는 카드' → 다른 카드사 소비 불러오기 시트 → A1 → A2
+    if (!imCards(c).length) {
+      var oc = (c.cards || []).filter(function (k) { return !k.product_code; })[0];
+      out += '<button class="h0-entry" data-sheet="import"><span class="h0-entry-head"><span class="t-body b">' + esc(t("home.fit_title")) + '</span><span class="t-caption">' + esc(t("home.fit_basis")) + "</span></span>" +
+        '<span class="h0-entry-row">' + cardFace("", oc ? oc.type : "credit", "v") + '<span class="li-main"><span class="t-caption">' + esc(t("home.fit_none")) + '</span><span class="h0-fit-link">' + esc(t("home.fit_link")) + '</span></span><span class="chev">' + ICON.chevron + "</span></span></button>";
     }
     // 연말정산 배너 (피그마 Banner 연말정산 → B1 동의 → 연말정산)
     out += '<button class="h0-tax" data-goto="tax"><span class="h0-tax-ill" aria-hidden="true"><span class="ill-card"></span><span class="ill-calc">%</span></span><span class="h0-tax-q">' + esc(t("home.tax_q2", { year: DEMO.asof.slice(0, 4) })) + '</span><span class="h0-tax-go">' + esc(t("home.tax_go")) + '</span><span class="h0-tax-btn">' + esc(t("home.tax_btn")) + "</span></button>";
@@ -1486,6 +1494,27 @@ nav.tabs button.off { opacity: .6; }
       '<div class="apply-kv">' + rows.map(function (r) { return '<div class="kv"><span>' + esc(t(r[0])) + '</span><span class="r b">' + esc(r[1] || "") + "</span></div>"; }).join("") + "</div>" +
       (done ? '<button class="btn-primary sheet-btn" data-close="1">' + esc(t("common.ok")) + "</button>" : '<div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("apply.cancel")) + '</button><button class="btn-primary" data-sheet="applied">' + esc(t("apply.go")) + "</button></div>"));
   }
+  // 시트 · 개인형 IRP / 주택청약종합저축 공제 (피그마 12-16 B): 일반 안내만 (공제 계산에 넣지 않음, 가입은 기존 화면 = 범위 밖)
+  function openTaxProduct(k) {
+    var rows = t("txp." + k + "_rows").split("|").map(function (r) { var a = r.split("="); return '<div class="kv"><span>' + esc(a[0]) + '</span><span class="r b">' + esc(a[1]) + "</span></div>"; }).join("");
+    showSheet(sheetHeadX(t("txp." + k + "_title"), t("txp." + k + "_sub")) + '<div class="apply-kv">' + rows + '</div><div class="sheet-note">' + esc(t("txp." + k + "_note")) + "</div>" +
+      '<div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("common.close")) + '</button><button class="btn-primary" data-off="1">' + esc(t("txp.join")) + "</button></div>");
+  }
+  // 시트 · 다른 카드사 카드 더하기 → 카드사 연결 완료 (피그마 12-16 B, 화면만: 실제 연결·계산 변화 없음, 카드사 이름은 실제 회사 대신 A·B·C)
+  function openAddCard(done) {
+    var held = (customer(state.pid).cards || []).length;
+    if (done) return showSheet(sheetHeadX(t("addc.done_title"), t("addc.done_sub")) + '<div class="apply-kv"><div class="kv"><span>' + esc(t("addc.done_card")) + '</span><span class="r b">' + esc(t("addc.co", { x: "A" })) + "</span></div></div>" +
+      '<div class="sheet-note">' + esc(t("addc.done_note")) + '</div><button class="btn-primary sheet-btn" data-close="1">' + esc(t("common.ok")) + "</button>");
+    showSheet(sheetHeadX(t("addc.title"), t("addc.sub")) + '<div class="apply-kv"><div class="kv"><span>' + esc(t("addc.now")) + '</span><span class="r b">' + esc(t("addc.now_v", { n: held })) + "</span></div></div>" +
+      ["A", "B", "C"].map(function (x) { return '<div class="cn-row"><span>' + esc(t("addc.co", { x: x })) + '</span><span class="cn-link">' + esc(t("connect.link")) + "</span></div>"; }).join("") +
+      '<div class="sheet-note">' + esc(t("connect.note")) + '</div><div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("connect.later")) + '</button><button class="btn-primary" data-sheet="addcard_done">' + esc(t("connect.go")) + "</button></div>");
+  }
+  // 시트 · 다른 카드사 소비 불러오기 (피그마 12-16 P2): 고객의 다른 카드사 카드 → "불러오고 분석하기" = A1 로딩 → A2 (화면만, 이미 불러온 데이터 사용)
+  function openImport() {
+    var oc = (customer(state.pid).cards || []).filter(function (k) { return !k.product_code; });
+    showSheet(sheetHeadX(t("imp.title"), t("imp.sub")) + oc.map(function (k) { return '<div class="cn-row"><span>' + esc(String(k.card_name).replace(/^타사\s*/, t("imp.other") + " ")) + '</span><span class="cn-link">' + esc(t("connect.link")) + "</span></div>"; }).join("") +
+      '<div class="sheet-note">' + esc(t("connect.note")) + '</div><div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("connect.later")) + '</button><button class="btn-primary" data-find="1" data-imp="1">' + esc(t("imp.go")) + "</button></div>");
+  }
   // 시트 · 카드 선택 (피그마 C2 상단 카드 이름)
   function openCardPick() {
     var c = customer(state.pid), cards = imCards(c);
@@ -1670,6 +1699,102 @@ nav.tabs button.off { opacity: .6; }
   }
 
   // 카드 상품 목록 (12-14 피드백, 실제 앱 카드 탭: 신용카드·체크카드·프리미엄). 카드 이름·혜택 한 줄만, 금액은 상세에서
+  // ---------------------------------------------------------------- 피그마 12-16 X. 기존 iM뱅크 화면 (연결용): 우리 서비스에서 나가는 버튼이 닿는 곳
+  // X1·X2 카드 상세(트래블·ZENITH, 글은 피그마 원문 그대로) · X3 상품설명서(자리 막대) · X4 카드 이용내역 조회 · X5 전체메뉴 · X6 검색. 화면만, 계산 없음
+  var X_CARDS = { IM_TRAVEL: "travel", IM_ZENITH: "zenith" };
+  function xTop() { var s = (state.x && state.x.stack) || []; return s[s.length - 1] || { v: "menu" }; }
+  function renderX() {
+    var top = xTop();
+    if (top.v === "menu") return renderXMenu();
+    if (top.v === "search") return renderXSearch();
+    if (top.v === "card") return renderXCard(top.code);
+    if (top.v === "doc") return renderXDoc(top.code);
+    return renderXUsage();
+  }
+  function xItem(label, attr, isNew) { return '<button class="x-item" ' + attr + "><span>" + esc(label) + "</span>" + (isNew ? '<span class="x-new">' + esc(t("x.new")) + "</span>" : "") + "</button>"; }
+  // 고객마다 갈 곳이 다름 (피그마 X5 김실적·이소비·박연말): iM 카드가 없으면 실적충족현황 → 다른 카드사 소비 불러오기, 맞는 카드 찾기 → A1부터
+  function xLinks() {
+    var has = imCards(customer(state.pid)).length > 0;
+    return {
+      tax: 'data-goto="tax"', join: 'data-goto="cards"',
+      usage: has ? 'data-x="usage"' : 'data-off="1"',
+      perf: has ? 'data-goto="my"' : 'data-sheet="import"',
+      find: has ? 'data-find="credit"' : 'data-find="1"'
+    };
+  }
+  function renderXMenu() {
+    var L = xLinks(), off = 'data-off="1"';
+    var out = '<div class="x-menu"><button class="x-searchbox" data-x="search">' + ICON.search + "<span>" + esc(t("x.menu_ph")) + "</span></button>";
+    out += '<div class="x-sec em">' + esc(t("x.sec_tax")) + "</div>" + xItem(t("x.m_tax"), L.tax, true);
+    out += '<div class="x-sec">' + esc(t("x.sec_card")) + "</div>" + xItem(t("x.m_join"), L.join) + xItem(t("x.m_usage"), L.usage) + xItem(t("x.m_perf"), L.perf, true) + xItem(t("x.m_find"), L.find, true) +
+      xItem(t("x.m_bill"), off) + xItem(t("x.m_limit"), off) + xItem(t("x.m_lost"), off);
+    out += '<div class="x-sec">' + esc(t("x.sec_acct")) + "</div>" + xItem(t("x.m_accts"), off) + xItem(t("x.m_txs"), off);
+    out += '<div class="x-sec">' + esc(t("x.sec_transfer")) + "</div>" + xItem(t("x.m_send"), off) + xItem(t("x.m_auto"), off) + "</div>";
+    return { html: out, title: t("x.menu_title"), plainBar: true, keepTabs: true, bg: "white" };
+  }
+  function renderXSearch() {
+    var L = xLinks(), del = state.x.recentDel || {};
+    var out = '<div class="x-menu"><div class="x-searchbox">' + ICON.search + "<span>" + esc(t("x.search_ph")) + "</span></div>";
+    var recent = [["tax", "x.r_tax", "12.14", L.tax], ["perf", "x.r_perf", "12.10", L.perf]].filter(function (r) { return !del[r[0]]; });
+    out += '<div class="x-h">' + esc(t("x.recent")) + "</div>";
+    out += recent.length ? recent.map(function (r) { return '<div class="x-recent"><button class="x-rmain" ' + r[3] + ">" + esc(t(r[1])) + '</button><span class="x-rdate">' + r[2] + '</span><button class="x-rdel" data-xdel="' + r[0] + '" aria-label="' + esc(t("x.del")) + '">' + ICON.close + "</button></div>"; }).join("") : '<div class="t-caption x-empty">' + esc(t("x.recent_empty")) + "</div>";
+    out += '<div class="x-h">' + esc(t("x.popular")) + '</div><div class="x-tags">' + [["x.tag_tax", L.tax], ["x.tag_perf", L.perf], ["x.tag_rec", L.find], ["x.tag_auto", 'data-off="1"'], ["x.tag_faq", 'data-off="1"']].map(function (g) { return '<button class="x-tag" ' + g[1] + ">" + esc(t(g[0])) + "</button>"; }).join("") + "</div></div>";
+    return { html: out, title: t("x.search_title"), plainBar: true, bg: "white" };
+  }
+  function renderXCard(code) {
+    var k = "xc." + X_CARDS[code] + ".", r = ruleOf(code) || {};
+    var out = '<div class="x-card"><div class="x-hero">' + cardFace(code, r.type, "md") + '<div class="t-caption">' + esc(t(k + "kind")) + '</div><div class="x-name">' + esc(r.name || code) + '</div><div class="t-caption">' + esc(t(k + "tag")) + "</div></div>";
+    out += '<div class="apply-kv x-kv">' + t(k + "rows").split("|").map(function (s) { var a = s.split("="); return '<div class="kv"><span>' + esc(a[0]) + '</span><span class="r b">' + esc(a[1]) + "</span></div>"; }).join("") + "</div>";
+    out += '<div class="b3-h">' + esc(t("x.main_benefit")) + "</div>" + t(k + "benefits").split("|").map(function (s) { var a = s.split("="); return '<div class="x-ben"><span class="li-main"><b>' + esc(a[0]) + '</b><span class="t-caption">' + esc(a[1]) + '</span></span><span class="x-ben-v">' + esc(a[2]) + "</span></div>"; }).join("");
+    out += '<div class="b3-h">' + esc(t("x.check")) + '</div><ul class="x-notes">' + t(k + "notes").split("|").map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>";
+    out += '<div class="x-docs"><button class="btn-secondary" data-x="doc" data-code="' + esc(code) + '">' + esc(t("x.doc")) + '</button><button class="btn-secondary" data-x="doc" data-code="' + esc(code) + '">' + esc(t("x.terms")) + "</button></div></div>";
+    return { html: out, title: "", hideTitle: true, bg: "white", cta: '<button class="btn-primary" data-xapply="' + esc(code) + '">' + esc(t("x.apply")) + "</button>" };
+  }
+  function renderXDoc(code) {
+    var r = ruleOf(code) || {}, bars = '<span class="x-bar"></span><span class="x-bar"></span><span class="x-bar"></span><span class="x-bar s"></span>';
+    var out = '<div class="x-doc"><div class="x-title">' + esc(t("x.doc_title", { card: r.name || code })) + "</div>" + ["x.doc_1", "x.doc_2", "x.doc_3"].map(function (k) { return '<div class="x-dsec"><b>' + esc(t(k)) + "</b>" + bars + "</div>"; }).join("") +
+      '<button class="x-pdf" data-off="1">' + esc(t("x.pdf")) + "</button></div>";
+    return { html: out, title: "", hideTitle: true, bg: "white" };
+  }
+  // X4 카드 이용내역 조회: 고객 승인내역(관측분)을 기간·이용 구분으로 고르기만 함 (청구 금액 계산 없음)
+  var X_PERIODS = [["w1", 7], ["m1", 30], ["m3", 91], ["m6", 182]];
+  function renderXUsage() {
+    var c = customer(state.pid), cards = imCards(c), x = state.x;
+    var card = cardOf(c, x.ucard) || cards[0];
+    if (!card) return renderXMenu();
+    var per = x.uper || "m1", kind = x.ukind || "all";
+    var days = X_PERIODS.filter(function (p) { return p[0] === per; })[0][1];
+    var end = DEMO.asof.slice(0, 10), d0 = new Date(end + "T00:00:00Z"); d0.setUTCDate(d0.getUTCDate() - days + 1);
+    var start = d0.toISOString().slice(0, 10);
+    var kindOf = function (tx) { return tx.install_cnt >= 2 ? "inst" : "lump"; };
+    var list = txns(state.pid).filter(function (tx) { return tx.card_id === card.card_id && !tx.is_scenario && tx.dtime.slice(0, 10) >= start && tx.dtime.slice(0, 10) <= end && (kind === "all" || kindOf(tx) === kind); })
+      .sort(function (a, b) { return a.dtime < b.dtime ? 1 : -1; });
+    var sum = list.reduce(function (s, tx) { return s + (tx.amount || 0); }, 0);
+    var fmt = function (d) { return d.replace(/-/g, "."); };
+    var out = '<div class="x-usage"><div class="x-title">' + esc(t("x.usage_title")) + '</div><button class="x-select" data-sheet="xcard">' + esc(card.card_name) + ICON.chevronDown + "</button>";
+    out += '<div class="x-lbl">' + esc(t("x.period")) + '</div><div class="seg x-seg">' + X_PERIODS.concat([["self"]]).map(function (p) { return p[0] === "self" ? '<button data-off="1">' + esc(t("x.p_self")) + "</button>" : '<button data-xper="' + p[0] + '" class="' + (per === p[0] ? "on" : "") + '">' + esc(t("x.p_" + p[0])) + "</button>"; }).join("") + "</div>";
+    out += '<div class="x-lbl">' + esc(t("x.kind")) + '</div><div class="seg x-seg">' + [["all"], ["lump"], ["inst"], ["cash"]].map(function (p) { return p[0] === "cash" ? '<button data-off="1">' + esc(t("x.k_cash")) + "</button>" : '<button data-xkind="' + p[0] + '" class="' + (kind === p[0] ? "on" : "") + '">' + esc(t("x.k_" + p[0])) + "</button>"; }).join("") + "</div>";
+    out += '<button class="btn-primary x-go" data-xgo="1">' + esc(t("x.search_btn")) + "</button>";
+    out += '<div class="x-sum"><span class="t-caption">' + esc(t("x.range", { from: fmt(start), to: fmt(end), count: list.length })) + "</span><b>" + esc(won(sum)) + "</b></div>";
+    out += list.length ? list.map(function (tx) {
+      var sub = (tx.flags && tx.flags.AUTOPAY ? t("x.k_autopay") : tx.install_cnt >= 2 ? t("x.k_inst_n", { n: tx.install_cnt }) : t("x.k_lump")) + " · " + t(tx.status === "cancelled" ? "x.st_cancel" : "x.st_ok");
+      return '<div class="x-tx"><span class="x-tdate">' + esc(tx.dtime.slice(5, 10).replace("-", ".")) + '</span><span class="li-main"><span class="t-body">' + esc(tx.merchant_name || "—") + '</span><span class="t-caption">' + esc(sub) + '</span></span><b class="num">' + esc(won(tx.amount)) + "</b></div>";
+    }).join("") : '<div class="t-caption x-empty">' + esc(t("s1_2.tx_empty")) + "</div>";
+    out += '<div class="t-caption x-foot">' + esc(t("x.usage_note")) + "</div></div>";
+    return { html: out, title: "", hideTitle: true, bg: "white" };
+  }
+  function openXCardPick() {
+    var c = customer(state.pid);
+    showSheet(sheetHeadX(t("x.pick_title"), "") + '<div class="b1-list">' + imCards(c).map(function (k) { return '<button class="b1-card" data-xucard="' + esc(k.card_id) + '"><span class="li-main"><span class="b1-cname">' + esc(k.card_name) + "</span></span></button>"; }).join("") + "</div>");
+  }
+  function xPush(v, code) {
+    if (state.tab !== "x") state.x = { ret: state.tab, stack: [], recentDel: (state.x && state.x.recentDel) || {} };
+    var top = xTop();
+    if (state.x.stack.length && top.v === v && v !== "card" && v !== "doc") return; // 같은 화면을 또 쌓지 않음
+    state.x.stack.push({ v: v, code: code });
+    state.tab = "x"; state.nav = "push";
+  }
+
   function renderCards() {
     var kind = state.cards.kind;
     var all = ((window.CARD_RULES || {}).cards || []);
@@ -1688,7 +1813,7 @@ nav.tabs button.off { opacity: .6; }
     }).join("") + "</div>";
     out += '<div class="h2-count">' + esc(t("cards.count", { count: list.length })) + "</div>";
     out += list.map(function (r) {
-      return '<div class="h2-row"><button class="h2-rmain" data-s2="' + esc(r.product_code) + '" data-from="cards">' + cardFace(r.product_code, r.type, "sm") +
+      return '<div class="h2-row"><button class="h2-rmain" ' + (X_CARDS[r.product_code] ? 'data-x="card" data-code="' + esc(r.product_code) + '"' : 'data-s2="' + esc(r.product_code) + '" data-from="cards"') + '>' + cardFace(r.product_code, r.type, "sm") +
         '<span class="li-main"><span class="h2-rname">' + esc(r.name) + '</span><span class="h2-rsub">' + esc(cardTagline(r.product_code)) + '</span></span></button><button class="h2-heart" data-off="1" aria-label="' + esc(t("cards.like")) + '">' + (FIG.heart || "") + "</button></div>";
     }).join("") + "</div>";
     return { html: out, title: t("cards.title"), keepTabs: true, bg: "h2" };
@@ -1788,6 +1913,9 @@ nav.tabs button.off { opacity: .6; }
     if (state.s3.view === "consent") return renderConsent();
     if (state.s3.view === "income") return renderIncomeType();
     if (state.s3.view === "biz") return renderBizInfo();
+    if (state.s3.view === "bizalert") return renderBizAlert(false);
+    if (state.s3.view === "bizdone") return renderBizAlert(true);
+    if (state.s3.view === "bizprod") return renderBizProd();
     if (state.s3.view === "manual") return renderManual();
     if (state.s3.view === "scenario") return renderS32();
     // 12-16 형석(새 피그마): 심플(B2-s·B3-s)과 토글 삭제 → 피그마 B2·B3(기존 개선) 한 화면. 심플 화면은 share/temp1에만 남음
@@ -1916,7 +2044,7 @@ nav.tabs button.off { opacity: .6; }
       }).join("");
     if (r.pending && r.pending.count) out += '<button class="b3-pend" data-sheet="taxpending">' + esc(t("s3_1.pending_row", { count: r.pending.count, amount: won(r.pending.amount) })) + ICON.chevron + "</button>";
     else if ((r.pending_items || []).length) out += '<button class="b3-pend done" data-sheet="taxpending">' + esc(t("s3_1.pending_row_done", { count: r.pending_items.length })) + ICON.chevron + "</button>"; // 모두 고른 뒤에도 다시 열어 바꿀 수 있게
-    out += '<div class="b3-addwrap"><button class="b3-add" data-off="1">' + esc(t("s3_1.add_card")) + "</button></div>";
+    out += '<div class="b3-addwrap"><button class="b3-add" data-sheet="addcard">' + esc(t("s3_1.add_card")) + "</button></div>";
     // 월별 카드 사용금액 (12-14 피드백, 피그마에 없어 지금 모양 유지)
     var mu = r.monthly_usage || [];
     if (mu.length) {
@@ -1929,7 +2057,7 @@ nav.tabs button.off { opacity: .6; }
     out += "</div>";
     // 카드 말고도 공제받을 수 있는 상품 (피그마 B3, 범위 밖 안내)
     out += '<div class="b3-sec"><div class="b3-h">' + esc(t("s3_1.other_title")) + "</div>" +
-      ["s3_1.other_irp", "s3_1.other_house"].map(function (k, i) { return '<button class="b3-prod" data-off="1"><span class="b3-prod-ic p' + i + '">' + (i ? ILL.house : ILL.irp) + '</span><span class="li-main b">' + esc(t(k)) + '</span><span class="chev">' + ICON.chevron + "</span></button>"; }).join("") +
+      ["s3_1.other_irp", "s3_1.other_house"].map(function (k, i) { return '<button class="b3-prod" data-sheet="' + (i ? "house" : "irp") + '"><span class="b3-prod-ic p' + i + '">' + (i ? ILL.house : ILL.irp) + '</span><span class="li-main b">' + esc(t(k)) + '</span><span class="chev">' + ICON.chevron + "</span></button>"; }).join("") +
       '<div class="t-caption" style="margin-top:8px">' + esc(t("s3_1.other_note")) + "</div></div>";
     out += '<div class="footnote t-caption"><span>' + esc(t("s3_1.one_line", { year: r.year || "" })) + '</span><button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button></div>";
     out += '<button class="c2-row b3-notice" data-sheet="taxnotice"><span class="row-ic">' + ICON.alert + esc(t("s3_1.notice_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button>";
@@ -1986,13 +2114,43 @@ nav.tabs button.off { opacity: .6; }
     return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
   }
   // 피그마 B1-1b 사업소득자 안내 (바뀔 수 있음)
+  // 피그마 12-16 B-2 사업소득: B1-1b 5월 안내 → B1-1c 알림 설정 → B1-1d 완료 / B1-1e 사업자 맞춤 상품 (화면만: 실제 알림·가입 없음)
   function renderBizInfo() {
-    var out = b1Head("itype.biz_head_em", "itype.biz_head_1", "itype.biz_head_2", "itype.biz_sub2");
-    out += '<div class="b1-list"><div class="b1-card"><span class="b1-ic">' + ICON.calendar + '</span><span class="li-main"><span class="b1-cname">' + esc(t("itype.when")) + '</span><span class="b1-desc">' + esc(t("itype.when_sub")) + "</span></span></div>" +
-      '<button class="b1-card" data-off="1"><span class="b1-ic">' + (FIG.card || ICON.info) + '</span><span class="li-main"><span class="b1-cname">' + esc(t("itype.bizcard")) + '</span><span class="b1-desc">' + esc(t("itype.bizcard_sub")) + "</span></span></button>" +
-      '<button class="b1-link" data-itype="both"><span>' + esc(t("itype.also_wage")) + "</span>" + ICON.chevron + "</button></div>";
-    var cta = '<div class="b4-cta"><button class="btn-secondary" data-back="1">' + esc(t("itype.reselect")) + '</button><button class="btn-primary" data-goto="home">' + esc(t("s3_2.ok")) + "</button></div>";
+    var out = b1Head("biz2.head_em", "biz2.head_1", "biz2.head_2", "biz2.sub");
+    out += '<div class="b1-list"><button class="b1-card" data-s3="bizalert"><span class="b1-ic">' + ICON.calendar + '</span><span class="li-main"><span class="b1-cname">' + esc(t("biz2.alert")) + '</span><span class="b1-desc">' + esc(t("biz2.alert_sub")) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>" +
+      '<button class="b1-card" data-s3="bizprod"><span class="b1-ic">' + (FIG.card || ICON.info) + '</span><span class="li-main"><span class="b1-cname">' + esc(t("biz2.prod")) + '</span><span class="b1-desc">' + esc(t("biz2.prod_sub")) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>" +
+      '<button class="b1-link" data-itype="both"><span>' + esc(t("biz2.also_wage")) + "</span>" + ICON.chevron + "</button></div>";
+    var cta = '<div class="b4-cta"><button class="btn-secondary" data-back="1">' + esc(t("itype.reselect")) + '</button><button class="btn-primary" data-goto="home">' + esc(t("biz2.home")) + "</button></div>";
     return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
+  }
+  var BIZ_ALERTS = ["tax", "card", "loan"];
+  function renderBizAlert(done) {
+    var on = state.s3.bizAlerts = state.s3.bizAlerts || { tax: true, card: true, loan: false };
+    if (done) {
+      var out = b1Head("biz2.done_em", "biz2.done_1", "biz2.done_2", "biz2.done_sub");
+      out += '<div class="biz-push"><div class="biz-push-top"><span class="h0-im">iM</span><b>' + esc(t("biz2.push_from")) + "</b></div><b>" + esc(t("biz2.push_t")) + '</b><div class="t-caption">' + esc(t("biz2.push_s")) + "</div></div>";
+      out += '<div class="b3-h" style="margin-top:20px">' + esc(t("biz2.on_title")) + '</div><div class="apply-kv">' + BIZ_ALERTS.filter(function (k) { return on[k]; }).map(function (k) { return '<div class="kv"><span>' + esc(t("biz2.a_" + k)) + '</span><span class="r">' + esc(t("biz2.a_" + k + "_when")) + "</span></div>"; }).join("") + "</div>";
+      return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: '<div class="b4-cta"><button class="btn-secondary" data-s3="bizprod">' + esc(t("biz2.prod_short")) + '</button><button class="btn-primary" data-goto="home">' + esc(t("common.ok")) + "</button></div>" };
+    }
+    var out2 = b1Head("biz2.alert_em", "biz2.alert_1", "biz2.alert_2", "biz2.alert_sub2");
+    out2 += '<div class="b1-list">' + BIZ_ALERTS.map(function (k) {
+      return '<button class="b1-card biz-tog' + (on[k] ? " on" : "") + '" data-bizalert="' + k + '"><span class="li-main"><span class="b1-cname">' + esc(t("biz2.a_" + k)) + '</span><span class="b1-desc">' + esc(t("biz2.a_" + k + "_sub")) + '</span></span><span class="tog" aria-hidden="true"></span></button>';
+    }).join("") + '</div><div class="t-caption" style="margin-top:12px">' + esc(t("biz2.alert_note")) + "</div>";
+    return { html: out2, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: '<button class="btn-primary" data-s3="bizdone">' + esc(t("biz2.save")) + "</button>" };
+  }
+  function renderBizProd() {
+    var out = b1Head("biz2.p_em", "biz2.p_1", "biz2.p_2", "biz2.p_sub");
+    out += '<div class="b1-list">' + [["soho", "card"], ["bank", "bank"], ["loan", "loan"]].map(function (x) {
+      return '<button class="b1-card" data-sheet="biz_' + x[0] + '"><span class="li-main"><span class="b1-cname">' + esc(t("biz2." + x[0])) + '</span><span class="b1-desc">' + esc(t("biz2." + x[0] + "_sub")) + '</span></span><span class="chev">' + ICON.chevron + "</span></button>";
+    }).join("") + "</div>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: '<button class="btn-primary" data-goto="home">' + esc(t("biz2.home")) + "</button>" };
+  }
+  // 사업자 상품 시트 (피그마 X7 소호 카드·新사업자우대통장·사업자 대출): 상품 안내만, 소호 카드는 카드 신청 시트로
+  function openBizSheet(k) {
+    var rows = t("biz2." + k + "_rows").split("|").map(function (r) { var a = r.split("="); return '<div class="kv"><span>' + esc(a[0]) + '</span><span class="r b">' + esc(a[1]) + "</span></div>"; }).join("");
+    if (k === "soho") state.s2.applyCard = { name: t("biz2.soho"), fee: t("biz2.soho_fee") };
+    showSheet(sheetHeadX(t("biz2." + k), t("biz2." + k + "_desc")) + '<div class="apply-kv">' + rows + "</div>" +
+      (k === "soho" ? '<div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("common.close")) + '</button><button class="btn-primary" data-sheet="apply">' + esc(t("s2_4.apply")) + "</button></div>" : '<button class="btn-primary sheet-btn" data-close="1">' + esc(t("common.ok")) + "</button>"));
   }
   // 피그마 B1-2 직접 입력: 소득 유형 + 올해 예상 총급여(만 원) → 엔진 opts.annual_income
   function renderManual() {
@@ -2295,12 +2453,15 @@ nav.tabs button.off { opacity: .6; }
   }
   // 뒤로: 기능 상세 → 기능 첫 화면 → 홈/상품 탭
   function goBack() {
+    if (state.tab === "x") { state.x.stack.pop(); if (!state.x.stack.length) state.tab = state.x.ret || "home"; state.nav = "pop"; return; }
     if (state.tab === "rec") {
       if (state.s2.view === "detail" && (state.s2.from === "tax" || state.s2.from === "spend" || state.s2.from === "cards")) { state.tab = state.s2.from; state.s2.view = "list"; state.s2.from = null; } // 연말정산·소비 분석 추천 카드에서 들어온 경우
       else if (state.s2.view === "detail") state.s2.view = "list"; else if (state.s2.listFrom) { state.tab = state.s2.listFrom; state.s2.listFrom = null; } else state.tab = "product";
     }
     else if (state.tab === "tax") {
       if (state.s3.view === "consent") state.tab = "home";
+      else if (state.s3.view === "bizalert" || state.s3.view === "bizprod") state.s3.view = "biz";
+      else if (state.s3.view === "bizdone") state.s3.view = "bizalert";
       else if (state.s3.view === "biz") state.s3.view = state.s3.bizFrom || "income";
       else if ((state.s3.view === "income" || state.s3.view === "manual") && !state.s3.consented) state.s3.view = "consent";
       else if (state.s3.view === "scenario" && !state.s3.consented) state.s3.view = "consent";
@@ -2338,8 +2499,15 @@ nav.tabs button.off { opacity: .6; }
     if (d.sheet === "perfex") return openPerfEx();
     if (d.sheet === "caps") return openCaps();
     if (d.sheet === "cardpick") return openCardPick();
+    if (d.sheet === "xcard") return openXCardPick();
     if (d.sheet === "c3why") return openC3Why();
     if (d.sheet === "apply") return openApply(false);
+    if (d.sheet === "irp" || d.sheet === "house") return openTaxProduct(d.sheet);
+    if (d.sheet === "addcard") return openAddCard(false);
+    if (d.sheet === "import") return openImport();
+    if (/^biz_/.test(d.sheet || "")) return openBizSheet(d.sheet.slice(4));
+    if (d.bizalert) { var ba = state.s3.bizAlerts = state.s3.bizAlerts || { tax: true, card: true, loan: false }; ba[d.bizalert] = !ba[d.bizalert]; el.classList.toggle("on", ba[d.bizalert]); return; }
+    if (d.sheet === "addcard_done") return openAddCard(true);
     if (d.sheet === "applied") return openApply(true);
     if (d.sheet === "cardben") return openCardBen();
     if (d.sheet === "cardcalc") return openCardCalc();
@@ -2355,7 +2523,15 @@ nav.tabs button.off { opacity: .6; }
     if (d.intro === "pick") return openPersonaPick();
     if (d.pstart) { state.intro = null; introSeen(true); state.tab = "home"; render(); document.getElementById("main").scrollTop = 0; return; }
     if (d.off) return showToast(t("app.disabled"));
+    if (d.x) { closeSheet(); xPush(d.x, d.code); render(); document.getElementById("main").scrollTop = 0; return; }
+    if (d.xdel) { state.x.recentDel[d.xdel] = true; return render(); }
+    if (d.xper) { state.x.uper = d.xper; return render(); }
+    if (d.xkind) { state.x.ukind = d.xkind; return render(); }
+    if (d.xgo) return render();
+    if (d.xucard) { state.x.ucard = d.xucard; closeSheet(); return render(); }
+    if (d.xapply) { var xr = ruleOf(d.xapply) || {}; state.s2.applyCard = { name: xr.name, fee: t("xc." + X_CARDS[d.xapply] + ".fee") }; return openApply(false); }
     var fromTab = state.tab;
+    if (d.imp) closeSheet();
     if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.s2.first = d.find === "check" ? "check" : d.find === "credit" ? "credit" : null; state.s2.listFrom = fromTab === "tax" ? "tax" : null; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
     // S1-3 입력: 화면 다시 그리지 않고 입력칸만 바꿈
     if (d.add !== undefined) {
