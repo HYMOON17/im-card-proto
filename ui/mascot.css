@@ -596,3 +596,24 @@ button.tip.tip-go { width: 100%; border: 0; font-family: inherit; text-align: le
 .cap-rate { font-size: 13px; font-weight: 400; color: var(--label-alternative); margin-left: 4px; }
 .tg-fill.warn { background: #FFA51F; }
 .tg-fill.ok { background: var(--primary-normal); }
+/* UI팀 12-16 B3 신용/체크 비교 카드 */
+.b3-cmp { margin-top: 12px; padding: 18px; border: 1px solid #F1F3F4; border-radius: 16px; background: #fff; }
+.b3-cmp-t { font-size: 15px; font-weight: var(--fw-bold); color: var(--label-strong); margin-bottom: 4px; }
+.b3-cmp-r { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--label-alternative); }
+.b3-cmp-l { width: 52px; flex: 0 0 auto; }
+.b3-cmp-bar { flex: 1; height: 8px; border-radius: 4px; background: #F0F2F3; overflow: hidden; }
+.b3-cmp-bar span { display: block; height: 100%; border-radius: 4px; background: #DDE2E3; }
+.b3-cmp-r.hi .b3-cmp-bar span { background: var(--primary-normal); }
+.b3-cmp-v { width: 64px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.b3-cmp-r.hi { color: var(--label-strong); font-weight: var(--fw-bold); }
+.b3-cmp-r.hi .b3-cmp-v { color: var(--primary-normal); }
+.b3-cmp-d { margin-top: 12px; padding-bottom: 12px; border-bottom: 1px solid #F1F3F4; }
+.b3-cmp-go { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 0 0; border: 0; background: none; font-family: inherit; font-size: 14px; font-weight: var(--fw-bold); color: var(--primary-normal); cursor: pointer; }
+.b3-cmp-go svg { width: 16px; height: 16px; }
+/* UI팀 12-16: 상품 탭 상단, 근로+사업소득 알림 줄, 추천 '보유 중' */
+.hdr-prod .hdr-top { align-items: center; }
+.hdr-ptitle { font-size: 20px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.hdr-prod .icon-btn svg { width: 22px; height: 22px; }
+.b1-row { align-items: center; margin-top: 8px; }
+.b1-row .b1-cname { font-size: 15px; }
+.a2-held { display: block; margin-bottom: 4px; }

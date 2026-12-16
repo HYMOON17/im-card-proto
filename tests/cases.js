@@ -778,6 +778,12 @@
     ]);
   }
 
+  test("rule", "소비 분석", "SP1b", "others_merged = 그 밖 + 미분류 (UI팀 12-16 A2 4줄): 2만, 월 1만, 비중 67/20/13 = 100", function (t) {
+    var r = t.E.summarizeSpending(spendCust(t), t.ctx());
+    t.eq("합친 기타", r.others_merged && [r.others_merged.amount, r.others_merged.monthly_avg, r.others_merged.share_pct], [20000, 10000, 13]);
+    t.eq("상위 비중", r.others_merged && r.others_merged.top_share_pcts, [67, 20]);
+  });
+
   test("rule", "소비 분석", "SP1", "6개월 창(6~11월) 중 데이터가 시작된 10월부터 2개월: 합계 15만(취소 5만 제외), 월평균 7.5만, 식당 10만(월 5만)·카페 3만, 미분류 2만은 따로, 비중 67/20/0/13 = 100, 이번 달은 기준일까지 4만(12/20 결제 제외)", function (t) {
     var r = t.E.summarizeSpending(spendCust(t), t.ctx());
     t.eq("기간", r.period, { from: "2026-10", to: "2026-11", months: 2 });

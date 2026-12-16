@@ -85,6 +85,8 @@ const url = "file://" + file;
     await check("소득 유형");
     await click('button[data-itype="both"]');
     if (!(await pg.$(".b1-info"))) errs.push("근로 + 사업소득 안내가 없음");
+    await click('#main button.b1-row[data-s3="bizalert"]'); await check("근로+사업 → 사업 알림"); await click("button[data-back]"); // UI팀 12-16 (16)
+    if (!(await pg.$('button[data-itype="wage"]'))) errs.push("사업 알림 → 뒤로 = 소득 유형");
     await click('button[data-itype="biz"]'); await check("사업소득자 안내");
     // 피그마 12-16 B-2: 5월 알림 설정 → 토글 → 저장(켜 둔 알림) → 사업자 상품 → 시트 3개 → 뒤로 뒤로
     await click('button[data-s3="bizalert"]'); await check("사업 알림 설정");
@@ -148,16 +150,37 @@ const url = "file://" + file;
   // 피그마 12-16: C2 카드 선택 시트 · C4 결제 내역(인정/제외) · C3 결제 전 비교(결과 먼저 → 계산 근거 → 조건 바꾸기)
   await click('button[data-sheet="cardpick"]'); await check("카드 선택 시트"); await click('#sheet button[data-detail="C001"]');
   await click('button[data-go="tx"]'); await check("C4 인정"); await click('button[data-txtab="exc"]'); await check("C4 제외"); await click("button[data-back]");
-  await click('#main button[data-go="c3"]'); await check("C3 결과 먼저");
-  await click('button[data-sheet="c3why"]'); await check("C3 계산 근거"); await closeSheet();
-  await click('#main button[data-go="compare"]');
-  await click(".chips button[data-merchant]");
-  await click('button[data-add="10000"]');
-  await click('#cta button[data-go="submit"]');
-  await check("S1-4");
-  const move = await pg.$('button[data-choose="move"]');
-  if (move) { await move.click(); clicks++; await pg.waitForTimeout(300); } else errs.push("옮기기 버튼 없음 (S1-4)");
-  await check("S1-1 옮긴 뒤");
+  // UI팀 12-16 (05): C3 = 남은 결제 카드 바꾸기 안내 한 장 (결제 1건 입력 비교는 화면에서 뺌, 형석 결정)
+  await click('#main button[data-go="c3"]'); await check("C3 안내 (A체크 링크)");
+  if (!(await pg.$(".c3g-gain"))) errs.push("C3 안내에 다음 달 더 받는 할인이 없음");
+  await click('#cta button[data-sheet="perfalert"]'); await check("실적 알림 시트"); await closeSheet();
+  await click('#main button.c3g-card'); await check("C3 → 카드 실적 상세"); await click("button[data-back]");
+  if (!(await pg.$(".c3g"))) errs.push("C3에서 연 카드 상세 → 뒤로 = C3");
+  await click("button[data-back]");
+  if (!(await pg.$('button[data-sheet="cardpick"]'))) errs.push("C3 → 뒤로 = 카드 실적 상세");
+  // K-패스 상세 앤디 팁 → C3, 혜택 영역별 한도 시트(두 줄)
+  await click('button[data-sheet="cardpick"]'); await click('#sheet button[data-detail="C002"]');
+  await click("#main button.tip-go"); await check("C2 앤디 → C3"); await click("button[data-back]");
+  await click('#main button[data-sheet="caps"]'); await check("혜택 영역별 한도 시트");
+  if ((await pg.$$("#sheet .cap-row")).length > 3) errs.push("한도 시트는 한도 있는 영역·통합 한도만 (0원 나열 삭제)");
+  await closeSheet();
+  // 박연말 (07): iM 카드 1장 → 홈 실적 → 바로 A체크 상세, 앤디 → B4
+  await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p3"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]');
+  await click('button[data-goto="my"]'); await check("박연말 바로 실적 상세");
+  if (!(await pg.$(".c2v2"))) errs.push("박연말 실적은 목록 없이 상세여야 함");
+  await click("#main button.tip-go"); if (await pg.$('button[data-consent="nts"]')) await acceptConsent(); await check("박연말 앤디 → B4");
+  if (!(await pg.$('button[data-sheet="remain"]'))) errs.push("박연말 앤디 → B4(남은 12월 결제)");
+  // 상품 탭 상단 (18): 고객 이름·시연 고객 버튼 없음, 전체메뉴 '기존 화면' 시트
+  await toHub(); await click('button[data-tab="product"]');
+  if (await pg.$("#top button[data-menu]")) errs.push("상품 탭 상단에 시연 고객 버튼이 남음");
+  await click('nav.tabs button[data-x="menu"]'); await click('#main button[data-sheet="legacy"]'); await check("기존 화면 시트"); await closeSheet(); await click("button[data-back]");
+  await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p1"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]');
+  // A3 가진 카드 → '내 카드 실적 보기' → 실적 상세 → 뒤로 = A3
+  await toHub(); await click('button[data-tab="product"]'); await click('button[data-goto="cards"]'); await click("button[data-find]"); await waitLoading();
+  await click('#main button[data-s2="IM_A_CHECK"]'); await check("A3 가진 카드");
+  if (await pg.$("#main .donut-wrap")) errs.push("A3 업종별 도넛은 뺐어야 함 (12-16)");
+  await click('#cta button[data-detail]'); await check("A3 → 내 카드 실적"); await click("button[data-back]");
+  if (!(await pg.$('#cta button[data-detail]'))) errs.push("내 카드 실적 → 뒤로 = A3");
   // 이소비: 추천 → 다른 카드도 보기 → 카드 상품 목록(신용·체크·프리미엄) → 상세 (12-14 피드백, 가정 바꾸기 삭제)
   await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p2"]'); await click('button[data-pstart]'); await click('button[data-tab="product"]'); await click('button[data-goto="cards"]'); await click("button[data-find]"); await waitLoading();
   if (await pg.$('button[data-sheet="mile"]')) errs.push("S2-2에 가정 바꾸기가 남아 있음");
@@ -202,7 +225,8 @@ const url = "file://" + file;
   await click(".b3-pchip"); if (!(await pg.$(".sheet .b3-pdone"))) errs.push("분류 못한 결제 칩을 골라도 계산에 넣었다는 줄이 없음");
   await click(".b3-pchip.on"); if (await pg.$(".sheet .b3-pdone")) errs.push("분류 못한 결제 칩을 다시 눌러도 고르기가 안 풀림");
   await closeSheet();
-  await click(".b3-banner"); await check("B3 → B4"); await click("button[data-back]");
+  if (!(await pg.$(".b3-cmp"))) errs.push("B3에 신용/체크 비교 카드가 없음 (UI팀 12-16)");
+  await click(".b3-cmp-go"); await check("B3 비교 카드 → B4"); await click("button[data-back]");
   await click('button[data-s3="scenario"]');
   // 총급여 슬라이더 (6단계 N4): 6,000만이면 문턱 전 → 단계 줄이 바뀌어야 함
   await pg.$eval("#s3slider", (el) => { el.value = 60000000; el.dispatchEvent(new Event("input", { bubbles: true })); });
@@ -214,7 +238,8 @@ const url = "file://" + file;
   // 앞으로 이렇게 쓰면: 추천 체크카드 → S2-3 → 뒤로 → 연말정산 (N6)
   await click('#main button[data-s2][data-from="tax"]'); await check("S3-1 → S2-3 추천 체크카드");
   // 카드 신청 확인 → 완료 시트 (피그마 12-16, 화면만)
-  await click('#cta button[data-sheet="apply"]'); await check("카드 신청 확인"); await click('#sheet button[data-sheet="applied"]'); await check("카드 신청 완료"); await closeSheet();
+  if (await pg.$('#cta button[data-sheet="apply"]')) { await click('#cta button[data-sheet="apply"]'); await check("카드 신청 확인"); await click('#sheet button[data-sheet="applied"]'); await check("카드 신청 완료"); await closeSheet(); }
+  else if (!(await pg.$('#cta button[data-detail]'))) errs.push("가진 카드 상세에는 '내 카드 실적 보기'가 있어야 함");
   await click("button[data-back]");
   if (!(await pg.$('button[data-sheet="taxbasis"]'))) errs.push("S2-3에서 뒤로 가면 연말정산으로 돌아와야 함");
   await click('button[data-sheet="taxbasis"]'); await check("S3-3");
