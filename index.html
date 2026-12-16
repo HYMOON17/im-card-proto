@@ -140,6 +140,19 @@ svg { display: block; }
 .h0-perf.warn { color: var(--status-cautionary); }
 .h0-perf.ok { color: var(--primary-normal); }
 .h0-entry .chev svg { width: 20px; height: 20px; color: var(--label-strong); }
+/* 홈 이번 달 카드 실적 (12-16 디자인팀 시안) */
+.h0-all { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; color: var(--label-neutral); }
+.h0-all svg { width: 14px; height: 14px; }
+.h0-entry-sub { display: block; margin: -6px 0 6px; font-size: 14px; line-height: 1.5; color: var(--label-neutral); text-align: left; }
+.h0-prow { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.h0-prow .face.v { flex: 0 0 auto; }
+.h0-pmain { flex: 1; min-width: 0; }
+.h0-ptop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.h0-pname { font-size: 16px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h0-pst { flex: 0 0 auto; font-size: 15px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.bgauge.home { margin: 8px 0 0; }
+.bgauge.home .bg-target { display: none; }
+.bgauge.home:not(.ok):not(.warn) .bg-fill { background: var(--analysis-normal, #3B82F6); }
 .h0-tax { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; margin: 10px 0; padding: 24px 20px; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.35)); text-align: center; }
 .h0-tax-ill { position: relative; width: 160px; height: 110px; }
 .h0-tax-ill .ill-card { position: absolute; left: 20px; top: 18px; width: 70px; height: 90px; border-radius: 10px; background: linear-gradient(135deg, #B9F0E5, #6FD9C8); transform: rotate(-14deg); }
@@ -916,14 +929,20 @@ nav.tabs button.off { opacity: .6; }
     out += '<div class="h0-acct-wrap"><span class="h0-peek"></span>' + off("h0-acct", '<span class="h0-acct-top"><span class="h0-im">iM</span><span><span class="h0-acct-name">' + esc(t("home.acct_name")) + '</span><span class="h0-acct-no">' + esc(t("home.acct_no")) + '</span></span></span><span class="h0-acct-amt">' + esc(t("home.acct_hidden")) + '</span><span class="h0-acct-btn">' + esc(t("home.acct_tx")) + '</span><span class="h0-dots"><i></i><i class="on"></i><i></i><i></i><i></i></span>') + '<span class="h0-peek"></span></div>';
     out += off("h0-setting", esc(t("home.acct_setting")) + ICON.settings);
     out += '<div class="h0-tiles">' + off("h0-tile tall", esc(t("home.tile_all")) + '<span class="h0-ill card">' + ILL.acct + "</span>") + off("h0-tile tall", esc(t("home.tile_tx")) + '<span class="h0-ill coin">' + ILL.coin + "</span>") + off("h0-tile", esc(t("home.tile_meet"))) + off("h0-tile", esc(t("home.tile_invest"))) + "</div>";
-    // 추가 · 이번 달 카드 실적: 부족 예상 카드가 있으면 그 카드, 없으면 첫 카드
-    var cards = imCards(c), pick = null, pp = null;
-    cards.forEach(function (k) { var p = perfOf(k); if (!p) return; if (!pick || (p.state === "short_expected" && pp.state !== "short_expected")) { pick = k; pp = p; } });
-    if (pick) {
-      var short = pp.state === "short_expected";
-      var line = short ? t("home.perf_short", { amount: man(pp.forecast ? pp.forecast.shortfall : (pp.tier ? pp.tier.shortfall : 0)) }) : t(pp.state === "met" ? "home.perf_met" : "home.perf_ok");
-      out += '<button class="h0-entry" data-goto="my"><span class="h0-entry-head"><span class="t-body b">' + esc(t("home.perf_title")) + '</span><span class="t-caption muted">' + esc(t("home.perf_asof", { date: mdText(DEMO.asof.slice(0, 10)) })) + "</span></span>" +
-        '<span class="h0-entry-row">' + cardFace(pick.product_code, pick.type, "v") + '<span class="li-main"><span class="h0-card-name">' + esc(pick.card_name) + '</span><span class="h0-perf ' + (short ? "warn" : "ok") + '">' + esc(line) + '</span></span><span class="chev">' + ICON.chevron + "</span></span></button>";
+    // 추가 · 이번 달 카드 실적 (12-16 디자인팀 시안): 제목 + "전체 보기 ›", "기준일 · N장 중 M장 채웠어요", 카드마다 이름·상태·막대. 부족 예상 카드 먼저
+    var rows = [];
+    imCards(c).forEach(function (k) { var p = perfOf(k); if (p && targetOf(p)) rows.push({ card: k, p: p }); });
+    rows.sort(function (a, b) { return (b.p.state === "short_expected") - (a.p.state === "short_expected"); });
+    if (rows.length) {
+      var metN = rows.filter(function (r) { return r.p.state === "met"; }).length;
+      out += '<button class="h0-entry" data-goto="my"><span class="h0-entry-head"><span class="t-body b">' + esc(t("home.perf_title")) + '</span><span class="h0-all">' + esc(t("home.perf_all")) + ICON.chevron + "</span></span>" +
+        '<span class="h0-entry-sub">' + esc(t("home.perf_asof", { date: mdText(DEMO.asof.slice(0, 10)) }) + " · " + t("home.perf_count", { total: rows.length, met: metN })) + "</span>" +
+        rows.map(function (r) {
+          var p = r.p, short = p.state === "short_expected", met = p.state === "met";
+          var st = short ? t("home.perf_short2", { amount: man(p.forecast ? p.forecast.shortfall : (p.tier ? p.tier.shortfall : 0)) }) : t(met ? "home.perf_met2" : "home.perf_ok");
+          return '<span class="h0-prow">' + cardFace(r.card.product_code, r.card.type, "v") + '<span class="h0-pmain"><span class="h0-ptop"><span class="h0-pname">' + esc(r.card.card_name) + '</span><span class="h0-pst">' + esc(st) + "</span></span>" +
+            barGauge(amtTotal(p.recognized), targetOf(p), null, (met ? "ok" : short ? "warn" : "") + " home") + "</span></span>";
+        }).join("") + "</button>";
     }
     // 연말정산 배너 (피그마 Banner 연말정산 → B1 동의 → 연말정산)
     out += '<button class="h0-tax" data-goto="tax"><span class="h0-tax-ill" aria-hidden="true"><span class="ill-card"></span><span class="ill-calc">%</span></span><span class="h0-tax-q">' + esc(t("home.tax_q2", { year: DEMO.asof.slice(0, 4) })) + '</span><span class="h0-tax-go">' + esc(t("home.tax_go")) + '</span><span class="h0-tax-btn">' + esc(t("home.tax_btn")) + "</span></button>";
