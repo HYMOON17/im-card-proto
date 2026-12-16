@@ -61,24 +61,28 @@
 .a1-hero { position: relative; height: 330px; flex: 0 0 auto; background: linear-gradient(180deg, #E9F6EF 0%, #F6FBF8 70%, #fff 100%); overflow: hidden; }
 .a1-stage { position: absolute; left: 50%; top: 52%; width: 0; height: 0; }
 /* 궤도 선: 납작하게 기운 원(진짜 3D 회전, 다른 요소와 겹치지 않게 따로) */
-.a1-orbit { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; transform-style: preserve-3d; animation: a1Orbit 9s linear infinite; z-index: 0; }
 .a1-ring { position: absolute; border-radius: 50%; }
-.a1-ring.dash { inset: -6px; border: 1.5px dashed #BFD6EE; }
-.a1-dot { position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: var(--primary-normal); }
-@keyframes a1Orbit { from { transform: rotateX(58deg) rotateZ(0deg); } to { transform: rotateX(58deg) rotateZ(360deg); } }
-.a1-prog { position: absolute; left: -120px; top: -120px; width: 240px; height: 240px; transform: rotate(-90deg); z-index: 3; }
+.a1-ring.dash { left: -150px; top: -150px; width: 300px; height: 300px; border: 1.5px dashed #BFD6EE; z-index: 0; }
+/* 4단계 반복: 한 단계 = 로딩 한 단계 시간, 단계 사이는 부드럽게 90°씩 (피그마 Smart Animate) */
+.a1-dots { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; z-index: 1; animation: a1Step var(--a1-cycle, 3s) infinite; }
+.a1-dots i { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--primary-normal); }
+.a1-dots i.d0 { left: 50%; top: 0; }
+.a1-dots i.d1 { left: 100%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #4AA3FF; }
+.a1-dots i.d2 { left: 15%; top: 85%; width: 6px; height: 6px; margin: -3px 0 0 -3px; opacity: .6; }
+.a1-prog { position: absolute; left: -120px; top: -120px; width: 240px; height: 240px; z-index: 3; }
 .a1-prog circle { fill: none; stroke-width: 5; }
 .a1-prog .bg { stroke: #DDE8F3; }
-.a1-prog .fg { stroke: var(--primary-normal); stroke-linecap: round; stroke-dasharray: 716.3; stroke-dashoffset: 716.3; animation: a1Fill 3s linear forwards; }
-@keyframes a1Fill { to { stroke-dashoffset: 0; } }
+.a1-prog .fg { stroke: var(--primary-normal); stroke-linecap: round; stroke-dasharray: 190 526.3; }
+.a1-arc { transform-origin: 120px 120px; animation: a1Step var(--a1-cycle, 3s) infinite; }
+@keyframes a1Step {
+  0%, 15% { transform: rotate(-60deg); } 25%, 40% { transform: rotate(30deg); } 50%, 65% { transform: rotate(120deg); } 75%, 90% { transform: rotate(210deg); } 100% { transform: rotate(300deg); }
+}
 /* 칩 자리: 피그마 A1 (왼쪽 위·오른쪽 위·왼쪽 아래·오른쪽 아래). 히어로 안 퍼센트 자리라 화면 너비가 달라도 넘치지 않음 */
 .a1-slot { position: absolute; z-index: 7; animation: a1In .5s cubic-bezier(0.2, 0, 0, 1) backwards; }
 .a1-slot.s0 { left: 14px; top: 20%; animation-delay: .1s; }
 .a1-slot.s1 { right: 14px; top: 27%; animation-delay: .35s; }
 .a1-slot.s2 { left: 10px; top: 66%; animation-delay: .6s; }
 .a1-slot.s3 { right: 10px; top: 73%; animation-delay: .85s; }
-.a1-slot > .a1-chip { animation: a1Float 2.4s ease-in-out infinite alternate; }
-.a1-slot.s1 > .a1-chip { animation-delay: -.8s; } .a1-slot.s2 > .a1-chip { animation-delay: -1.6s; } .a1-slot.s3 > .a1-chip { animation-delay: -1.2s; }
 @keyframes a1In { from { opacity: 0; transform: perspective(400px) rotateY(-60deg) scale(.8); } to { opacity: 1; transform: none; } }
 @keyframes a1Float { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
 .a1-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 8px 14px 8px 10px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(26,51,51,.10); font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); }
@@ -102,7 +106,7 @@
 .a1-step.now { color: var(--primary-normal); font-weight: var(--fw-bold); }
 .a1-step.now .a1-ic { color: var(--primary-normal); }
 .a1-step:not(.done):not(.now) .a1-ic { border: 2px solid #CDD2D4; border-right-color: transparent; border-radius: 50%; width: 18px; height: 18px; animation: ldSpin .9s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .a1-orbit, .a1-slot > .a1-chip, .a1-andy { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .a1-dots, .a1-arc, .a1-andy { animation-play-state: paused; } }
 /* 피그마 A3 추천 카드 상세 (12-16) */
 .product-hero .hero-chips { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
 .product-hero .hero-chip { padding: 5px 12px; border-radius: 999px; background: #fff; font-size: 13px; color: var(--label-normal); }
@@ -324,3 +328,27 @@ button.b1-card { cursor: default; }
 .tax-tog { display: flex; width: fit-content; margin: 4px 0 12px auto; padding: 3px; border-radius: 999px; background: #F0F2F3; }
 .tax-tog button { padding: 6px 16px; border: 0; border-radius: 999px; background: none; font-family: inherit; font-size: 13px; font-weight: var(--fw-bold); color: var(--label-alternative); cursor: pointer; }
 .tax-tog button.on { background: #fff; color: var(--label-strong); box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
+
+/* ---- 기존 앱 메뉴 색 아이콘 · 피그마 H1 오늘의 금융 발견·카드뉴스 · H0 요즘 iM (12-16 형석) ---- */
+.pt-ic.pic-wrap { width: 38px; height: 38px; border-radius: 0; background: none; }
+.pic { width: 100%; height: 100%; display: block; }
+.h0-now-ic .ic .pic { width: 38px; height: 38px; }
+.h0-now-row .rpic { width: 22px; height: 22px; flex: 0 0 22px; margin-right: 4px; }
+.h1-disc { margin-top: 28px; }
+.h1-disc-t { font-size: 15px; color: var(--label-alternative); }
+.h1-chip { display: inline-flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 20px; border: 0; border-radius: 999px; background: #fff; font-family: inherit; font-size: 15px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, .04); }
+.h1-dots { display: grid; grid-template-columns: 6px 6px; gap: 3px; padding-left: 12px; border-left: 1px solid #F1F3F4; }
+.h1-dots i { width: 6px; height: 6px; border-radius: 50%; }
+.h1-dots i:nth-child(1) { background: #3D8BFF; } .h1-dots i:nth-child(2) { background: #2DC77A; } .h1-dots i:nth-child(3) { background: #FFC93C; } .h1-dots i:nth-child(4) { background: #F25555; }
+.h1-news { margin: 20px calc(-1 * var(--screen-pad)) 0; padding: 8px 0 16px; background: linear-gradient(90deg, #EDF5FC, #D1EBDB); overflow: hidden; }
+.h1-news-track { display: flex; gap: 12px; padding: 0 var(--screen-pad); overflow-x: auto; scrollbar-width: none; }
+.h1-news-track::-webkit-scrollbar { display: none; }
+.h1-nc { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 4px; height: 150px; border: 0; border-radius: 16px; text-align: left; font-family: inherit; color: #fff; cursor: pointer; }
+.h1-nc.c0 { width: 110px; align-items: center; background: radial-gradient(circle at 50% 60%, #FFE6D6, #F7C9B5); }
+.h1-nc-badge { width: 64px; height: 64px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(242, 85, 85, .2); }
+.h1-nc-badge .pic { width: 40px; height: 40px; }
+.h1-nc.c1 { width: 190px; padding: 22px 20px; background: linear-gradient(135deg, #1C78EB, #338CF5); }
+.h1-nc.c2 { width: 190px; padding: 22px 20px; background: linear-gradient(135deg, #10A37F, #2DC7A0); }
+.h1-nc-t { font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); }
+.h1-nc-s { margin-top: 10px; font-size: 11px; opacity: .9; }
+.h1-nc-v { font-size: 17px; font-weight: var(--fw-bold); }
