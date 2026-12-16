@@ -1359,6 +1359,52 @@
       var used = new Used();
       var mtr = used.add(ctx, "marginal_tax_rate") || 0; // 세율 가정 절세액 차이 (피그마 B3-s "세금 약 ○원", 12-16). 환급액이 아님
       var remaining = opts && typeof opts.remaining_amount === "number" ? Math.max(0, Math.floor(opts.remaining_amount)) : null;
+      // 카드 혜택 차이 (피그마 B4 "카드 혜택까지 합치면", 12-16): 시나리오 결제를 보유 카드에 넣었을 때 그 달 혜택이 얼마 늘어나는지.
+      // 규칙이 있는 iM 카드는 카드 엔진(benefitCore)으로 계산(넣기 전·후 차이), 규칙이 없는 카드(타사)는 결제액 × other_card_benefit_rate(가정).
+      var baseTxns = normalize(customer, ctx).txns;
+      var ruleCards = (customer.cards || []).map(function (c) {
+        return { card: c, rule: c.product_code ? ruleOf(ctx, c.product_code) : null };
+      });
+      var otherRate = null;
+      var benefitMemo = {};
+      function cardBenefitIn(rc, txns, month) {
+        var u2 = new Used();
+        var prev = perfCore(rc.rule, rc.card.card_id, txns, addMonths(month, -1), ctx).recognized;
+        return benefitCore(rc.rule, rc.card.card_id, txns, month, prev, ctx, u2).total;
+      }
+      function cardBenefitDelta(sTxns) {
+        var byCard = {}, byType = {}, total = amt();
+        var spent = {};
+        sTxns.forEach(function (t) {
+          spent[t.card_id] = (spent[t.card_id] || 0) + t.amount;
+        });
+        var months = {};
+        sTxns.forEach(function (t) {
+          months[t.month] = true;
+        });
+        var withTxns = baseTxns.concat(sTxns).sort(byDtime);
+        ruleCards.forEach(function (rc) {
+          if (!spent[rc.card.card_id]) return;
+          var d;
+          if (rc.rule) {
+            d = amt();
+            Object.keys(months).forEach(function (m) {
+              var key = rc.card.card_id + "|" + m;
+              if (!benefitMemo[key]) benefitMemo[key] = cardBenefitIn(rc, baseTxns, m);
+              d = amtAdd(d, amtSub(cardBenefitIn(rc, withTxns, m), benefitMemo[key]));
+            });
+          } else {
+            if (otherRate === null) otherRate = used.add(ctx, "other_card_benefit_rate") || 0;
+            d = amt(0, Math.floor(spent[rc.card.card_id] * otherRate + 1e-9));
+          }
+          byCard[rc.card.card_id] = d;
+          var ty2 = rc.card.type || "credit";
+          byType[ty2] = amtAdd(byType[ty2] || amt(), d);
+          total = amtAdd(total, d);
+        });
+        return { total: total, by_card: byCard, by_type: byType };
+      }
+      var firstBen = null;
       var list = (customer.scenarios || []).map(function (s0) {
         var s = remaining === null ? s0 : scaleScenario(s0, remaining);
         var u = {};
@@ -1366,9 +1412,18 @@
           u[k] = baseUsage[k];
         });
         var p = { count: basePending.count, amount: basePending.amount };
-        addTaxUsage(u, p, normalizeScenario(customer, s, ctx), ty.year, ctx, income, yr);
+        var sTxns = normalizeScenario(customer, s, ctx);
+        addTaxUsage(u, p, sTxns, ty.year, ctx, income, yr);
         var r = taxCompute(u, income, children, yr);
         if (first === null) first = r.deduction.total;
+        var ben = cardBenefitDelta(sTxns);
+        if (firstBen === null) firstBen = ben;
+        var benVs = amtSub(ben.total, firstBen.total);
+        var byTypeVs = {};
+        Object.keys(ben.by_type).concat(Object.keys(firstBen.by_type)).forEach(function (k) {
+          byTypeVs[k] = amtSub(ben.by_type[k] || amt(), firstBen.by_type[k] || amt());
+        });
+        var taxSave = { confirmed: 0, assumed: Math.floor((r.deduction.total - first) * mtr + 1e-9) };
         var added = {};
         Object.keys(u).forEach(function (k) {
           if (u[k] !== baseUsage[k]) added[k] = u[k] - baseUsage[k];
@@ -1379,7 +1434,12 @@
           deduction: r.deduction,
           delta_vs_base: r.deduction.total - baseR.deduction.total,
           delta_vs_first: r.deduction.total - first,
-          tax_saving_vs_first: { confirmed: 0, assumed: Math.floor((r.deduction.total - first) * mtr + 1e-9), rate: mtr },
+          tax_saving_vs_first: { confirmed: taxSave.confirmed, assumed: taxSave.assumed, rate: mtr },
+          card_benefit: ben.total,
+          card_benefit_by_card: ben.by_card,
+          card_benefit_vs_first: benVs,
+          card_benefit_vs_first_by_type: byTypeVs,
+          net_vs_first: amtAdd(taxSave, benVs),
           base_hit: r.limits.base_hit,
           usage_added: added
         };

@@ -61,21 +61,27 @@
 .a1-hero { position: relative; height: 330px; flex: 0 0 auto; background: linear-gradient(180deg, #E9F6EF 0%, #F6FBF8 70%, #fff 100%); overflow: hidden; }
 .a1-stage { position: absolute; left: 50%; top: 52%; width: 0; height: 0; }
 /* 궤도 선: 납작하게 기운 원(진짜 3D 회전, 다른 요소와 겹치지 않게 따로) */
-.a1-orbit { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; transform-style: preserve-3d; animation: a1Orbit 6s linear infinite; z-index: 0; }
+.a1-orbit { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; transform-style: preserve-3d; animation: a1Orbit 9s linear infinite; z-index: 0; }
 .a1-ring { position: absolute; border-radius: 50%; }
-.a1-ring.dash { inset: -10px; border: 1.5px dashed #BFD6EE; }
-.a1-ring.arc { inset: 24px; border: 3px solid #C9DCF5; border-top-color: var(--primary-normal); border-right-color: var(--primary-normal); }
-@keyframes a1Orbit { from { transform: rotateX(68deg) rotateZ(0deg); } to { transform: rotateX(68deg) rotateZ(360deg); } }
-/* 칩: 타원을 돌며 앞(아래)에 오면 크고 앤디 앞에, 뒤(위)로 가면 작고 흐리게 앤디 뒤로 → 입체로 도는 느낌 */
-.a1-slot { position: absolute; left: 0; top: 0; animation: a1Y 3s ease-in-out infinite alternate; }
-.a1-slot > .a1-chip { animation: a1X 3s ease-in-out infinite alternate; }
-.a1-slot.s0, .a1-slot.s0 > .a1-chip { animation-delay: 0s, 0s; } .a1-slot.s0 > .a1-chip { animation-delay: -1.5s; }
-.a1-slot.s1 { animation-delay: -1.5s; } .a1-slot.s1 > .a1-chip { animation-delay: -3s; }
-.a1-slot.s2 { animation-delay: -3s; } .a1-slot.s2 > .a1-chip { animation-delay: -4.5s; }
-.a1-slot.s3 { animation-delay: -4.5s; } .a1-slot.s3 > .a1-chip { animation-delay: -6s; }
-@keyframes a1Y { from { transform: translateY(-88px) scale(.8); opacity: .7; z-index: 1; } to { transform: translateY(70px) scale(1.05); opacity: 1; z-index: 9; } }
-@keyframes a1X { from { transform: translate(calc(-50% - 130px), -50%); } to { transform: translate(calc(-50% + 130px), -50%); } }
-.a1-chip { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 8px 14px 8px 10px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(26,51,51,.10); font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.a1-ring.dash { inset: -6px; border: 1.5px dashed #BFD6EE; }
+.a1-dot { position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: var(--primary-normal); }
+@keyframes a1Orbit { from { transform: rotateX(58deg) rotateZ(0deg); } to { transform: rotateX(58deg) rotateZ(360deg); } }
+.a1-prog { position: absolute; left: -120px; top: -120px; width: 240px; height: 240px; transform: rotate(-90deg); z-index: 3; }
+.a1-prog circle { fill: none; stroke-width: 5; }
+.a1-prog .bg { stroke: #DDE8F3; }
+.a1-prog .fg { stroke: var(--primary-normal); stroke-linecap: round; stroke-dasharray: 716.3; stroke-dashoffset: 716.3; animation: a1Fill 3s linear forwards; }
+@keyframes a1Fill { to { stroke-dashoffset: 0; } }
+/* 칩 자리: 피그마 A1 (왼쪽 위·오른쪽 위·왼쪽 아래·오른쪽 아래). 히어로 안 퍼센트 자리라 화면 너비가 달라도 넘치지 않음 */
+.a1-slot { position: absolute; z-index: 7; animation: a1In .5s cubic-bezier(0.2, 0, 0, 1) backwards; }
+.a1-slot.s0 { left: 14px; top: 20%; animation-delay: .1s; }
+.a1-slot.s1 { right: 14px; top: 27%; animation-delay: .35s; }
+.a1-slot.s2 { left: 10px; top: 66%; animation-delay: .6s; }
+.a1-slot.s3 { right: 10px; top: 73%; animation-delay: .85s; }
+.a1-slot > .a1-chip { animation: a1Float 2.4s ease-in-out infinite alternate; }
+.a1-slot.s1 > .a1-chip { animation-delay: -.8s; } .a1-slot.s2 > .a1-chip { animation-delay: -1.6s; } .a1-slot.s3 > .a1-chip { animation-delay: -1.2s; }
+@keyframes a1In { from { opacity: 0; transform: perspective(400px) rotateY(-60deg) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes a1Float { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+.a1-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 8px 14px 8px 10px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(26,51,51,.10); font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); }
 .a1-chip .cat-tile { flex: 0 0 22px; width: 22px; height: 22px; background: none; border-radius: 0; color: var(--primary-normal); }
 .a1-chip .cat-tile svg { width: 20px; height: 20px; }
 .a1-chip.on { background: var(--primary-normal); color: #fff; }
@@ -96,7 +102,7 @@
 .a1-step.now { color: var(--primary-normal); font-weight: var(--fw-bold); }
 .a1-step.now .a1-ic { color: var(--primary-normal); }
 .a1-step:not(.done):not(.now) .a1-ic { border: 2px solid #CDD2D4; border-right-color: transparent; border-radius: 50%; width: 18px; height: 18px; animation: ldSpin .9s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .a1-orbit, .a1-slot, .a1-slot > .a1-chip, .a1-andy { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .a1-orbit, .a1-slot > .a1-chip, .a1-andy { animation-play-state: paused; } }
 /* 피그마 A3 추천 카드 상세 (12-16) */
 .product-hero .hero-chips { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
 .product-hero .hero-chip { padding: 5px 12px; border-radius: 999px; background: #fff; font-size: 13px; color: var(--label-normal); }
@@ -225,6 +231,11 @@
 .b4-opt { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line-normal-neutral); border-radius: 14px; background: #fff; font-family: inherit; font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; }
 .b4-opt.on { border-color: var(--primary-normal); background: #DFF2EC; }
 .b4-opt svg { width: 20px; height: 20px; }
+.b4-gap { height: 20px; margin: 24px -24px 0; background: #F5F5F5; }
+.b4-mh { padding: 28px 0 4px; font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); letter-spacing: -0.005em; }
+.b4-em { border-bottom: 0; }
+.b4-em > span { font-weight: var(--fw-bold); color: var(--label-strong); }
+.b4-em .r { color: var(--primary-normal); }
 .b4-cta { display: flex; gap: 8px; }
 .b4-cta > button { flex: 1; }
 .b4-cta .btn-secondary { flex: 0 0 45%; }
@@ -232,3 +243,84 @@
 .b3-bul { margin: 8px 0 12px; padding-left: 0; list-style: none; }
 .b3-bul li { position: relative; padding: 8px 0 8px 12px; font-size: 15px; line-height: 1.5; color: var(--label-neutral); }
 .b3-bul li::before { content: "·"; position: absolute; left: 0; }
+
+/* ---- 피그마 B1 정보 제공 동의 · B1-1 소득 유형 · B1-1b · B1-2 (12-16) ---- */
+.b1-head { padding: 8px 0; }
+.b1-head .h { margin: 0; font-size: 24px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); letter-spacing: -0.01em; }
+.b1-head .h .em { color: var(--primary-brand, #00C4A6); }
+.b1-sub { margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--label-neutral, #757575); }
+.b1-all { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 20px; padding: 18px 16px; border: 0; border-radius: 12px; background: #F0F3F3; font-family: inherit; font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; text-align: left; }
+.b1-all svg { width: 22px; height: 22px; color: var(--label-alternative); }
+.b1-all.on svg { color: var(--primary-normal); }
+.b1-row { display: flex; align-items: center; margin-top: 10px; border: 1px solid #F1F3F4; border-radius: 12px; }
+.b1-tog { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 16px 0 16px 16px; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.b1-box { width: 22px; height: 22px; flex: 0 0 auto; border: 1.5px solid #E0E0E0; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: #fff; }
+.b1-box.on { background: var(--primary-normal); border-color: var(--primary-normal); }
+.b1-box svg { width: 14px; height: 14px; }
+.b1-name { display: block; font-size: 15px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b1-req { color: var(--primary-normal); }
+.b1-opt-tag, .b1-name .b1-opt { color: var(--label-alternative); }
+.b1-desc { display: block; font-size: 13px; line-height: 1.4; color: var(--label-alternative); margin-top: 2px; }
+.b1-chev { flex: 0 0 auto; width: 48px; height: 48px; border: 0; background: none; cursor: pointer; color: var(--label-strong); display: inline-flex; align-items: center; justify-content: center; }
+.b1-chev svg { width: 20px; height: 20px; }
+.b1-note { display: flex; gap: 6px; margin-top: 16px; font-size: 13px; line-height: 1.4; color: var(--label-alternative); }
+.b1-note svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; color: var(--label-strong); }
+.b1-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+button.b1-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 18px 20px; border: 1px solid #F1F3F4; border-radius: 14px; background: #fff; font-family: inherit; text-align: left; cursor: pointer; }
+button.b1-opt.on { background: #DFF2EC; border: 1.5px solid var(--primary-normal); }
+.b1-oname { display: flex; align-items: center; gap: 6px; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b1-badge { padding: 1px 8px; border: 1px solid var(--primary-normal); border-radius: 10px; background: #fff; font-size: 12px; font-weight: var(--fw-bold); color: var(--primary-normal); }
+.b1-radio { width: 22px; height: 22px; flex: 0 0 auto; border: 1.5px solid #C4C4C4; border-radius: 50%; background: #fff; }
+button.b1-opt.on .b1-radio { border: 6px solid var(--primary-normal); }
+.b1-info { padding: 14px 16px; border-radius: 12px; background: #F0F3F3; font-size: 13px; line-height: 1.5; color: var(--label-neutral, #757575); }
+.b1-card { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 18px; border: 1px solid #F1F3F4; border-radius: 14px; background: #fff; font-family: inherit; text-align: left; }
+button.b1-card { cursor: default; }
+.b1-ic { width: 36px; height: 36px; flex: 0 0 auto; border-radius: 10px; background: #F0F3F3; display: inline-flex; align-items: center; justify-content: center; color: var(--label-strong); }
+.b1-ic svg { width: 20px; height: 20px; }
+.b1-cname { display: block; font-size: 15px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b1-link { display: flex; align-items: center; gap: 8px; width: 100%; padding: 16px 18px; border: 0; border-radius: 14px; background: #F0F3F3; font-family: inherit; font-size: 13px; line-height: 1.4; color: var(--label-neutral, #757575); text-align: left; cursor: pointer; }
+.b1-link span { flex: 1; }
+.b1-link svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--label-strong); }
+.b1-field { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; }
+.b1-flabel { font-size: 13px; font-weight: var(--fw-medium, 500); color: var(--label-alternative); }
+.b1-input { display: flex; align-items: center; padding: 14px 18px; border: 1.5px solid var(--primary-normal); border-radius: 12px; background: #fff; }
+.b1-input input { flex: 1; min-width: 0; border: 0; outline: 0; font-family: inherit; font-size: 18px; font-weight: var(--fw-bold); color: var(--label-strong); background: none; }
+.b1-unit { font-size: 17px; color: var(--label-alternative); }
+.b1-hint { font-size: 13px; color: #B4B4B4; }
+
+/* ---- 피그마 H2 카드 상품몰 (12-16) ---- */
+.bg-h2 #main, .bg-h2 .screen { background: linear-gradient(180deg, #DDF3EA 0, #EAF7F2 420px, #F4F7F6 520px); }
+.bg-h2 .screen { padding-bottom: 0; }
+.h2-hero { position: relative; margin: 0 calc(-1 * var(--screen-pad)); padding: 12px 0 28px; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.h2-peek { position: absolute; top: 60px; width: 32px; height: 252px; border-radius: 14px; }
+.h2-peek.l { left: 0; border-radius: 0 14px 14px 0; width: 18px; background: linear-gradient(180deg, #333, #666); }
+.h2-peek.r { right: 0; border-radius: 14px 0 0 14px; width: 18px; background: linear-gradient(180deg, #ED4080, #F780A6); }
+.h2-promo { position: relative; display: flex; flex-direction: column; width: 236px; height: 340px; padding: 24px 20px 14px; border: 0; border-radius: 16px; background: linear-gradient(160deg, #12A27F 0%, #0B9C79 60%, #0A8F70 100%); box-shadow: 0 8px 20px rgba(0, 77, 51, .15); color: #fff; text-align: left; font-family: inherit; cursor: pointer; }
+.h2-pname { font-size: 11px; line-height: 1.4; opacity: .9; }
+.h2-phead { margin-top: 8px; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); max-width: 150px; }
+.h2-pface { flex: 1; display: flex; align-items: center; justify-content: center; }
+.h2-pface { padding: 6px 0 10px; }
+.h2-pface .face.md { width: 106px; border-radius: 8px; transform: rotate(-10deg); box-shadow: 0 10px 22px rgba(0, 0, 0, .22); }
+.h2-ptags { display: flex; align-items: center; justify-content: space-between; font-size: 11px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .25); }
+.h2-ptags svg { width: 14px; height: 14px; }
+.h2-find { display: flex; align-items: center; gap: 8px; margin-top: 28px; padding: 13px 16px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 2px 10px rgba(0, 51, 38, .08); font-family: inherit; font-size: 15px; color: var(--label-strong); cursor: pointer; }
+.h2-find > svg:first-child { width: 20px; height: 20px; color: var(--primary-normal); }
+.h2-find > svg:last-child { width: 14px; height: 14px; }
+.h2-sheet { margin: 0 calc(-1 * var(--screen-pad)); padding: 28px 24px 32px; border-radius: 28px 28px 0 0; background: #fff; min-height: 360px; }
+.h2-tabs { display: flex; gap: 8px; }
+.h2-tabs button { padding: 10px 18px; border: 0; border-radius: 20px; background: #F0F2F3; font-family: inherit; font-size: 15px; color: #B4B4B4; cursor: pointer; }
+.h2-tabs button.on { background: #0AA088; color: #fff; font-weight: var(--fw-bold); }
+.h2-count { margin: 18px 0 10px; font-size: 13px; color: var(--label-alternative); }
+.h2-row { display: flex; align-items: center; margin-top: 12px; border: 1px solid #F1F3F4; border-radius: 12px; }
+.h2-rmain { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 14px 0 14px 18px; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.h2-rmain .face.sm { flex: 0 0 auto; }
+.h2-rname { display: block; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.h2-rsub { display: block; font-size: 13px; line-height: 1.4; color: var(--label-alternative); }
+.h2-heart { flex: 0 0 auto; width: 52px; height: 52px; border: 0; background: none; color: var(--label-strong); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.h2-heart svg { width: 22px; height: 22px; }
+.bg-h2 #top, .bg-h2 .appbar { background: #DDF3EA; }
+
+/* 연말정산 심플/상세 토글 (12-16 형석) */
+.tax-tog { display: flex; width: fit-content; margin: 4px 0 12px auto; padding: 3px; border-radius: 999px; background: #F0F2F3; }
+.tax-tog button { padding: 6px 16px; border: 0; border-radius: 999px; background: none; font-family: inherit; font-size: 13px; font-weight: var(--fw-bold); color: var(--label-alternative); cursor: pointer; }
+.tax-tog button.on { background: #fff; color: var(--label-strong); box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }

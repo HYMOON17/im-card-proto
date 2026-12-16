@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · 28f80a7 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-15 · d50235a+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -241,6 +241,11 @@
 .b4-opt { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line-normal-neutral); border-radius: 14px; background: #fff; font-family: inherit; font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; }
 .b4-opt.on { border-color: var(--primary-normal); background: #DFF2EC; }
 .b4-opt svg { width: 20px; height: 20px; }
+.b4-gap { height: 20px; margin: 24px -24px 0; background: #F5F5F5; }
+.b4-mh { padding: 28px 0 4px; font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); letter-spacing: -0.005em; }
+.b4-em { border-bottom: 0; }
+.b4-em > span { font-weight: var(--fw-bold); color: var(--label-strong); }
+.b4-em .r { color: var(--primary-normal); }
 .b4-cta { display: flex; gap: 8px; }
 .b4-cta > button { flex: 1; }
 .b4-cta .btn-secondary { flex: 0 0 45%; }
@@ -248,6 +253,81 @@
 .b3-bul { margin: 8px 0 12px; padding-left: 0; list-style: none; }
 .b3-bul li { position: relative; padding: 8px 0 8px 12px; font-size: 15px; line-height: 1.5; color: var(--label-neutral); }
 .b3-bul li::before { content: "·"; position: absolute; left: 0; }
+
+/* ---- 피그마 B1 정보 제공 동의 · B1-1 소득 유형 · B1-1b · B1-2 (12-16) ---- */
+.b1-head { padding: 8px 0; }
+.b1-head .h { margin: 0; font-size: 24px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--label-strong); letter-spacing: -0.01em; }
+.b1-head .h .em { color: var(--primary-brand, #00C4A6); }
+.b1-sub { margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--label-neutral, #757575); }
+.b1-all { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 20px; padding: 18px 16px; border: 0; border-radius: 12px; background: #F0F3F3; font-family: inherit; font-size: 17px; font-weight: var(--fw-bold); color: var(--label-strong); cursor: pointer; text-align: left; }
+.b1-all svg { width: 22px; height: 22px; color: var(--label-alternative); }
+.b1-all.on svg { color: var(--primary-normal); }
+.b1-row { display: flex; align-items: center; margin-top: 10px; border: 1px solid #F1F3F4; border-radius: 12px; }
+.b1-tog { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 16px 0 16px 16px; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.b1-box { width: 22px; height: 22px; flex: 0 0 auto; border: 1.5px solid #E0E0E0; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: #fff; }
+.b1-box.on { background: var(--primary-normal); border-color: var(--primary-normal); }
+.b1-box svg { width: 14px; height: 14px; }
+.b1-name { display: block; font-size: 15px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b1-req { color: var(--primary-normal); }
+.b1-opt-tag, .b1-name .b1-opt { color: var(--label-alternative); }
+.b1-desc { display: block; font-size: 13px; line-height: 1.4; color: var(--label-alternative); margin-top: 2px; }
+.b1-chev { flex: 0 0 auto; width: 48px; height: 48px; border: 0; background: none; cursor: pointer; color: var(--label-strong); display: inline-flex; align-items: center; justify-content: center; }
+.b1-chev svg { width: 20px; height: 20px; }
+.b1-note { display: flex; gap: 6px; margin-top: 16px; font-size: 13px; line-height: 1.4; color: var(--label-alternative); }
+.b1-note svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; color: var(--label-strong); }
+.b1-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+button.b1-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 18px 20px; border: 1px solid #F1F3F4; border-radius: 14px; background: #fff; font-family: inherit; text-align: left; cursor: pointer; }
+button.b1-opt.on { background: #DFF2EC; border: 1.5px solid var(--primary-normal); }
+.b1-oname { display: flex; align-items: center; gap: 6px; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b1-badge { padding: 1px 8px; border: 1px solid var(--primary-normal); border-radius: 10px; background: #fff; font-size: 12px; font-weight: var(--fw-bold); color: var(--primary-normal); }
+.b1-radio { width: 22px; height: 22px; flex: 0 0 auto; border: 1.5px solid #C4C4C4; border-radius: 50%; background: #fff; }
+button.b1-opt.on .b1-radio { border: 6px solid var(--primary-normal); }
+.b1-info { padding: 14px 16px; border-radius: 12px; background: #F0F3F3; font-size: 13px; line-height: 1.5; color: var(--label-neutral, #757575); }
+.b1-card { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 18px; border: 1px solid #F1F3F4; border-radius: 14px; background: #fff; font-family: inherit; text-align: left; }
+button.b1-card { cursor: default; }
+.b1-ic { width: 36px; height: 36px; flex: 0 0 auto; border-radius: 10px; background: #F0F3F3; display: inline-flex; align-items: center; justify-content: center; color: var(--label-strong); }
+.b1-ic svg { width: 20px; height: 20px; }
+.b1-cname { display: block; font-size: 15px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.b1-link { display: flex; align-items: center; gap: 8px; width: 100%; padding: 16px 18px; border: 0; border-radius: 14px; background: #F0F3F3; font-family: inherit; font-size: 13px; line-height: 1.4; color: var(--label-neutral, #757575); text-align: left; cursor: pointer; }
+.b1-link span { flex: 1; }
+.b1-link svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--label-strong); }
+.b1-field { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; }
+.b1-flabel { font-size: 13px; font-weight: var(--fw-medium, 500); color: var(--label-alternative); }
+.b1-input { display: flex; align-items: center; padding: 14px 18px; border: 1.5px solid var(--primary-normal); border-radius: 12px; background: #fff; }
+.b1-input input { flex: 1; min-width: 0; border: 0; outline: 0; font-family: inherit; font-size: 18px; font-weight: var(--fw-bold); color: var(--label-strong); background: none; }
+.b1-unit { font-size: 17px; color: var(--label-alternative); }
+.b1-hint { font-size: 13px; color: #B4B4B4; }
+
+/* ---- 피그마 H2 카드 상품몰 (12-16) ---- */
+.bg-h2 #main, .bg-h2 .screen { background: linear-gradient(180deg, #DDF3EA 0, #EAF7F2 420px, #F4F7F6 520px); }
+.bg-h2 .screen { padding-bottom: 0; }
+.h2-hero { position: relative; margin: 0 calc(-1 * var(--screen-pad)); padding: 12px 0 28px; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.h2-peek { position: absolute; top: 48px; width: 32px; height: 222px; border-radius: 14px; }
+.h2-peek.l { left: 0; border-radius: 0 14px 14px 0; width: 18px; background: linear-gradient(180deg, #333, #666); }
+.h2-peek.r { right: 0; border-radius: 14px 0 0 14px; width: 18px; background: linear-gradient(180deg, #ED4080, #F780A6); }
+.h2-promo { position: relative; display: flex; flex-direction: column; width: 220px; height: 296px; padding: 28px 20px 14px; border: 0; border-radius: 16px; background: linear-gradient(160deg, #12A27F 0%, #0B9C79 60%, #0A8F70 100%); box-shadow: 0 8px 20px rgba(0, 77, 51, .15); color: #fff; text-align: left; font-family: inherit; cursor: pointer; }
+.h2-pname { font-size: 11px; line-height: 1.4; opacity: .9; }
+.h2-phead { margin-top: 8px; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); max-width: 150px; }
+.h2-pface { flex: 1; display: flex; align-items: center; justify-content: center; }
+.h2-pface .face { transform: rotate(-8deg); box-shadow: 0 6px 14px rgba(0, 0, 0, .18); }
+.h2-ptags { display: flex; align-items: center; justify-content: space-between; font-size: 11px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .25); }
+.h2-ptags svg { width: 14px; height: 14px; }
+.h2-find { display: flex; align-items: center; gap: 8px; margin-top: 28px; padding: 13px 16px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 2px 10px rgba(0, 51, 38, .08); font-family: inherit; font-size: 15px; color: var(--label-strong); cursor: pointer; }
+.h2-find > svg:first-child { width: 20px; height: 20px; color: var(--primary-normal); }
+.h2-find > svg:last-child { width: 14px; height: 14px; }
+.h2-sheet { margin: 0 calc(-1 * var(--screen-pad)); padding: 28px 24px 32px; border-radius: 28px 28px 0 0; background: #fff; min-height: 360px; }
+.h2-tabs { display: flex; gap: 8px; }
+.h2-tabs button { padding: 10px 18px; border: 0; border-radius: 20px; background: #F0F2F3; font-family: inherit; font-size: 15px; color: #B4B4B4; cursor: pointer; }
+.h2-tabs button.on { background: #0AA088; color: #fff; font-weight: var(--fw-bold); }
+.h2-count { margin: 18px 0 10px; font-size: 13px; color: var(--label-alternative); }
+.h2-row { display: flex; align-items: center; margin-top: 12px; border: 1px solid #F1F3F4; border-radius: 12px; }
+.h2-rmain { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 14px 0 14px 18px; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.h2-rmain .face.sm { flex: 0 0 auto; }
+.h2-rname { display: block; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); color: var(--label-strong); }
+.h2-rsub { display: block; font-size: 13px; line-height: 1.4; color: var(--label-alternative); }
+.h2-heart { flex: 0 0 auto; width: 52px; height: 52px; border: 0; background: none; color: var(--label-strong); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.h2-heart svg { width: 22px; height: 22px; }
+.bg-h2 #top, .bg-h2 .appbar { background: #DDF3EA; }
 
 </style>
 <style>
@@ -2526,6 +2606,13 @@ window.ASSUMPTIONS = {
       "editable_by": ["planner", "customer"],
       "ui": { "screen": "planner", "control": "number", "min": 0, "max": 0.495, "step": 0.011 },
       "note": "12-12 6단계 N5: 예상 소득공제액 × 이 세율 = 줄어드는 세금 추정(근거 창에만). 기본 16.5% = 과세표준 1,400만~5,000만 원 구간 15% + 지방소득세 10%. 실제 세액·환급액과 다름"
+    },
+    {
+      "key": "other_card_benefit_rate", "label": "규칙 없는 카드(타사)의 결제액 대비 혜택률",
+      "value": 0.01, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 0.05, "step": 0.001 },
+      "note": "12-16 피그마 B4 \"카드 혜택까지 합치면\": 같은 소비를 다른 카드로 옮길 때 규칙이 없는 카드(타사 신용카드 등)에서 줄어드는 혜택 = 결제액 × 이 비율(가정). 기본 1% = 피그마 예시(60만 원 → 6,000원). iM 카드는 카드 규칙으로 계산"
     },
     {
       "key": "spending_basis_months", "label": "소비 분석 기간",
@@ -30496,29 +30583,60 @@ window.COPY = {
     "product.t_insurance": { "text": "보험/노란우산", "where": "상품 첫 화면 타일 (준비 중)" },
     "product.t_kids": { "text": "우리아이", "where": "상품 첫 화면 타일 (준비 중)" },
     "product.t_group": { "text": "iM금융상품", "where": "상품 첫 화면 타일 (준비 중)" },
-    "cards.event_head": { "text": "품격 있는 당신을 위한 프리미엄 카드", "where": "카드 화면 맨 위 이벤트 카드 문구" },
+    "cards.event_head": { "text": "내 취향저격 한정판", "where": "카드 상품몰 맨 위 홍보 카드 문구 1줄 (피그마 H2, 12-16)" },
+    "cards.event_head_2": { "text": "iM A 체크카드", "where": "카드 상품몰 홍보 카드 문구 2줄" },
+    "cards.event_tags": { "text": "#온라인쇼핑 #편의점", "where": "카드 상품몰 홍보 카드 아래 태그 (피그마 H2)" },
+    "cards.like": { "text": "관심 상품", "where": "카드 상품몰 하트 버튼 (기존 화면, 비활성)" },
     "cards.find": { "text": "내게 맞는 혜택 찾기", "where": "카드 화면 → 로딩 → 카드 추천 (12-14 피드백)" },
-    "consent.app_title": { "text": "정보 제공 동의", "where": "연말정산 정보 제공 동의 상단 바 (12-14 피드백, 화면만)" },
-    "consent.head_em": { "text": "연말정산", "where": "동의 화면 제목 강조" },
-    "consent.head_1": { "text": "에 필요한 정보를", "where": "동의 화면 제목 1줄" },
-    "consent.head_2": { "text": "불러올게요", "where": "동의 화면 제목 2줄" },
-    "consent.sub": { "text": "동의하신 정보만 분석에 활용해요.", "where": "동의 화면 제목 아래" },
-    "consent.all": { "text": "전체 동의", "where": "동의 화면" },
-    "consent.required": { "text": "[필수]", "where": "동의 화면 필수 표시" },
-    "consent.nts": { "text": "국세청 (홈택스)", "where": "동의 항목" },
-    "consent.nts_sub": { "text": "작년 총급여 · 올해 현금영수증 사용액", "where": "동의 항목 설명" },
-    "consent.optional_title": { "text": "정밀 분석을 위한 추가 정보", "where": "동의 화면 선택 묶음 제목" },
-    "consent.optional": { "text": "(선택)", "where": "동의 화면 선택 표시" },
-    "consent.nhis": { "text": "국민건강보험공단", "where": "동의 항목" },
-    "consent.nhis_sub": { "text": "건강보험료 납부내역", "where": "동의 항목 설명" },
-    "consent.nps": { "text": "국민연금공단", "where": "동의 항목" },
-    "consent.nps_sub": { "text": "국민연금 납부내역", "where": "동의 항목 설명" },
-    "consent.mois": { "text": "행정안전부", "where": "동의 항목" },
-    "consent.mois_sub": { "text": "주민등록표 정보 (공제 대상 확인 보조)", "where": "동의 항목 설명" },
-    "consent.note": { "text": "선택 항목은 연말정산의 정밀한 분석(예상 공제액, 공제 대상 확인 등)을 위해 쓰는 정보로, 카드 소득공제 분석에 꼭 필요하지는 않아요.", "where": "동의 화면 안내" },
-    "consent.optional_ok": { "text": "선택 항목에 동의하지 않아도 기본 분석이 가능해요.", "where": "동의 화면 안내" },
-    "consent.load": { "text": "동의하고 정보 불러오기", "where": "동의 화면 주 버튼 → 연말정산 결과" },
-    "consent.manual": { "text": "직접 입력할게요", "where": "동의 화면 아래 링크 → 총급여 직접 입력" },
+    "consent.app_title": { "text": "정보 제공 동의", "where": "연말정산 정보 제공 동의 (피그마 B1, 제목은 숨김)" },
+    "consent.head_em": { "text": "연말정산", "where": "B1 제목 강조" },
+    "consent.head_1": { "text": "에 필요한", "where": "B1 제목 1줄" },
+    "consent.head_2": { "text": "정보를 불러올게요", "where": "B1 제목 2줄" },
+    "consent.sub": { "text": "동의한 정보만 계산에 써요", "where": "B1 제목 아래" },
+    "consent.all": { "text": "전체 동의", "where": "B1" },
+    "consent.required": { "text": "[필수]", "where": "B1 필수 표시" },
+    "consent.optional": { "text": "[선택]", "where": "B1 선택 표시" },
+    "consent.nts": { "text": "국세청(홈택스)", "where": "B1 동의 항목" },
+    "consent.nts_sub": { "text": "작년 총급여 · 올해 현금영수증 사용액", "where": "B1 동의 항목 설명" },
+    "consent.nts_use": { "text": "기준금액 · 예상 소득공제", "where": "동의 항목 시트 · 쓰는 곳" },
+    "consent.mois": { "text": "행정안전부", "where": "B1 동의 항목" },
+    "consent.mois_sub": { "text": "주민등록표 — 부양가족 카드 사용분 합산", "where": "B1 동의 항목 설명" },
+    "consent.mois_use": { "text": "부양가족 카드 사용분 합산", "where": "동의 항목 시트 · 쓰는 곳" },
+    "consent.info_what": { "text": "불러오는 정보", "where": "동의 항목 시트" },
+    "consent.info_use": { "text": "쓰는 곳", "where": "동의 항목 시트" },
+    "consent.note": { "text": "카드 사용액은 마이데이터로 불러와요. 선택 항목은 동의하지 않아도 계산할 수 있어요.", "where": "B1 안내 한 줄" },
+    "consent.load": { "text": "동의하고 불러오기", "where": "B1 주 버튼 → B1-1 소득 유형" },
+    "consent.manual": { "text": "직접 입력", "where": "B1 보조 버튼 → B1-2 직접 입력" },
+    "itype.head_em": { "text": "소득 유형", "where": "B1-1 제목 강조 (소득 유형 화면은 팀 논의로 바뀔 수 있음)" },
+    "itype.head_1": { "text": "을", "where": "B1-1 제목 1줄" },
+    "itype.head_2": { "text": "확인해 주세요", "where": "B1-1 제목 2줄" },
+    "itype.sub": { "text": "홈택스에서 불러온 소득으로 미리 골라 뒀어요", "where": "B1-1 제목 아래" },
+    "itype.wage": { "text": "근로소득자", "where": "소득 유형 선택지" },
+    "itype.wage_sub": { "text": "직장인 · 연말정산", "where": "소득 유형 설명" },
+    "itype.biz": { "text": "사업소득자", "where": "소득 유형 선택지 → B1-1b" },
+    "itype.biz_sub": { "text": "프리랜서 · 개인사업자 · 5월 종합소득세", "where": "소득 유형 설명" },
+    "itype.both": { "text": "근로 + 사업소득", "where": "소득 유형 선택지 (B1-1a)" },
+    "itype.both_sub": { "text": "직장 다니며 부업 · 투잡", "where": "소득 유형 설명" },
+    "itype.hometax": { "text": "홈택스", "where": "근로소득자 옆 표시 (홈택스에서 불러옴)" },
+    "itype.both_info": { "text": "카드 소득공제는 근로소득으로 계산해요. 사업소득은 다음 해 5월 종합소득세로 합산해서 신고해요.", "where": "B1-1a 안내 상자" },
+    "itype.next": { "text": "다음", "where": "B1-1·B1-2 버튼 → 연말정산" },
+    "itype.biz_head_em": { "text": "카드 소득공제", "where": "B1-1b 제목 강조" },
+    "itype.biz_head_1": { "text": "는", "where": "B1-1b 제목 1줄" },
+    "itype.biz_head_2": { "text": "직장인만 받을 수 있어요", "where": "B1-1b 제목 2줄" },
+    "itype.biz_sub2": { "text": "사업소득은 다음 해 5월 종합소득세로 신고해요", "where": "B1-1b 제목 아래" },
+    "itype.when": { "text": "신고 시기", "where": "B1-1b 줄" },
+    "itype.when_sub": { "text": "다음 해 5월 1일 ~ 31일", "where": "B1-1b 줄 설명" },
+    "itype.bizcard": { "text": "사업용 카드 등록", "where": "B1-1b 줄 (기존 화면, 비활성)" },
+    "itype.bizcard_sub": { "text": "개인사업자는 홈택스에 사업용 카드를 등록하면 신고할 때 경비 내역을 불러올 수 있어요", "where": "B1-1b 줄 설명" },
+    "itype.also_wage": { "text": "직장에도 다니고 있다면, 근로소득으로 카드 공제를 계산해 드려요", "where": "B1-1b 링크 → B1-1a" },
+    "itype.reselect": { "text": "다시 고르기", "where": "B1-1b 보조 버튼 (뒤로)" },
+    "manual.head_em": { "text": "소득 유형", "where": "B1-2 제목 강조" },
+    "manual.head_1": { "text": "과 급여를", "where": "B1-2 제목 1줄" },
+    "manual.head_2": { "text": "입력해 주세요", "where": "B1-2 제목 2줄" },
+    "manual.sub": { "text": "입력한 정보로만 계산해요", "where": "B1-2 제목 아래" },
+    "manual.income_label": { "text": "올해 예상 총급여", "where": "B1-2 입력 칸 이름" },
+    "manual.unit": { "text": "만 원", "where": "B1-2 입력 단위" },
+    "manual.hint": { "text": "비과세 소득을 뺀 금액이에요", "where": "B1-2 입력 칸 아래" },
     "s2_2.annual_net": { "text": "연간 예상 순혜택", "where": "S2-2 카드별" },
     "s2_3.monthly": { "text": "월별 시뮬레이션", "where": "S2-3" },
     "s2_3.cap_hit": { "text": "한도 도달", "where": "S2-3 월별 표" },
@@ -30955,7 +31073,12 @@ window.COPY = {
     "s3_2.tax_less": { "text": "줄어드는 세금은 약 {amount}이에요", "where": "B4 결론 아래 (tax_saving_vs_first, 한계세율 가정)" },
     "s3_2.remain_label": { "text": "남은 {month}월에 결제할 금액", "where": "B4 선택 상자·시트 제목" },
     "s3_2.remain_sub": { "text": "평소 {month}월 결제 금액으로 미리 골라 뒀어요", "where": "B4 결제 금액 시트 설명" },
-    "s3_2.other_check": { "text": "다른 체크카드", "where": "B4 아래 버튼 → 카드 상품 목록(체크)" },
+    "s3_2.merge_title": { "text": "카드 혜택까지 합치면", "where": "B4 아래 묶음 제목 (피그마 12-16)" },
+    "s3_2.merge_tax": { "text": "줄어드는 세금", "where": "B4 합치면 1줄 (tax_saving_vs_first)" },
+    "s3_2.merge_credit": { "text": "줄어드는 신용카드 할인", "where": "B4 합치면 2줄 (card_benefit_vs_first_by_type.credit, 타사 카드는 결제액 × 가정 혜택률)" },
+    "s3_2.merge_check": { "text": "늘어나는 체크카드 할인", "where": "B4 합치면 (체크 혜택이 늘 때만, 피그마에 없음)" },
+    "s3_2.merge_net": { "text": "합치면", "where": "B4 합치면 강조 줄 (net_vs_first)" },
+    "s3_2.other_check": { "text": "다른 체크카드", "where": "B4 아래 버튼 → 로딩 → A2 체크카드 먼저 (피그마)" },
     "s3_2.ok": { "text": "확인", "where": "B4 아래 버튼 (돌아가기)" },
     "s3_1.pending_title_n": { "text": "분류하지 못한 결제 {count}건", "where": "B3 분류 못한 결제 시트 제목" },
     "s3_1.pending_sub": { "text": "공제 대상인지 알 수 없어 계산에서 뺀 결제예요", "where": "B3 분류 못한 결제 시트 설명 (결제수단 고르기는 엔진 미지원)" },
@@ -30999,7 +31122,7 @@ window.COPY = {
 window.CARD_FACES = {
   "schema_version": "1.0",
   "note": "화면 전용 카드 앞면 설정 (docs/ui_guide.md 6장). 실제 카드 디자인이 아니라 구분용 가상 색이다. from/to: 그라데이션 색, text: light|dark (글자색), short: 앞면 아래 짧은 이름, image: 개발 중 쓸 이미지 경로(없으면 null), premium: 카드 상품 목록 프리미엄 탭에 넣을지(12-14). event: 카드 화면 맨 위 이벤트 카드(12-14). 전달본에서는 assets/cards/<product_code>.png가 있으면 build.py가 자동으로 넣는다.",
-  "event": "IM_ZENITH",
+  "event": "IM_A_CHECK",
   "default": { "from": "#076B54", "to": "#55C888", "text": "light", "short": "iM CARD", "image": null },
   "cards": {
     "IM_A_CHECK":         { "from": "#1E8C77", "to": "#55C888", "text": "light", "short": "A CHECK", "image": null },
@@ -32619,6 +32742,52 @@ window.ICONS = {
       var used = new Used();
       var mtr = used.add(ctx, "marginal_tax_rate") || 0; // 세율 가정 절세액 차이 (피그마 B3-s "세금 약 ○원", 12-16). 환급액이 아님
       var remaining = opts && typeof opts.remaining_amount === "number" ? Math.max(0, Math.floor(opts.remaining_amount)) : null;
+      // 카드 혜택 차이 (피그마 B4 "카드 혜택까지 합치면", 12-16): 시나리오 결제를 보유 카드에 넣었을 때 그 달 혜택이 얼마 늘어나는지.
+      // 규칙이 있는 iM 카드는 카드 엔진(benefitCore)으로 계산(넣기 전·후 차이), 규칙이 없는 카드(타사)는 결제액 × other_card_benefit_rate(가정).
+      var baseTxns = normalize(customer, ctx).txns;
+      var ruleCards = (customer.cards || []).map(function (c) {
+        return { card: c, rule: c.product_code ? ruleOf(ctx, c.product_code) : null };
+      });
+      var otherRate = null;
+      var benefitMemo = {};
+      function cardBenefitIn(rc, txns, month) {
+        var u2 = new Used();
+        var prev = perfCore(rc.rule, rc.card.card_id, txns, addMonths(month, -1), ctx).recognized;
+        return benefitCore(rc.rule, rc.card.card_id, txns, month, prev, ctx, u2).total;
+      }
+      function cardBenefitDelta(sTxns) {
+        var byCard = {}, byType = {}, total = amt();
+        var spent = {};
+        sTxns.forEach(function (t) {
+          spent[t.card_id] = (spent[t.card_id] || 0) + t.amount;
+        });
+        var months = {};
+        sTxns.forEach(function (t) {
+          months[t.month] = true;
+        });
+        var withTxns = baseTxns.concat(sTxns).sort(byDtime);
+        ruleCards.forEach(function (rc) {
+          if (!spent[rc.card.card_id]) return;
+          var d;
+          if (rc.rule) {
+            d = amt();
+            Object.keys(months).forEach(function (m) {
+              var key = rc.card.card_id + "|" + m;
+              if (!benefitMemo[key]) benefitMemo[key] = cardBenefitIn(rc, baseTxns, m);
+              d = amtAdd(d, amtSub(cardBenefitIn(rc, withTxns, m), benefitMemo[key]));
+            });
+          } else {
+            if (otherRate === null) otherRate = used.add(ctx, "other_card_benefit_rate") || 0;
+            d = amt(0, Math.floor(spent[rc.card.card_id] * otherRate + 1e-9));
+          }
+          byCard[rc.card.card_id] = d;
+          var ty2 = rc.card.type || "credit";
+          byType[ty2] = amtAdd(byType[ty2] || amt(), d);
+          total = amtAdd(total, d);
+        });
+        return { total: total, by_card: byCard, by_type: byType };
+      }
+      var firstBen = null;
       var list = (customer.scenarios || []).map(function (s0) {
         var s = remaining === null ? s0 : scaleScenario(s0, remaining);
         var u = {};
@@ -32626,9 +32795,18 @@ window.ICONS = {
           u[k] = baseUsage[k];
         });
         var p = { count: basePending.count, amount: basePending.amount };
-        addTaxUsage(u, p, normalizeScenario(customer, s, ctx), ty.year, ctx, income, yr);
+        var sTxns = normalizeScenario(customer, s, ctx);
+        addTaxUsage(u, p, sTxns, ty.year, ctx, income, yr);
         var r = taxCompute(u, income, children, yr);
         if (first === null) first = r.deduction.total;
+        var ben = cardBenefitDelta(sTxns);
+        if (firstBen === null) firstBen = ben;
+        var benVs = amtSub(ben.total, firstBen.total);
+        var byTypeVs = {};
+        Object.keys(ben.by_type).concat(Object.keys(firstBen.by_type)).forEach(function (k) {
+          byTypeVs[k] = amtSub(ben.by_type[k] || amt(), firstBen.by_type[k] || amt());
+        });
+        var taxSave = { confirmed: 0, assumed: Math.floor((r.deduction.total - first) * mtr + 1e-9) };
         var added = {};
         Object.keys(u).forEach(function (k) {
           if (u[k] !== baseUsage[k]) added[k] = u[k] - baseUsage[k];
@@ -32639,7 +32817,12 @@ window.ICONS = {
           deduction: r.deduction,
           delta_vs_base: r.deduction.total - baseR.deduction.total,
           delta_vs_first: r.deduction.total - first,
-          tax_saving_vs_first: { confirmed: 0, assumed: Math.floor((r.deduction.total - first) * mtr + 1e-9), rate: mtr },
+          tax_saving_vs_first: { confirmed: taxSave.confirmed, assumed: taxSave.assumed, rate: mtr },
+          card_benefit: ben.total,
+          card_benefit_by_card: ben.by_card,
+          card_benefit_vs_first: benVs,
+          card_benefit_vs_first_by_type: byTypeVs,
+          net_vs_first: amtAdd(taxSave, benVs),
           base_hit: r.limits.base_hit,
           usage_added: added
         };
@@ -33300,6 +33483,13 @@ window.ICONS = {
     if (a < 10000) return s + num(a) + "원";
     var v = Math.round(a / 1000) / 10;
     return s + v.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "만 원";
+  }
+  function approx(n) {                                                                               // "약 ○" 요약: 1만 미만은 천 원 단위, 그 위는 만 원 단위 (피그마 B4 "+약 9,000원")
+    n = Number(n || 0);
+    var a = Math.abs(n);
+    if (a >= 10000) return man(n);
+    var r = a >= 1000 ? Math.round(a / 1000) * 1000 : a;
+    return (n < 0 ? "−" : "") + num(r) + "원";
   }
   function amtTotal(a) { return a ? (a.confirmed || 0) + (a.assumed || 0) : 0; } // Q23: 표시용 합계
   function pct(part, whole) { return whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0; } // 막대 폭
@@ -34102,7 +34292,9 @@ window.ICONS = {
       if (sp.unclassified && sp.unclassified.amount) out += '<div class="a2-cat">' + catTile(null, 0) + '<span class="a2-cat-n">' + esc(t("spend.unclassified")) + '</span><span class="a2-cat-r"><span class="b num">' + esc(man(sp.unclassified.monthly_avg)) + '</span><span class="a2-pct">' + esc(t("s2_2.share", { pct: sp.unclassified.share_pct })) + "</span></span></div>";
       out += "</div>";
     }
-    (r.groups || []).forEach(function (g) {
+    var groups = (r.groups || []).slice();
+    if (state.s2.first) groups.sort(function (a, b) { return (b.group_id === state.s2.first) - (a.group_id === state.s2.first); }); // 피그마 B4 "다른 체크카드" → A2 체크카드 먼저 (12-16)
+    groups.forEach(function (g) {
       var x = g.best ? byCode[g.best] : null;
       if (!x) return;
       var key = "s2_2.sec_" + g.group_id;
@@ -34119,22 +34311,22 @@ window.ICONS = {
     var list = all.filter(function (r) { return kind === "premium" ? !!((FACES.cards || {})[r.product_code] || {}).premium : r.type === kind; });
     var ev = (FACES.event || null);
     var evRule = ev ? ruleOf(ev) : null;
-    var out = "";
+    // 피그마 H2 카드 상품몰 (12-16): 연한 초록 히어로 + 양옆 살짝 보이는 카드 + 가운데 홍보 카드 → A3, 흰 버튼 "내게 맞는 혜택 찾기" → A1,
+    // 둥근 흰 시트에 알약 탭(신용·체크·프리미엄) + 카드 줄(테두리 상자, 하트는 기존 화면이라 비활성). iM뱅크/현대카드 탭·비교하기 버튼은 iM 카드만 다뤄서 뺌
+    var out = '<div class="h2-hero"><span class="h2-peek l"></span><span class="h2-peek r"></span>';
     if (evRule) {
-      out += '<button class="ev-card" data-s2="' + esc(ev) + '" data-from="cards"><div class="ev-name">' + esc(evRule.name) + '</div><div class="ev-head">' + esc(t("cards.event_head")) + "</div>" +
-        '<div class="ev-face">' + cardFace(ev, evRule.type, "md") + '</div><div class="ev-tags">' + esc(cardTagline(ev)) + "</div></button>";
+      out += '<button class="h2-promo" data-s2="' + esc(ev) + '" data-from="cards"><span class="h2-pname">' + esc(evRule.name) + '</span><span class="h2-phead">' + esc(t("cards.event_head")) + "<br>" + esc(t("cards.event_head_2")) + '</span><span class="h2-pface">' + cardFace(ev, evRule.type, "md") + '</span><span class="h2-ptags"><span>' + esc(t("cards.event_tags")) + "</span>" + ICON.chevron + "</span></button>";
     }
-    out += '<button class="find-btn" data-find="1">' + ICON.search + esc(t("cards.find")) + '<span class="chev">' + ICON.chevron + "</span></button>";
-    out += '<div class="cat-tabs">' + [["credit", "cards.tab_credit"], ["check", "cards.tab_check"], ["premium", "cards.tab_premium"]].map(function (x) {
+    out += '<button class="h2-find" data-find="1">' + ICON.search + "<span>" + esc(t("cards.find")) + "</span>" + ICON.chevron + "</button></div>";
+    out += '<div class="h2-sheet"><div class="h2-tabs">' + [["credit", "cards.tab_credit"], ["check", "cards.tab_check"], ["premium", "cards.tab_premium"]].map(function (x) {
       return '<button data-ckind="' + x[0] + '" class="' + (kind === x[0] ? "on" : "") + '">' + esc(t(x[1])) + "</button>";
     }).join("") + "</div>";
-    out += '<div class="t-caption" style="margin-bottom:var(--sp-8)">' + esc(t("cards.count", { count: list.length })) + "</div>";
-    out += '<div class="panel flush">' + list.map(function (r) {
-      return '<button class="li" data-s2="' + esc(r.product_code) + '" data-from="cards">' + cardFace(r.product_code, r.type, "sm") +
-        '<span class="li-main"><span class="li-name t-body b">' + esc(r.name) + '</span><span class="t-caption">' + esc(cardTagline(r.product_code)) + "</span></span>" +
-        '<span class="chev">' + ICON.chevron + "</span></button>";
+    out += '<div class="h2-count">' + esc(t("cards.count", { count: list.length })) + "</div>";
+    out += list.map(function (r) {
+      return '<div class="h2-row"><button class="h2-rmain" data-s2="' + esc(r.product_code) + '" data-from="cards">' + cardFace(r.product_code, r.type, "sm") +
+        '<span class="li-main"><span class="h2-rname">' + esc(r.name) + '</span><span class="h2-rsub">' + esc(cardTagline(r.product_code)) + '</span></span></button><button class="h2-heart" data-off="1" aria-label="' + esc(t("cards.like")) + '">' + (FIG.heart || "") + "</button></div>";
     }).join("") + "</div>";
-    return { html: out, title: t("cards.title"), keepTabs: true };
+    return { html: out, title: t("cards.title"), keepTabs: true, bg: "h2" };
   }
 
   function catLabel(code) { return code === "ALL" ? t("s1_2.all_merchants") : C.category[code] ? C.category[code].text : code; }
@@ -34228,6 +34420,9 @@ window.ICONS = {
   function rateText(v) { return (Math.round(v * 1000) / 10) + "%"; }
   function renderTax() {
     if (state.s3.view === "consent") return renderConsent();
+    if (state.s3.view === "income") return renderIncomeType();
+    if (state.s3.view === "biz") return renderBizInfo();
+    if (state.s3.view === "manual") return renderManual();
     if (state.s3.view === "scenario") return renderS32();
     if (state.s3.view === "detail") return renderS31();
     return renderS3Simple();
@@ -34403,35 +34598,73 @@ window.ICONS = {
   }
 
   // 연말정산 정보 제공 동의 (12-14 피드백 우선순위 하, 화면만): 실제로 불러오지 않는다. 불러오기 → S3-1, 직접 입력 → S3-2 총급여
-  var CS_ICON = {
-    bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20h17"/></svg>',
-    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/></svg>',
-    coin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg>',
-    id: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13.5h4"/></svg>'
-  };
+  // 피그마 B1 정보 제공 동의 (12-16): 국세청 [필수] + 행정안전부 [선택]. 실제로 불러오지 않는다(화면만).
+  // 동의하고 불러오기 → B1-1 소득 유형, 직접 입력 → B1-2. 소득 유형 화면(B1-1 계열)은 팀 논의로 바뀌거나 빠질 수 있음
   var CONSENT = [
-    { id: "nts", icon: "bank", req: true, name: "consent.nts", sub: "consent.nts_sub" },
-    { id: "nhis", icon: "heart", name: "consent.nhis", sub: "consent.nhis_sub" },
-    { id: "nps", icon: "coin", name: "consent.nps", sub: "consent.nps_sub" },
-    { id: "mois", icon: "id", name: "consent.mois", sub: "consent.mois_sub" }
+    { id: "nts", req: true, name: "consent.nts", sub: "consent.nts_sub", use: "consent.nts_use" },
+    { id: "mois", name: "consent.mois", sub: "consent.mois_sub", use: "consent.mois_use" }
   ];
+  var ITYPES = [
+    { id: "wage", name: "itype.wage", sub: "itype.wage_sub" },
+    { id: "biz", name: "itype.biz", sub: "itype.biz_sub" },
+    { id: "both", name: "itype.both", sub: "itype.both_sub" }
+  ];
+  function b1Head(em, rest, l2, sub) {
+    return '<div class="b1-head"><p class="h"><span class="em">' + esc(t(em)) + "</span>" + esc(t(rest)) + '</p><p class="h">' + esc(t(l2)) + '</p><div class="b1-sub">' + esc(t(sub)) + "</div></div>";
+  }
   function renderConsent() {
     var on = state.s3.consent || {};
     var all = CONSENT.every(function (x) { return on[x.id]; });
-    function box(v) { return '<span class="cs-box' + (v ? " on" : "") + '">' + (v ? ICON.check : "") + "</span>"; }
     function row(x) {
-      return '<button class="cs-row" data-consent="' + x.id + '">' + box(on[x.id]) + '<span class="cs-ic">' + CS_ICON[x.icon] + '</span><span class="li-main"><span class="t-body b">' +
-        (x.req ? '<span class="cs-req">' + esc(t("consent.required")) + "</span> " : "") + esc(t(x.name)) + '</span><span class="t-caption">' + esc(t(x.sub)) + "</span></span></button>";
+      return '<div class="b1-row"><button class="b1-tog" data-consent="' + x.id + '"><span class="b1-box' + (on[x.id] ? " on" : "") + '">' + (on[x.id] ? ICON.check : "") + '</span><span class="li-main"><span class="b1-name"><span class="' + (x.req ? "b1-req" : "b1-opt") + '">' + esc(t(x.req ? "consent.required" : "consent.optional")) + "</span> " + esc(t(x.name)) + '</span><span class="b1-desc">' + esc(t(x.sub)) + '</span></span></button><button class="b1-chev" data-sheet="consentinfo" data-cid="' + x.id + '" aria-label="' + esc(t(x.name)) + '">' + ICON.chevron + "</button></div>";
     }
-    var out = '<div class="cs-head"><p class="h"><span class="em">' + esc(t("consent.head_em")) + "</span>" + esc(t("consent.head_1")) + '</p><p class="h">' + esc(t("consent.head_2")) + '</p><div class="t-caption" style="margin-top:var(--sp-8)">' + esc(t("consent.sub")) + "</div></div>";
-    out += '<button class="cs-all" data-consent="all">' + box(all) + esc(t("consent.all")) + "</button>";
-    out += '<div class="panel flush" style="margin-top:var(--sp-12)">' + row(CONSENT[0]) + "</div>";
-    out += '<div class="section-title"><span class="t-body b">' + esc(t("consent.optional_title")) + ' <span class="t-caption">' + esc(t("consent.optional")) + "</span></span></div>";
-    out += '<div class="panel flush">' + CONSENT.slice(1).map(row).join("") + "</div>";
-    out += '<div class="cs-note t-caption">' + ICON.info + "<span>" + esc(t("consent.note")) + "</span></div>";
-    out += '<div class="t-caption" style="margin-top:var(--sp-16)">' + esc(t("consent.optional_ok")) + "</div>";
-    var cta = '<button class="btn-primary" data-s3load="1"' + (on.nts ? "" : " disabled") + ">" + esc(t("consent.load")) + '</button><button class="link-under" data-s3="scenario">' + esc(t("consent.manual")) + "</button>";
-    return { html: out, title: t("consent.app_title"), cta: cta };
+    var out = b1Head("consent.head_em", "consent.head_1", "consent.head_2", "consent.sub");
+    out += '<button class="b1-all' + (all ? " on" : "") + '" data-consent="all">' + ICON.check + "<span>" + esc(t("consent.all")) + "</span></button>";
+    out += CONSENT.map(row).join("");
+    out += '<div class="b1-note">' + ICON.info + "<span>" + esc(t("consent.note")) + "</span></div>";
+    var cta = '<div class="b4-cta"><button class="btn-secondary" data-s3="manual">' + esc(t("consent.manual")) + '</button><button class="btn-primary" data-s3="income"' + (on.nts ? "" : " disabled") + ">" + esc(t("consent.load")) + "</button></div>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
+  }
+  // 동의 항목 ">" 시트: 불러오는 정보와 쓰는 곳
+  function openConsentInfo(id) {
+    var x = CONSENT.filter(function (c) { return c.id === id; })[0];
+    if (!x) return;
+    showSheet(sheetHeadX(t(x.name), t(x.req ? "consent.required" : "consent.optional")) +
+      '<div class="kv"><span>' + esc(t("consent.info_what")) + '</span><span class="r">' + esc(t(x.sub)) + "</span></div>" +
+      '<div class="kv"><span>' + esc(t("consent.info_use")) + '</span><span class="r">' + esc(t(x.use)) + "</span></div>" + sheetClose());
+  }
+  function itypeOpts(cur, badge) {
+    return ITYPES.map(function (x) {
+      return '<button class="b1-opt' + (cur === x.id ? " on" : "") + '" data-itype="' + x.id + '"><span class="li-main"><span class="b1-oname">' + esc(t(x.name)) + (badge && x.id === "wage" ? '<span class="b1-badge">' + esc(t("itype.hometax")) + "</span>" : "") + '</span><span class="b1-desc">' + esc(t(x.sub)) + '</span></span><span class="b1-radio"></span></button>';
+    }).join("");
+  }
+  // 피그마 B1-1·B1-1a 소득 유형 확인 (바뀔 수 있음): 홈택스 소득으로 근로소득자를 미리 고름
+  function renderIncomeType() {
+    var cur = state.s3.itype || "wage";
+    var out = b1Head("itype.head_em", "itype.head_1", "itype.head_2", "itype.sub");
+    out += '<div class="b1-list">' + itypeOpts(cur, true) + (cur === "both" ? '<div class="b1-info">' + esc(t("itype.both_info")) + "</div>" : "") + "</div>";
+    var cta = '<button class="btn-primary" data-s3done="1">' + esc(t("itype.next")) + "</button>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
+  }
+  // 피그마 B1-1b 사업소득자 안내 (바뀔 수 있음)
+  function renderBizInfo() {
+    var out = b1Head("itype.biz_head_em", "itype.biz_head_1", "itype.biz_head_2", "itype.biz_sub2");
+    out += '<div class="b1-list"><div class="b1-card"><span class="b1-ic">' + ICON.calendar + '</span><span class="li-main"><span class="b1-cname">' + esc(t("itype.when")) + '</span><span class="b1-desc">' + esc(t("itype.when_sub")) + "</span></span></div>" +
+      '<button class="b1-card" data-off="1"><span class="b1-ic">' + (FIG.card || ICON.info) + '</span><span class="li-main"><span class="b1-cname">' + esc(t("itype.bizcard")) + '</span><span class="b1-desc">' + esc(t("itype.bizcard_sub")) + "</span></span></button>" +
+      '<button class="b1-link" data-itype="both"><span>' + esc(t("itype.also_wage")) + "</span>" + ICON.chevron + "</button></div>";
+    var cta = '<div class="b4-cta"><button class="btn-secondary" data-back="1">' + esc(t("itype.reselect")) + '</button><button class="btn-primary" data-goto="home">' + esc(t("s3_2.ok")) + "</button></div>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
+  }
+  // 피그마 B1-2 직접 입력: 소득 유형 + 올해 예상 총급여(만 원) → 엔진 opts.annual_income
+  function renderManual() {
+    var cur = state.s3.itype || "wage";
+    var prof = customer(state.pid).profile || {};
+    var v = state.s3.income === null ? prof.annual_income : state.s3.income;
+    var out = b1Head("manual.head_em", "manual.head_1", "manual.head_2", "manual.sub");
+    out += '<div class="b1-list">' + itypeOpts(cur, false) + "</div>";
+    out += '<label class="b1-field"><span class="b1-flabel">' + esc(t("manual.income_label")) + '</span><span class="b1-input"><input id="b1income" type="text" inputmode="numeric" value="' + esc(num(Math.round((v || 0) / 10000))) + '" aria-label="' + esc(t("manual.income_label")) + '"><span class="b1-unit">' + esc(t("manual.unit")) + '</span></span><span class="b1-hint">' + esc(t("manual.hint")) + "</span></label>";
+    var cta = '<button class="btn-primary" data-s3done="manual">' + esc(t("itype.next")) + "</button>";
+    return { html: out, title: t("consent.app_title"), hideTitle: true, bg: "white", cta: cta };
   }
 
   // S3-2 남은 12월 시나리오: 결론 + 2열 막대 + 총급여 슬라이더(N4, 입력만 넘김)
@@ -34452,7 +34685,24 @@ window.ICONS = {
     return '<div class="b4-head"><div class="b4-1">' + esc(t("s3_2.headline")) + '</div><div class="b4-2' + (d >= 0 ? "" : " c-neg") + '">' + esc(t("s3_2.ded_delta", { amount: (d > 0 ? "+" : "") + man(d) })) + "</div>" +
       (save > 0 ? '<div class="b4-3">' + esc(t("s3_2.tax_less", { amount: man(save) })) + "</div>" : "") + "</div>" +
       '<div class="b4-cols"><div class="cols">' + col(A, t("s3_2.keep"), false) + (B ? col(B, t("s3_2.switch"), true) : "") + "</div></div>" +
-      '<button class="b4-select" data-sheet="remain"><span class="li-main"><span class="b4-sl">' + esc(t("s3_2.remain_label", { month: Number(DEMO.asof.slice(5, 7)) })) + '</span><span class="b4-sv">' + esc(won(amt)) + '</span></span><span class="chev">' + ICON.chevronDown + "</span></button>";
+      '<button class="b4-select" data-sheet="remain"><span class="li-main"><span class="b4-sl">' + esc(t("s3_2.remain_label", { month: Number(DEMO.asof.slice(5, 7)) })) + '</span><span class="b4-sv">' + esc(won(amt)) + '</span></span><span class="chev">' + ICON.chevronDown + "</span></button>" +
+      benefitMerge(B);
+  }
+  // 피그마 B4 "카드 혜택까지 합치면" (12-16): 엔진 card_benefit_vs_first_by_type·net_vs_first를 그대로 표시
+  function benefitMerge(B) {
+    if (!B || !B.net_vs_first) return "";
+    var byT = B.card_benefit_vs_first_by_type || {};
+    var cr = amtTotal(byT.credit), ck = amtTotal(byT.check);
+    var save = amtTotal(B.tax_saving_vs_first), net = amtTotal(B.net_vs_first);
+    function row(label, val, em) {
+      return '<div class="kv' + (em ? " b4-em" : "") + '"><span>' + esc(label) + '</span><span class="r' + (em ? " b" : "") + '">' + esc(val) + "</span></div>";
+    }
+    function sgn(n, ap) { return (n > 0 ? "+" : "") + (ap ? (n === 0 ? "0원" : (n < 0 ? "−약 " + approx(-n) : "약 " + approx(n))) : won(n)); }
+    return '<div class="b4-gap"></div><div class="b4-mh">' + esc(t("s3_2.merge_title")) + "</div>" +
+      row(t("s3_2.merge_tax"), sgn(save, true)) +
+      (cr ? row(t("s3_2.merge_credit"), won(cr)) : "") +
+      (ck ? row(t("s3_2.merge_check"), "+" + won(ck)) : "") +
+      row(t("s3_2.merge_net"), sgn(net, true), true);
   }
   // 시트: 남은 12월에 결제할 금액 (피그마 시트 · 결제 금액 선택). 고르면 엔진에 remaining_amount로 넘김
   function openRemain() {
@@ -34477,7 +34727,7 @@ window.ICONS = {
       '<div class="t-caption" style="margin-top:var(--sp-4)">' + esc(t("s3_2.income_note")) + "</div>" +
       '<button id="s3reset" class="link-ic" data-s3income="reset"' + (state.s3.income === null ? " hidden" : "") + ">" + esc(t("s3_2.income_reset")) + "</button></div>";
     out += '<div class="footnote t-caption"><span>' + esc(t("s3_3.persona_assumption")) + "</span></div>";
-    var cta = '<div class="b4-cta"><button class="btn-secondary" data-goto="cards" data-ckind="check">' + esc(t("s3_2.other_check")) + '</button><button class="btn-primary" data-back="1">' + esc(t("s3_2.ok")) + "</button></div>";
+    var cta = '<div class="b4-cta"><button class="btn-secondary" data-find="check">' + esc(t("s3_2.other_check")) + '</button><button class="btn-primary" data-back="1">' + esc(t("s3_2.ok")) + "</button></div>";
     return { html: out, title: t("s3_2.app_title"), hideTitle: true, bg: "white", cta: cta };
   }
   function onSlider(v) {
@@ -34696,10 +34946,12 @@ window.ICONS = {
   function goBack() {
     if (state.tab === "rec") {
       if (state.s2.view === "detail" && (state.s2.from === "tax" || state.s2.from === "spend" || state.s2.from === "cards")) { state.tab = state.s2.from; state.s2.view = "list"; state.s2.from = null; } // 연말정산·소비 분석 추천 카드에서 들어온 경우
-      else if (state.s2.view === "detail") state.s2.view = "list"; else state.tab = "product";
+      else if (state.s2.view === "detail") state.s2.view = "list"; else if (state.s2.listFrom) { state.tab = state.s2.listFrom; state.s2.listFrom = null; } else state.tab = "product";
     }
     else if (state.tab === "tax") {
       if (state.s3.view === "consent") state.tab = "home";
+      else if (state.s3.view === "biz") state.s3.view = state.s3.bizFrom || "income";
+      else if ((state.s3.view === "income" || state.s3.view === "manual") && !state.s3.consented) state.s3.view = "consent";
       else if (state.s3.view === "scenario" && !state.s3.consented) state.s3.view = "consent";
       else if (state.s3.view !== "main") state.s3.view = "main"; else state.tab = "home";
     }
@@ -34731,12 +34983,14 @@ window.ICONS = {
     if (d.sheet === "remain") return openRemain();
     if (d.sheet === "thinfo") return openThresholdInfo();
     if (d.sheet === "taxnotice") return openTaxNotice();
+    if (d.sheet === "consentinfo") return openConsentInfo(d.cid);
     if (d.remain) { state.s3.remain = Number(d.remain); BASIS = {}; closeSheet(); document.getElementById("s3block").innerHTML = scenarioBlock(); return; }
     if (d.sheet === "alerts") { if (state.menu) { state.menu = false; renderMenu(); } return openAlerts(); }
     if (d.alert !== undefined) return goAlert(d.alert);
     if (d.menu) { state.menu = !menuWasOpen; return renderMenu(); }
     if (d.off) return showToast(t("app.disabled"));
-    if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
+    var fromTab = state.tab;
+    if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.s2.first = d.find === "check" ? "check" : null; state.s2.listFrom = fromTab === "tax" ? "tax" : null; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
     // S1-3 입력: 화면 다시 그리지 않고 입력칸만 바꿈
     if (d.add !== undefined) {
       var inp = document.getElementById("f_amount");
@@ -34763,7 +35017,14 @@ window.ICONS = {
       if (d.consent === "all") { var allOn = CONSENT.every(function (x) { return cs[x.id]; }); CONSENT.forEach(function (x) { cs[x.id] = !allOn; }); }
       else cs[d.consent] = !cs[d.consent];
     }
-    else if (d.s3load) { state.s3.consented = true; state.s3.view = "main"; state.nav = "push"; scrollTop = true; }
+    else if (d.itype) {
+      if (d.itype === "biz") { state.s3.bizFrom = state.s3.view === "manual" ? "manual" : "income"; state.s3.view = "biz"; state.nav = "push"; scrollTop = true; }
+      else { state.s3.itype = d.itype; if (state.s3.view === "biz") { state.s3.view = state.s3.bizFrom || "income"; state.nav = "pop"; } }
+    }
+    else if (d.s3done) {
+      if (d.s3done === "manual") { var iv = document.getElementById("b1income"); var mv = iv ? Number(String(iv.value).replace(/[^0-9]/g, "")) : 0; if (mv > 0) state.s3.income = mv * 10000; }
+      state.s3.consented = true; state.s3.view = "main"; state.nav = "push"; scrollTop = true;
+    }
     else if (d.s2) { if (d.from === "tax" || d.from === "spend" || d.from === "cards") { state.tab = "rec"; state.s2.from = d.from; } state.s2.view = "detail"; state.s2.code = d.s2; state.s2.moreCat = false; state.nav = "push"; scrollTop = true; }
     else if (d.s3income === "reset") { state.s3.income = null; }
     else if (d.s3) { state.s3.view = d.s3; state.nav = "push"; scrollTop = true; }
