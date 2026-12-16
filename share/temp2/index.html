@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · f7910b3+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · 22a44ac+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -473,6 +473,41 @@ button.b1-card { cursor: default; }
 .pp-row.on { border-color: var(--im-primary, #00A88F); }
 .pp-tag { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--label-alternative); }
 .pp-tag .chev svg { width: 16px; height: 16px; }
+
+/* ---- 피그마 12-16 C2 카드 실적 상세 · C4 결제 내역 · C3 결제 전 비교 ---- */
+.c2v2 { padding-top: 8px; }
+.c2-top { display: flex; align-items: center; gap: 8px; }
+.c2-pick { display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--label-strong); padding: 0; cursor: pointer; }
+.c2-pick svg { width: 18px; height: 18px; }
+.c2-top .badge { margin-left: auto; }
+.c2-cap { display: flex; align-items: center; gap: 4px; margin-top: 24px; font-size: 14px; color: var(--label-neutral); }
+.c2-big { font-size: 28px; font-weight: 700; margin-top: 4px; color: var(--label-strong); }
+.c2-left { font-size: 14px; color: var(--label-alternative); margin-top: 4px; }
+.c2-scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-alternative); }
+.c2-fill { font-size: 14px; font-weight: 700; color: var(--im-primary, #00A88F); margin-top: 10px; }
+.c2-fc { font-size: 14px; color: #F59A00; margin-top: 6px; }
+.c2-fc.ok { color: var(--im-primary, #00A88F); }
+.c2-use { margin-top: 20px; border: 1px solid var(--line-normal, #E6E8EA); border-radius: 16px; padding: 16px; }
+.c2-use-top { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.c2-use-top b { font-size: 20px; }
+.c2-use-row { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 10px 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--label-neutral); cursor: pointer; }
+.c2-use-row b { display: inline-flex; align-items: center; gap: 2px; color: var(--label-strong); }
+.c2-use-row .chev svg { width: 16px; height: 16px; }
+.c2-use-row i.dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 8px; background: #FFA51F; }
+.c2-use-row i.dot.gray { background: #C9CED3; }
+.c2-tip { display: block; padding: 0; margin-top: 16px; }
+.c2-c3 { display: flex; width: 100%; justify-content: space-between; align-items: center; margin-top: 10px; border: 1px solid var(--im-primary, #00A88F); background: #fff; border-radius: 12px; padding: 14px 16px; font: inherit; font-size: 15px; font-weight: 700; color: var(--im-primary, #00A88F); cursor: pointer; }
+.c2-links { margin-top: 16px; }
+.c4-head { font-size: 20px; font-weight: 700; margin: 6px 0 16px; }
+.c4-tabs { margin-bottom: 12px; }
+.c4-note { font-size: 13px; color: var(--label-alternative); background: var(--fill-normal, #F4F5F6); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.c3 { padding-top: 12px; }
+.c3-head { font-size: 22px; font-weight: 700; line-height: 1.45; margin-top: 12px; }
+.c3-amt { font-size: 32px; font-weight: 800; color: var(--im-primary, #00A88F); margin: 6px 0 20px; }
+.c3-opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.c3-opt { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line-normal, #E6E8EA); border-radius: 14px; padding: 14px 16px; }
+.c3-opt.on { border-color: var(--im-primary, #00A88F); background: #F2FBF8; }
+.c3-opt .li-main { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; }
 
 </style>
 <style>
@@ -30884,7 +30919,7 @@ window.COPY = {
     "s1_2.head_1": { "text": "이", "where": "S1-2 분석 헤드라인 1줄 나머지" },
     "s1_2.head_2": { "text": "{month}월 인정 실적이에요", "where": "S1-2 분석 헤드라인 2줄" },
     "s1_2.head_sub": { "text": "목표 {target}원 · 월말 예상 {forecast}원", "where": "S1-2 분석 헤드라인 아래 회색 기준 문구 (충족 전)" },
-    "s1_2.head_sub_met": { "text": "목표 {target}원을 채웠어요", "where": "S1-2 분석 헤드라인 아래 회색 기준 문구 (충족 후)" },
+    "s1_2.head_sub_met": { "text": "목표 {target}을 채웠어요", "where": "S1-2 분석 헤드라인 아래 회색 기준 문구 (충족 후)" },
     "s1_1.row_progress": { "text": "{recognized} / {target}", "where": "S1-1 카드 줄 게이지 아래 (만 원 표기)" },
     "s1_1.row_forecast": { "text": "평소처럼 쓰면 월말 {forecast}", "where": "S1-1 카드 줄 (충족 전 카드만, 만 원 표기)" },
     "s1_1.row_applied": { "text": "{merchant} 옮긴 뒤 월말 {forecast}", "where": "S1-1 카드 줄 (옮기기 후, 만 원 표기)" },
@@ -30919,7 +30954,7 @@ window.COPY = {
     "s1_4.best_is": { "text": "{card_name}가 가장 유리해요", "where": "S1-4 결론 (옮기기)" },
     "s1_4.receipt_title": { "text": "왜 이 금액인가요", "where": "S1-4 영수증 제목" },
     "s1_4.other_cards": { "text": "다른 보유 카드", "where": "S1-4 나머지 카드 줄" },
-    "s1_4.move_to": { "text": "{card_name}로 옮기기", "where": "S1-4 주 버튼" },
+    "s1_4.move_to": { "text": "{card_name}로 결제하기", "where": "S1-4 주 버튼" },
     "s1_4.toast_moved": { "text": "{merchant} 결제를 {card_name}로 옮겼어요", "where": "옮기기 토스트" },
     "s1_4.toast_kept": { "text": "지금 카드 그대로 결제하기로 했어요", "where": "그대로 토스트" },
     "s1_4.recompare": { "text": "다시 비교하기", "where": "S1-4 더 쓰는 돈 모드 버튼" },
@@ -30993,6 +31028,45 @@ window.COPY = {
     "pstart.p2_s": { "text": "홈에서 ‘내게 맞는 카드’ 누르기|다른 카드사 소비 불러와서 AI 분석|추천 카드 비교하고 신청하기", "where": "P2 시작 단계 3개" },
     "pstart.p3_s": { "text": "홈 배너로 연말정산 시작|AI 분석으로 기준금액 넘은 것 확인|남은 12월 신용 vs 체크 결제 비교", "where": "P3 시작 단계 3개" },
     "pstart.cta": { "text": "이 사람으로 시작하기", "where": "P 시작 버튼" },
+    "c2.rec_title": { "text": "{month}월 인정 실적", "where": "C2 카드 실적 상세 큰 숫자 위 (피그마 12-16)" },
+    "c2.left": { "text": "목표 {target}까지 {amount} 남았어요", "where": "C2 큰 숫자 아래" },
+    "c2.now": { "text": "지금 {amount}", "where": "C2 막대 아래 왼쪽" },
+    "c2.target": { "text": "목표 {amount}", "where": "C2 막대 아래 오른쪽" },
+    "c2.fill": { "text": "채우면 다음 달 {amount} 할인", "where": "C2 막대 아래 (calcFillBenefit.if_met)" },
+    "c2.fc_short": { "text": "평소처럼 쓰면 월말 {forecast} · {amount} 모자라요", "where": "C2 월말 예상 줄 (부족 예상)" },
+    "c2.fc_ok": { "text": "평소처럼 쓰면 월말 {forecast} · 목표를 채울 것 같아요", "where": "C2 월말 예상 줄 (채울 예상)" },
+    "c2.fc_moved": { "text": "옮긴 뒤 월말 예상 {forecast} · 목표 {target}을 넘어요", "where": "C2-M 월말 예상 줄 (결제 전 비교로 옮긴 뒤)" },
+    "c2.in": { "text": "실적으로 인정", "where": "C2 이용액 줄" },
+    "c2.out": { "text": "실적에서 빠짐", "where": "C2 이용액 줄 → 시트" },
+    "c2.tip_need": { "text": "{amount}만 더 쓰면 돼요", "where": "C2 앤디 팁 1줄 (forecast.shortfall)" },
+    "c2.tip_need_sub": { "text": "평소 소비 기준으로 하루 {amount}원꼴이에요", "where": "C2 앤디 팁 2줄 (forecast.daily_need)" },
+    "c2.tip_moved": { "text": "이대로면 목표를 채워요", "where": "C2-M 앤디 팁 1줄" },
+    "c2.tip_moved_sub": { "text": "{merchant} {amount}원을 {card}로 옮긴 경우예요", "where": "C2-M 앤디 팁 2줄" },
+    "c2.tip_met": { "text": "이번 달 실적을 채웠어요", "where": "C2-A 앤디 팁 1줄 (채운 카드)" },
+    "c2.tip_met_sub": { "text": "남은 결제는 {card}로 하면 더 유리해요", "where": "C2-A 앤디 팁 2줄" },
+    "c2.c3_link": { "text": "다음 결제, {card}로 하면 얼마나 받을까요", "where": "C2-A → C3 결제 전 비교 (형석 12-16: C3 만든다)" },
+    "c2.tx_link": { "text": "{month}월 결제 내역 보기", "where": "C2 → C4" },
+    "c2.pick_title": { "text": "실적을 볼 카드", "where": "시트 카드 선택 제목" },
+    "c2.pick_sub": { "text": "가지고 있는 카드 {n}장이에요", "where": "시트 카드 선택 설명" },
+    "c4.title": { "text": "{card} · {month}월 결제 내역", "where": "C4 결제 내역 맨 위" },
+    "c4.head_rec": { "text": "실적으로 인정된 결제 {amount}", "where": "C4 인정 탭 제목" },
+    "c4.head_exc": { "text": "실적에서 빠진 결제 {amount}", "where": "C4 제외 탭 제목" },
+    "c4.head_pend": { "text": "가정한 결제 {amount}", "where": "C4 판단 보류 탭 제목 (있을 때만)" },
+    "c4.exc_note": { "text": "{card}는 이 결제들이 실적에 들어가지 않아요", "where": "C4 제외 탭 안내" },
+    "c3.mode_shift": { "text": "원래 쓸 돈", "where": "C3 맨 위 결제 줄" },
+    "c3.mode_extra": { "text": "실적 채우려고 더 쓰는 돈", "where": "C3 맨 위 결제 줄" },
+    "c3.head_1": { "text": "{card}로 결제하면", "where": "C3 결론 1줄" },
+    "c3.head_2": { "text": "다음 달 더 받아요", "where": "C3 결론 2줄" },
+    "c3.keep_head": { "text": "지금 카드로 결제하는 게 가장 좋아요", "where": "C3 결론 (지금 카드가 가장 나을 때)" },
+    "c3.tag_best": { "text": "추천", "where": "C3 카드 줄 배지" },
+    "c3.tag_now": { "text": "지금 카드", "where": "C3 카드 줄 배지" },
+    "c3.why": { "text": "어떻게 계산했나요", "where": "C3 → 시트" },
+    "c3.change": { "text": "결제 금액·가맹점 바꿔서 비교하기", "where": "C3 → C3-S 조건 바꾸기" },
+    "c3.why_1": { "text": "평소처럼 쓴다고 보고 이번 달 기준으로만 계산했어요", "where": "C3 시트 1줄" },
+    "c3.why_met": { "text": "{card}는 이번 달 실적을 이미 채웠어요", "where": "C3 시트" },
+    "c3.why_move": { "text": "{card}로 옮기면 월말 예상이 {before} → {after}이 돼요", "where": "C3 시트 (perf_after)" },
+    "c3.why_fill": { "text": "목표 {target}을 넘어서 다음 달 할인 {amount}을 받아요", "where": "C3 시트" },
+    "c3.why_note": { "text": "지난 소비가 이어진다고 보고 계산했어요. 실제 결과와 다를 수 있어요", "where": "C3 시트 맨 아래" },
     "c1.tip_need": { "text": "하루 {amount}원이면 돼요", "where": "C1 내 카드 실적 앤디 팁 1줄 (피그마 12-16 C1, 부족 예상 카드)" },
     "c1.tip_need_sub": { "text": "남은 {days}일, 평소 결제에 더해서요", "where": "C1 앤디 팁 2줄" },
     "c1.tip_met": { "text": "{card}는 이번 달 다 채웠어요", "where": "C1 앤디 팁 1줄 (피그마 C1-T, 채운 카드)" },
@@ -34344,6 +34418,7 @@ window.ICONS = {
     var cards = imCards(c);
     if (!cards.length) return { html: '<div class="panel t-caption">' + esc(t("NO_RULE_FOR_PRODUCT")) + "</div>", title: t("s1_1.title"), keepTabs: true, foot: true };
     if (state.s1.view === "detail") return renderS12(c);
+    if (state.s1.view === "tx") return renderC4(c);
     if (state.s1.view === "compare") return renderS13(c);
     if (state.s1.view === "result") return renderS14(c);
     return renderS11(c, cards);
@@ -34510,87 +34585,100 @@ window.ICONS = {
   }
 
   // S1-2 카드 상세
+  // 피그마 12-16 C2 카드 실적 상세 (기존 개선) / C2-A 채움 / C2-M 결제 전 비교로 옮긴 뒤. 값은 모두 엔진 결과 그대로
   function renderS12(c) {
     var card = cardOf(c, state.s1.card_id) || imCards(c)[0];
-    var p = perfOf(card), b = benOf(card), a = applied(card.card_id);
-    var target = targetOf(p), rec = amtTotal(p.recognized);
-    var fc = a ? a.perf_after.month_end_recognized : (p.forecast ? p.forecast.month_end_recognized : null);
-    var met = p.state === "met" && !a;
+    var p = perfOf(card), a = applied(card.card_id);
+    var target = targetOf(p), rec = amtTotal(p.recognized), f = p.forecast;
+    var fc = a ? a.perf_after.month_end_recognized : (f ? f.month_end_recognized : null);
+    var met = p.state === "met" && !a, short = p.state === "short_expected" && !a;
     var pb = keepBasis(card.card_name + " · " + t("s1_1.gauge_recognized"), p.basis, [], null, card.product_code);
-    var bb = keepBasis(card.card_name + " · " + t("s1_1.expected_benefit"), b.basis, b.assumptions_used, excludedLines(b.pending, b.unmodeled), card.product_code);
-    // 머리 (피그마 C2): 카드 사진 + 배지 → 2줄 분석 헤드라인(인정 실적) + 회색 "목표까지 ○원 남았어요". 값은 모두 엔진 결과 그대로
-    var out = '<div class="center-hero">' + cardFace(card.product_code, card.type, "md") + perfBadge(p, a) + "</div>";
-    var left = p.tier && p.tier.shortfall ? p.tier.shortfall : 0;
-    var sub = target ? (met || !left ? t("s1_2.head_sub_met", { target: target }) : t("s1_2.head_sub_left", { amount: left })) : t("s1_1.no_target");
-    out += aHead(t("s1_2.head_em", { amount: rec }), t("s1_2.head_1"), t("s1_2.head_2", { month: Number(month().slice(5)) }), esc(sub) + infoBtn(pb), "");
-    // 실적 막대 (피그마 Chart/Gauge, 분석 톤 블루): 막대 전체 = 목표, 연한 채움·예상 눈금 = 월말 예상 + 범례 (만 단위)
-    out += '<div class="c2-sum">';
+    var mo = Number(month().slice(5)), left = p.tier && p.tier.shortfall ? p.tier.shortfall : 0;
+    var multi = imCards(c).length > 1;
+    // 머리: 카드 그림 + 이름(누르면 카드 선택 시트) + 배지
+    var out = '<div class="c2v2"><div class="c2-top">' + cardFace(card.product_code, card.type, "v") +
+      (multi ? '<button class="c2-pick" data-sheet="cardpick">' : '<span class="c2-pick">') + esc(card.card_name) + (multi ? ICON.chevronDown + "</button>" : "</span>") + perfBadge(p, a) + "</div>";
+    out += '<div class="c2-cap">' + esc(t("c2.rec_title", { month: mo })) + infoBtn(pb) + '</div><div class="c2-big">' + esc(won(rec)) + "</div>";
     if (target) {
+      out += '<div class="c2-left">' + esc(met || !left ? t("s1_2.head_sub_met", { target: man(target) }) : t("c2.left", { target: man(target), amount: won(left) })) + "</div>";
       out += barGauge(rec, target, met ? null : fc, met ? "ok" : "warn") +
-        '<div class="legend c2-legend"><span><span class="dot rec"></span>' + esc(t("s1_2.legend_recognized", { amount: manNum(rec) })) + "</span>" +
-        '<span><span class="dot tick"></span>' + esc(t("s1_2.legend_target", { amount: manNum(target) })) + "</span>" +
-        (!met && fc ? '<span><span class="dot fc"></span>' + esc(t("s1_2.legend_forecast", { amount: manNum(fc) })) + "</span>" : "") + "</div>";
-    }
-    // 표 (피그마 C2 순서): 이용액 · 인정 · [굵게] 목표까지 남은 금액 ─ 평소처럼 쓰면 월말 · 채우면 받는 혜택
-    out += '<div class="c2-kv">' +
-      '<div class="kv"><span>' + esc(t("s1_2.used")) + '</span><span class="r b">' + esc(won(p.approved_total || 0)) + "</span></div>" +
-      '<div class="kv"><span>' + esc(t("s1_2.recognized")) + '</span><span class="r b">' + esc(won(rec)) + "</span></div>";
-    var fb = null;
-    if (target) {
-      out += '<div class="kv strong"><span>' + esc(t("s1_2.remaining")) + '</span><span class="r">' + esc(left ? won(left) : t("s1_2.met_line")) + "</span></div>" +
-        (!met && fc ? '<div class="kv"><span>' + esc(t("s1_2.forecast")) + '</span><span class="r b">' + esc(won(fc)) + "</span></div>" : "");
-      // 채우면 받는 혜택 (6단계 N10, B15): 엔진 calcFillBenefit 그대로. 지금 추세로 못 채울 때만
-      fb = !met && !a ? call("calcFillBenefit", [card, txns(state.pid), month(), ctx()], "fill_benefit") : null;
-      if (!(fb && fb.ok && fb.state === "fill_needed" && amtTotal(fb.delta) > 0)) fb = null;
-      if (fb) out += '<div class="kv"><span>' + esc(t("s1_2.fill_label")) + '</span><span class="r b c-tone">' + esc(t("s1_2.fill_value", { amount: amtTotal(fb.if_met) })) + "</span></div>";
-    }
-    out += "</div>";
-    // 앤디 팁 (피그마 Mascot Tip): 월말 부족액(forecast.shortfall)과 채우면 받는 혜택
-    var need = p.forecast && p.forecast.shortfall;
-    if (fb && need) out += tipBox(t("tip.name"), t("s1_2.tip_fill", { need: need, amount: amtTotal(fb.if_met) }));
-    out += "</div>";
-    // 충족된 카드: 다른 보유 카드 안내 (부족 예상인 보유 iM 카드가 있을 때, decisions 12-08). 결제 전 비교는 여기서만 들어가는 숨은 화면 (S1-e)
-    if (met) {
-      var other = imCards(c).filter(function (k) { return k.card_id !== card.card_id && perfOf(k).state === "short_expected"; })[0];
-      out += '<div class="notice">' + '<div class="t-body b">' + esc(other ? t("s1_2.met_guide", { card_name: other.card_name }) : t("met")) + "</div>" +
-        (other ? '<button class="notice-action" data-go="compare">' + esc(t("s1_2.compare_link")) + '<span class="chev">' + ICON.chevron + "</span></button>" : "") + "</div>";
-    }
-    // 접힌 내용은 시트로 (피그마 C2 → 시트 2개, 12-15 D 전달 사항): 실적에서 빠진 결제 · 혜택 영역별 한도
+        '<div class="c2-scale"><span>' + esc(t("c2.now", { amount: man(rec) })) + "</span><span>" + esc(t("c2.target", { amount: man(target) })) + "</span></div>";
+      var fb = !met ? call("calcFillBenefit", [card, txns(state.pid), month(), ctx()], "fill_benefit") : null;
+      if (fb && fb.ok && amtTotal(fb.if_met) > 0) out += '<div class="c2-fill">' + esc(t("c2.fill", { amount: won(amtTotal(fb.if_met)) })) + "</div>";
+      if (a) out += '<div class="c2-fc ok">' + esc(t("c2.fc_moved", { forecast: man(fc), target: man(target) })) + "</div>";
+      else if (short && f) out += '<div class="c2-fc">' + esc(t("c2.fc_short", { forecast: man(fc), amount: man(f.shortfall) })) + "</div>";
+      else if (!met && fc) out += '<div class="c2-fc ok">' + esc(t("c2.fc_ok", { forecast: man(fc) })) + "</div>";
+    } else out += '<div class="c2-left">' + esc(t("s1_1.no_target")) + "</div>";
+    // 이번 달 이용액 = 인정 + 빠짐 (빠짐 → 시트)
     var ex = p.excluded || { amount: 0, by_reason: [] };
-    out += '<div class="c2-rows"><button class="c2-row" data-sheet="perfex"><span>' + esc(t("s1_2.ex_row", { amount: won(ex.amount) })) + '</span><span class="chev">' + ICON.chevronDown + "</span></button>" +
-      '<button class="c2-row" data-sheet="caps"><span>' + esc(t("s1_2.caps_title")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button></div>" +
-      '<button class="c2-link" data-find="1"><span>' + esc(t("s1_2.better_card")) + '</span><span class="chev">' + ICON.chevron + "</span></button>";
-    // 결제 내역: 날짜별, 탭 [인정 / 제외 / 판단 보류]
+    out += '<div class="c2-use"><div class="c2-use-top"><b>' + esc(won(p.approved_total || 0)) + '</b><span class="t-caption">' + esc(t("s1_2.used")) + "</span></div>" +
+      '<div class="c2-use-row"><span><i class="dot rec"></i>' + esc(t("c2.in")) + "</span><b>" + esc(won(rec)) + "</b></div>" +
+      '<button class="c2-use-row" data-sheet="perfex"><span><i class="dot gray"></i>' + esc(t("c2.out")) + "</span><b>" + esc(won(ex.amount)) + '<span class="chev">' + ICON.chevron + "</span></b></button></div>";
+    // 앤디: 할 일 하나
+    if (a) out += c2Tip(t("c2.tip_moved"), t("c2.tip_moved_sub", { merchant: a.merchant, amount: a.amount, card: shortName(card.card_name) }));
+    else if (short && f && f.shortfall) out += c2Tip(t("c2.tip_need", { amount: won(f.shortfall) }), f.daily_need ? t("c2.tip_need_sub", { amount: f.daily_need }) : "");
+    else if (met) {
+      var other = imCards(c).filter(function (k) { return k.card_id !== card.card_id && perfOf(k).state === "short_expected"; })[0];
+      out += c2Tip(t("c2.tip_met"), other ? t("c2.tip_met_sub", { card: shortName(other.card_name) }) : "");
+      if (other) out += '<button class="c2-c3" data-go="c3">' + esc(t("c2.c3_link", { card: shortName(other.card_name) })) + '<span class="chev">' + ICON.chevron + "</span></button>";
+    }
+    out += '<div class="c2-links"><button class="c2-link" data-sheet="caps"><span>' + esc(t("s1_2.caps_title")) + '</span><span class="chev">' + ICON.chevron + "</span></button>" +
+      '<button class="c2-link" data-go="tx"><span>' + esc(t("c2.tx_link", { month: mo })) + '</span><span class="chev">' + ICON.chevron + "</span></button>" +
+      '<button class="c2-link" data-find="credit"><span>' + esc(t("s1_2.better_card")) + '</span><span class="chev">' + ICON.chevron + "</span></button></div></div>";
+    return { html: out, title: card.card_name, hideTitle: true, bg: "white" };
+  }
+  function c2Tip(m1, m2) {
+    return '<div class="c1-tip on c2-tip"><div class="tip"><span class="tip-face" aria-hidden="true"></span><div class="tip-bubble"><div class="tip-name">' + esc(m1) + "</div>" + (m2 ? '<div class="tip-msg">' + esc(m2) + "</div>" : "") + "</div></div></div>";
+  }
+  // 피그마 12-16 C4 결제 내역 · 인정 / 제외 (판단 보류는 피그마도 "(보류)" → 있을 때만 세 번째 탭)
+  function renderC4(c) {
+    var card = cardOf(c, state.s1.card_id) || imCards(c)[0];
+    var p = perfOf(card), mo = Number(month().slice(5));
     var byId = {};
     txns(state.pid).forEach(function (x) { byId[x.approval_id] = x; });
-    var groups = { rec: [], exc: [], pend: [] };
+    var groups = { rec: [], exc: [], pend: [] }, sums = { rec: 0, exc: 0, pend: 0 };
     (p.txn_trace || []).forEach(function (tr) {
       var k = tr.certainty !== "confirmed" ? "pend" : tr.recognized ? "rec" : "exc";
-      groups[k].push({ tr: tr, tx: byId[tr.approval_id] || {} });
+      groups[k].push({ tr: tr, tx: byId[tr.approval_id] || {} }); sums[k] += tr.amount || 0;
     });
     var tab = state.s1.txTab || "rec";
-    out += '<div class="section-title"><span class="t-title">' + esc(t("s1_2.tx_title", { month: Number(month().slice(5)) })) + '</span></div><div class="seg tabs3">' +
-      [["rec", "s1_2.tab_recognized"], ["exc", "s1_2.tab_excluded"], ["pend", "s1_2.tab_pending"]].map(function (x) {
-        return '<button data-txtab="' + x[0] + '" class="' + (tab === x[0] ? "on" : "") + '">' + esc(t(x[1])) + " " + groups[x[0]].length + "</button>";
-      }).join("") + '</div><div class="panel flush">';
+    var out = '<div class="c4"><div class="t-caption">' + esc(t("c4.title", { card: card.card_name, month: mo })) + '</div><div class="c4-head">' + esc(t(tab === "exc" ? "c4.head_exc" : tab === "pend" ? "c4.head_pend" : "c4.head_rec", { amount: won(sums[tab]) })) + "</div>" +
+      '<div class="seg c4-tabs">' + [["rec", "s1_2.tab_recognized"], ["exc", "s1_2.tab_excluded"], ["pend", "s1_2.tab_pending"]].filter(function (x) { return x[0] !== "pend" || groups.pend.length; }).map(function (x) {
+        return '<button data-txtab="' + x[0] + '" class="' + (tab === x[0] ? "on" : "") + '">' + esc(t(x[1])) + " " + esc(won(sums[x[0]])) + "</button>";
+      }).join("") + "</div>";
+    if (tab === "exc" && groups.exc.length) out += '<div class="c4-note">' + esc(t("c4.exc_note", { card: shortName(card.card_name) })) + "</div>";
     var list = groups[tab].slice().sort(function (x, y) { return (y.tx.dtime || "") < (x.tx.dtime || "") ? -1 : 1; });
     if (!list.length) out += '<div class="t-caption" style="padding:var(--sp-24) 0">' + esc(t("s1_2.tx_empty")) + "</div>";
     var lastDay = null;
     list.forEach(function (it) {
       var d = (it.tx.dtime || "").slice(0, 10);
       if (d !== lastDay) { out += '<div class="tx-day t-caption b">' + esc(dateHead(d)) + "</div>"; lastDay = d; }
-      var reason = "";
+      var sub = (it.tx.dtime || "").slice(11, 16);
       if (tab === "exc") {
         var cat = it.tx.category && it.tx.category.code;
-        var flag = Object.keys(it.tx.flags || {}).filter(function (f) { return it.tx.flags[f]; })[0];
-        reason = it.tr.reason_code === "PERF_EXCLUDED_FLAG" && flag ? fmtParam("flag", flag) : (cat ? fmtParam("category", cat) : it.tr.reason_code);
-      }
-      out += '<div class="tx"><span class="tx-main"><span class="t-body">' + esc(it.tx.merchant_name || "—") + "</span>" +
-        '<span class="t-caption">' + esc((it.tx.dtime || "").slice(11, 16)) + (tab === "pend" ? " · " + esc(t("s1_2.pending_reason")) : "") + "</span></span>" +
-        '<span class="tx-right"><span class="t-body num' + (tab === "exc" ? " c-muted" : "") + '">' + esc(won(it.tr.amount)) + "</span>" + (reason ? badge(reason, "tag") : "") + "</span></div>";
+        var flag = Object.keys(it.tx.flags || {}).filter(function (k) { return it.tx.flags[k]; })[0];
+        sub = it.tr.reason_code === "PERF_EXCLUDED_FLAG" && flag ? fmtParam("flag", flag) : (cat ? fmtParam("category", cat) : sub);
+      } else if (tab === "pend") sub += " · " + t("s1_2.pending_reason");
+      out += '<div class="tx"><span class="tx-main"><span class="t-body">' + esc(it.tx.merchant_name || "—") + '</span><span class="t-caption">' + esc(sub) + "</span></span>" +
+        '<span class="tx-right"><span class="t-body num">' + esc(won(it.tr.amount)) + "</span></span></div>";
     });
-    out += "</div>";
-    return { html: out, title: card.card_name };
+    return { html: out + "</div>", title: card.card_name, hideTitle: true, bg: "white" };
+  }
+  // 시트 · 결제 전 비교 계산 근거 (피그마 C3 Why): 화면의 숫자만 쉬운 말로 (12-14 피드백: 계산 과정 나열 안 함)
+  function openC3Why() {
+    var w = state.s1.c3why || {}, L = [t("c3.why_1")];
+    if (w.base && perfOf(w.base).state === "met") L.push(t("c3.why_met", { card: w.base.card_name.replace(/^iM\s*/, "") }));
+    if (!w.keep && w.before && w.after) L.push(t("c3.why_move", { card: shortName(w.best.card_name), before: man(w.before), after: man(w.after) }));
+    if (!w.keep && w.target && w.after >= w.target && w.net > 0) L.push(t("c3.why_fill", { target: man(w.target), amount: won(w.net) }));
+    showSheet(sheetHeadX(t("c3.why"), "") + '<ul class="bullets">' + L.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><div class="sheet-note">' + esc(t("c3.why_note")) + "</div>" + sheetClose());
+  }
+  // 시트 · 카드 선택 (피그마 C2 상단 카드 이름)
+  function openCardPick() {
+    var c = customer(state.pid), cards = imCards(c);
+    showSheet(sheetHeadX(t("c2.pick_title"), t("c2.pick_sub", { n: cards.length })) + cards.map(function (k) {
+      return '<button class="pp-row' + (k.card_id === state.s1.card_id ? " on" : "") + '" data-detail="' + esc(k.card_id) + '" data-from="pick"><span class="row-ic">' + cardFace(k.product_code, k.type, "v") + "<b>" + esc(k.card_name + " · " + t(k.type === "check" ? "card.type_check" : "card.type_credit")) + "</b></span>" + (k.card_id === state.s1.card_id ? '<span class="c-tone">✓</span>' : "") + "</button>";
+    }).join("") + sheetClose());
+    loadFaceImages(document.getElementById("sheet"));
   }
 
   // S1-3 결제 전 비교 입력
@@ -34647,30 +34735,19 @@ window.ICONS = {
     var isShift = f.mode !== "extra";
     var keep = isShift && best.card_id === f.baseline_card_id;
     var rb = keepBasis(t("s1_4.receipt_title"), r.basis, []);
-    var out = '<div class="t-caption" style="text-align:center;margin-top:var(--sp-16)">' + esc(t("s1_4.purchase_line", { merchant: f.merchant_name, amount: f.amount })) + " · " + esc(t(isShift ? "s1_3.mode_shift_short" : "s1_3.mode_extra_short")) + "</div>";
-    out += '<div class="detail-hero" style="padding-top:var(--sp-16)">' + cardFace(bestCard.product_code, bestCard.type, "lg") +
-      '<div class="t-title">' + esc(isShift ? (keep ? t("s1_4.keep_best") : t("s1_4.best_is", { card_name: bestCard.card_name })) : t("s1_4.extra_label", { amount: f.amount })) + "</div>" +
-      '<div class="t-amount ' + (netT < 0 ? "c-neg" : "c-primary") + '">' + esc(won(netT, true)) + "</div>" +
-      '<div class="assumed-center">' + assumedLine(net, rb) + "</div>" +
-      (isShift ? "" : '<div class="t-caption">' + esc(t("s1_4.extra_effect", { net: signed(netT) })) + "</div>") + "</div>";
-    // 영수증 3줄
-    var rows = [["s1_4.this_month", amtTotal(best.this_month_delta), best.this_month_delta], ["s1_4.next_month", amtTotal(best.next_month_delta), best.next_month_delta], ["s1_4.extra_spend", -(best.extra_spend || 0), null]];
-    out += '<div class="receipt"><div class="row-ic t-body b">' + esc(t("s1_4.receipt_title")) + infoBtn(rb) + "</div>" +
-      rows.map(function (x) {
-        return '<div class="rc-line"><span>' + esc(t(x[0])) + '</span><span class="num">' + esc(won(x[1], true)) + (x[2] && x[2].assumed ? '<span class="t-caption"> · ' + esc(t("common.certainty_assumed")) + "</span>" : "") + "</span></div>";
-      }).join("") +
-      '<div class="rc-total"><span>' + esc(t("s1_4.net_gain")) + '</span><span class="num ' + (netT < 0 ? "c-neg" : "") + '">' + esc(won(netT, true)) + "</span></div>" +
-      '<div class="t-caption" style="margin-top:var(--sp-8)">' + esc(t("s1_4.why_note")) + "</div></div>";
-    // 나머지 보유 카드
-    var others = (r.options || []).filter(function (o) { return o.card_id !== best.card_id; });
-    if (others.length) {
-      out += '<div class="section-title"><span class="t-caption b">' + esc(t("s1_4.other_cards")) + '</span></div><div class="panel flush">' + others.map(function (o) {
-        var k = cardOf(c, o.card_id) || { card_name: o.card_id, product_code: o.product_code, type: "credit" };
-        var v = amtTotal(o.net_gain);
-        return '<div class="li static">' + cardFace(k.product_code, k.type, "sm") + '<span class="li-main"><span class="t-body">' + esc(k.card_name) + "</span></span>" +
-          '<span class="t-body num' + (v < 0 ? " c-neg" : "") + '">' + esc(won(v, true)) + "</span></div>";
-      }).join("") + "</div>";
-    }
+    // 피그마 12-16 C3 결제 전 카드 비교 (가정값 결과 먼저): 결제 한 줄 → 결론 2줄 + 금액 → 카드별 금액(추천·지금 카드) → 어떻게 계산했나요 → 조건 바꾸기
+    var base = cardOf(c, f.baseline_card_id);
+    var out = '<div class="c3"><div class="t-caption">' + esc(t("s1_4.purchase_line", { merchant: f.merchant_name, amount: f.amount })) + " · " + esc(t(isShift ? "c3.mode_shift" : "c3.mode_extra")) + "</div>";
+    out += '<div class="c3-head">' + (keep ? esc(t("c3.keep_head")) : esc(t("c3.head_1", { card: bestCard.card_name })) + "<br>" + esc(t("c3.head_2"))) + '</div><div class="c3-amt ' + (netT < 0 ? "c-neg" : "") + '">' + esc(won(netT, true)) + "</div>";
+    var opts = (r.options || []).slice().sort(function (x, y) { return amtTotal(y.net_gain) - amtTotal(x.net_gain); });
+    out += '<div class="c3-opts">' + opts.map(function (o) {
+      var k = cardOf(c, o.card_id) || { card_name: o.card_id, product_code: o.product_code, type: "credit" }, v = amtTotal(o.net_gain);
+      var tag = o.card_id === best.card_id ? badge(t("c3.tag_best"), "ok") : o.card_id === f.baseline_card_id ? badge(t("c3.tag_now"), "info") : "";
+      return '<div class="c3-opt' + (o.card_id === best.card_id ? " on" : "") + '">' + cardFace(k.product_code, k.type, "v") + '<span class="li-main"><span class="t-body b">' + esc(k.card_name) + "</span>" + tag + '</span><span class="t-body b num' + (v < 0 ? " c-neg" : "") + '">' + esc(won(v, v !== 0)) + "</span></div>";
+    }).join("") + "</div>";
+    state.s1.c3why = { base: base, best: bestCard, before: (perfOf(bestCard).forecast || {}).month_end_recognized, after: best.perf_after ? best.perf_after.month_end_recognized : null, target: targetOf(perfOf(bestCard)), net: netT, keep: keep };
+    out += '<button class="c2-link" data-sheet="c3why"><span>' + esc(t("c3.why")) + '</span><span class="chev">' + ICON.chevron + "</span></button>" +
+      '<button class="c2-link" data-go="compare"><span>' + esc(t("c3.change")) + '</span><span class="chev">' + ICON.chevron + "</span></button></div>";
     var cta;
     if (isShift && !keep) {
       state.s1.pending_apply = { card_id: best.card_id, perf_after: best.perf_after, merchant: f.merchant_name, amount: f.amount, card_name: bestCard.card_name };
@@ -34680,7 +34757,7 @@ window.ICONS = {
     } else {
       cta = '<button class="btn-primary" data-go="compare">' + esc(t("s1_4.recompare")) + "</button>";
     }
-    return { html: out, title: t("s1_4.result_title"), cta: cta };
+    return { html: out, title: t("s1_4.result_title"), cta: cta, hideTitle: true, bg: "white" };
   }
 
   // ---------------------------------------------------------------- ② 카드 추천 (ui_guide v1 적용)
@@ -35465,9 +35542,11 @@ window.ICONS = {
     else if (state.tab === "spend") state.tab = "home";
     else if (state.tab === "cards") state.tab = state.cardsFrom || "product";
     else if (state.tab === "my") {
-      if (state.s1.view === "result") state.s1.view = "compare";
+      if (state.s1.view === "tx") state.s1.view = "detail";
+      else if (state.s1.view === "result" && state.s1.c3from) { state.s1.view = "detail"; state.s1.card_id = state.s1.c3from; state.s1.c3from = null; } // C3는 결과 먼저 → 뒤로 = C2
+      else if (state.s1.view === "result") state.s1.view = "compare";
       else if (state.s1.view === "compare") state.s1.view = state.s1.card_id ? "detail" : "list";
-      else if (state.s1.view === "detail" && state.s1.from === "list") state.s1.view = "list";
+      else if (state.s1.view === "detail" && (state.s1.from === "list" || state.s1.from === "pick")) state.s1.view = "list";
       else { state.s1.view = "list"; state.tab = "home"; }
     }
     state.nav = "pop";
@@ -35491,6 +35570,8 @@ window.ICONS = {
     }
     if (d.sheet === "perfex") return openPerfEx();
     if (d.sheet === "caps") return openCaps();
+    if (d.sheet === "cardpick") return openCardPick();
+    if (d.sheet === "c3why") return openC3Why();
     if (d.sheet === "cardben") return openCardBen();
     if (d.sheet === "cardcalc") return openCardCalc();
     if (d.sheet === "remain") return openRemain();
@@ -35506,7 +35587,7 @@ window.ICONS = {
     if (d.pstart) { state.intro = null; introSeen(true); state.tab = "home"; render(); document.getElementById("main").scrollTop = 0; return; }
     if (d.off) return showToast(t("app.disabled"));
     var fromTab = state.tab;
-    if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.s2.first = d.find === "check" ? "check" : null; state.s2.listFrom = fromTab === "tax" ? "tax" : null; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
+    if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.s2.first = d.find === "check" ? "check" : d.find === "credit" ? "credit" : null; state.s2.listFrom = fromTab === "tax" ? "tax" : null; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
     // S1-3 입력: 화면 다시 그리지 않고 입력칸만 바꿈
     if (d.add !== undefined) {
       var inp = document.getElementById("f_amount");
@@ -35545,11 +35626,13 @@ window.ICONS = {
     else if (d.s3mode) { state.s3.mode = d.s3mode; scrollTop = true; }
     else if (d.s3income === "reset") { state.s3.income = null; }
     else if (d.s3) { state.s3.view = d.s3; state.nav = "push"; scrollTop = true; }
-    else if (d.detail) { state.tab = "my"; state.s1.view = "detail"; state.s1.card_id = d.detail; state.s1.from = d.from || "list"; state.s1.txTab = "rec"; state.nav = "push"; scrollTop = true; }
+    else if (d.detail) { if (d.from === "pick") closeSheet(); state.tab = "my"; state.s1.view = "detail"; state.s1.card_id = d.detail; state.s1.from = d.from || "list"; state.s1.txTab = "rec"; state.nav = "push"; scrollTop = true; }
     else if (d.txtab) { state.s1.txTab = d.txtab; }
     else if (d.mode) { readForm(); state.s1.form.mode = d.mode; }
     else if (d.base) { readForm(); state.s1.form.baseline_card_id = d.base; }
     else if (d.go === "submit") { readForm(); state.s1.view = "result"; state.nav = "push"; scrollTop = true; }
+    else if (d.go === "tx") { state.s1.view = "tx"; state.s1.txTab = "rec"; state.nav = "push"; scrollTop = true; }
+    else if (d.go === "c3") { state.s1.form = defaultForm(customer(state.pid)); state.s1.form.baseline_card_id = state.s1.card_id || state.s1.form.baseline_card_id; state.s1.view = "result"; state.s1.c3from = state.s1.card_id; state.nav = "push"; scrollTop = true; }
     else if (d.go === "compare") { readForm(); state.nav = state.s1.view === "result" ? "pop" : "push"; state.s1.view = "compare"; scrollTop = true; }
     else if (d.go) { state.s1.view = d.go; scrollTop = true; }
     else if (d.choose) {
@@ -35558,7 +35641,9 @@ window.ICONS = {
         state.s1.applied = pa;
         showToast(t("s1_4.toast_moved", { merchant: pa.merchant, card_name: pa.card_name }));
       } else showToast(t("s1_4.toast_kept"));
-      state.s1.view = "list"; state.nav = "pop"; scrollTop = true;
+      if (state.s1.c3from) { state.s1.view = "detail"; state.s1.card_id = d.choose === "move" && pa ? pa.card_id : state.s1.c3from; state.s1.c3from = null; state.s1.from = "list"; } // 피그마 C3 → C2-M / C2-A
+      else state.s1.view = "list";
+      state.nav = "pop"; scrollTop = true;
     }
     else return;
     render();

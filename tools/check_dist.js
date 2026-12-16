@@ -132,6 +132,11 @@ const url = "file://" + file;
   await click('button[data-goto="my"]');
   await click('button[data-detail="C001"]');
   await check("S1-2 A 체크");
+  // 피그마 12-16: C2 카드 선택 시트 · C4 결제 내역(인정/제외) · C3 결제 전 비교(결과 먼저 → 계산 근거 → 조건 바꾸기)
+  await click('button[data-sheet="cardpick"]'); await check("카드 선택 시트"); await click('#sheet button[data-detail="C001"]');
+  await click('button[data-go="tx"]'); await check("C4 인정"); await click('button[data-txtab="exc"]'); await check("C4 제외"); await click("button[data-back]");
+  await click('#main button[data-go="c3"]'); await check("C3 결과 먼저");
+  await click('button[data-sheet="c3why"]'); await check("C3 계산 근거"); await closeSheet();
   await click('#main button[data-go="compare"]');
   await click(".chips button[data-merchant]");
   await click('button[data-add="10000"]');

@@ -457,3 +457,38 @@ button.b1-card { cursor: default; }
 .pp-row.on { border-color: var(--im-primary, #00A88F); }
 .pp-tag { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--label-alternative); }
 .pp-tag .chev svg { width: 16px; height: 16px; }
+
+/* ---- 피그마 12-16 C2 카드 실적 상세 · C4 결제 내역 · C3 결제 전 비교 ---- */
+.c2v2 { padding-top: 8px; }
+.c2-top { display: flex; align-items: center; gap: 8px; }
+.c2-pick { display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--label-strong); padding: 0; cursor: pointer; }
+.c2-pick svg { width: 18px; height: 18px; }
+.c2-top .badge { margin-left: auto; }
+.c2-cap { display: flex; align-items: center; gap: 4px; margin-top: 24px; font-size: 14px; color: var(--label-neutral); }
+.c2-big { font-size: 28px; font-weight: 700; margin-top: 4px; color: var(--label-strong); }
+.c2-left { font-size: 14px; color: var(--label-alternative); margin-top: 4px; }
+.c2-scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-alternative); }
+.c2-fill { font-size: 14px; font-weight: 700; color: var(--im-primary, #00A88F); margin-top: 10px; }
+.c2-fc { font-size: 14px; color: #F59A00; margin-top: 6px; }
+.c2-fc.ok { color: var(--im-primary, #00A88F); }
+.c2-use { margin-top: 20px; border: 1px solid var(--line-normal, #E6E8EA); border-radius: 16px; padding: 16px; }
+.c2-use-top { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.c2-use-top b { font-size: 20px; }
+.c2-use-row { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 10px 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--label-neutral); cursor: pointer; }
+.c2-use-row b { display: inline-flex; align-items: center; gap: 2px; color: var(--label-strong); }
+.c2-use-row .chev svg { width: 16px; height: 16px; }
+.c2-use-row i.dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 8px; background: #FFA51F; }
+.c2-use-row i.dot.gray { background: #C9CED3; }
+.c2-tip { display: block; padding: 0; margin-top: 16px; }
+.c2-c3 { display: flex; width: 100%; justify-content: space-between; align-items: center; margin-top: 10px; border: 1px solid var(--im-primary, #00A88F); background: #fff; border-radius: 12px; padding: 14px 16px; font: inherit; font-size: 15px; font-weight: 700; color: var(--im-primary, #00A88F); cursor: pointer; }
+.c2-links { margin-top: 16px; }
+.c4-head { font-size: 20px; font-weight: 700; margin: 6px 0 16px; }
+.c4-tabs { margin-bottom: 12px; }
+.c4-note { font-size: 13px; color: var(--label-alternative); background: var(--fill-normal, #F4F5F6); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.c3 { padding-top: 12px; }
+.c3-head { font-size: 22px; font-weight: 700; line-height: 1.45; margin-top: 12px; }
+.c3-amt { font-size: 32px; font-weight: 800; color: var(--im-primary, #00A88F); margin: 6px 0 20px; }
+.c3-opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.c3-opt { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line-normal, #E6E8EA); border-radius: 14px; padding: 14px 16px; }
+.c3-opt.on { border-color: var(--im-primary, #00A88F); background: #F2FBF8; }
+.c3-opt .li-main { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; }
