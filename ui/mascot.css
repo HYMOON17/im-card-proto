@@ -505,3 +505,5 @@ button.b1-card { cursor: default; }
 .b3-bn-link { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; color: var(--label-neutral); margin-top: 6px; }
 .b3-bn-link svg { width: 16px; height: 16px; }
 .b3-state .b3-ded { border: 0; border-top: 1px solid rgba(0,0,0,.06); border-radius: 0; padding: 14px 0 0; box-shadow: none; }
+.h0-fit-link { display: block; font-size: 16px; font-weight: 700; color: var(--im-primary, #00A88F); margin-top: 2px; text-align: left; }
+.h0-entry-row .li-main { display: flex; flex-direction: column; align-items: flex-start; flex: 1; }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · 242fecf+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · e9e5480+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -521,6 +521,8 @@ button.b1-card { cursor: default; }
 .b3-bn-link { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; color: var(--label-neutral); margin-top: 6px; }
 .b3-bn-link svg { width: 16px; height: 16px; }
 .b3-state .b3-ded { border: 0; border-top: 1px solid rgba(0,0,0,.06); border-radius: 0; padding: 14px 0 0; box-shadow: none; }
+.h0-fit-link { display: block; font-size: 16px; font-weight: 700; color: var(--im-primary, #00A88F); margin-top: 2px; text-align: left; }
+.h0-entry-row .li-main { display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
 
 </style>
 <style>
@@ -31120,6 +31122,32 @@ window.COPY = {
     "apply.go": { "text": "신청하기", "where": "시트 카드 신청 버튼 → 완료" },
     "apply.done_title": { "text": "카드 신청을 마쳤어요", "where": "시트 카드 신청 완료" },
     "apply.done_sub": { "text": "카드가 만들어지면 알림으로 알려드릴게요", "where": "시트 카드 신청 완료 설명" },
+    "txp.irp_title": { "text": "개인형 IRP", "where": "시트 IRP 공제 (피그마 12-16 B, 일반 안내)" },
+    "txp.irp_sub": { "text": "넣은 돈만큼 세금을 돌려받는 연금 계좌예요", "where": "시트 IRP" },
+    "txp.irp_rows": { "text": "공제 한도=연 900만 원 (연금저축 합산)|총급여 5,500만 원 초과=13.2%|총급여 5,500만 원 이하=16.5%", "where": "시트 IRP 표 (이름=값 | 로 나눔, 피그마 원문)" },
+    "txp.irp_note": { "text": "55세 전에 찾으면 공제받은 세금을 다시 내야 해요", "where": "시트 IRP 안내" },
+    "txp.house_title": { "text": "주택청약종합저축", "where": "시트 주택청약 공제" },
+    "txp.house_sub": { "text": "무주택 세대주라면 넣은 돈의 일부를 소득공제 받아요", "where": "시트 주택청약" },
+    "txp.house_rows": { "text": "공제 한도=연 300만 원 납입분|소득공제율=납입액의 40%|대상=총급여 7천만 원 이하 무주택 세대주", "where": "시트 주택청약 표 (피그마 원문)" },
+    "txp.house_note": { "text": "가입한 은행에 무주택 확인서를 내야 공제받을 수 있어요", "where": "시트 주택청약 안내" },
+    "txp.join": { "text": "가입하러 가기", "where": "시트 IRP·주택청약 버튼 (기존 화면, 범위 밖)" },
+    "addc.title": { "text": "다른 카드사 카드도 더할까요", "where": "시트 다른 카드사 카드 더하기 (피그마 12-16 B)" },
+    "addc.sub": { "text": "연결한 카드 사용액만 연말정산 계산에 들어가요. 다른 카드사 카드를 쓰면 더해 주세요", "where": "시트 다른 카드사 카드 더하기 설명" },
+    "addc.now": { "text": "지금 연결된 카드", "where": "시트 다른 카드사 카드 더하기" },
+    "addc.now_v": { "text": "{n}장", "where": "시트 다른 카드사 카드 더하기 (고객 카드 수)" },
+    "addc.co": { "text": "카드사 {x}", "where": "시트 카드사 이름 (피그마는 실제 회사 이름, 프로토타입은 A·B·C)" },
+    "addc.done_title": { "text": "카드를 연결했어요", "where": "시트 카드사 연결 완료" },
+    "addc.done_sub": { "text": "이제 연결한 카드 사용액까지 더해서 계산해요", "where": "시트 카드사 연결 완료 설명" },
+    "addc.done_card": { "text": "연결한 카드", "where": "시트 카드사 연결 완료" },
+    "addc.done_note": { "text": "연결은 전체 메뉴 > 마이데이터에서 언제든 끊을 수 있어요", "where": "시트 카드사 연결 완료 안내" },
+    "home.fit_title": { "text": "내게 맞는 카드", "where": "홈 iM 카드 없을 때 블록 제목 (피그마 12-16 P2 홈)" },
+    "home.fit_basis": { "text": "지난 6개월 소비 기준", "where": "홈 내게 맞는 카드 오른쪽 회색" },
+    "home.fit_none": { "text": "아직 iM 카드가 없어요", "where": "홈 내게 맞는 카드 1줄" },
+    "home.fit_link": { "text": "내 소비에 맞는 카드 찾아보기", "where": "홈 내게 맞는 카드 2줄 → 소비 불러오기 시트" },
+    "imp.title": { "text": "다른 카드사 소비도 불러올까요", "where": "시트 다른 카드사 소비 불러오기 (피그마 12-16 P2)" },
+    "imp.sub": { "text": "iM 카드가 없어도 지금 쓰는 카드 결제 내역으로 맞는 카드를 찾아드려요", "where": "시트 소비 불러오기 설명" },
+    "imp.other": { "text": "다른 카드사", "where": "시트 소비 불러오기 카드 이름 앞 (데이터의 '타사' 대신, 피그마 원문)" },
+    "imp.go": { "text": "불러오고 분석하기", "where": "시트 소비 불러오기 버튼 → A1 → A2" },
     "c1.tip_need": { "text": "하루 {amount}원이면 돼요", "where": "C1 내 카드 실적 앤디 팁 1줄 (피그마 12-16 C1, 부족 예상 카드)" },
     "c1.tip_need_sub": { "text": "남은 {days}일, 평소 결제에 더해서요", "where": "C1 앤디 팁 2줄" },
     "c1.tip_met": { "text": "{card}는 이번 달 다 채웠어요", "where": "C1 앤디 팁 1줄 (피그마 C1-T, 채운 카드)" },
@@ -34224,6 +34252,12 @@ window.ICONS = {
             barGauge(amtTotal(p.recognized), targetOf(p), null, (met ? "ok" : short ? "warn" : "") + " home") + "</span></span>";
         }).join("") + "</button>";
     }
+    // iM 카드가 없을 때 (피그마 12-16 P2 홈 · 이소비): '내게 맞는 카드' → 다른 카드사 소비 불러오기 시트 → A1 → A2
+    if (!imCards(c).length) {
+      var oc = (c.cards || []).filter(function (k) { return !k.product_code; })[0];
+      out += '<button class="h0-entry" data-sheet="import"><span class="h0-entry-head"><span class="t-body b">' + esc(t("home.fit_title")) + '</span><span class="t-caption">' + esc(t("home.fit_basis")) + "</span></span>" +
+        '<span class="h0-entry-row">' + cardFace("", oc ? oc.type : "credit", "v") + '<span class="li-main"><span class="t-caption">' + esc(t("home.fit_none")) + '</span><span class="h0-fit-link">' + esc(t("home.fit_link")) + '</span></span><span class="chev">' + ICON.chevron + "</span></span></button>";
+    }
     // 연말정산 배너 (피그마 Banner 연말정산 → B1 동의 → 연말정산)
     out += '<button class="h0-tax" data-goto="tax"><span class="h0-tax-ill" aria-hidden="true"><span class="ill-card"></span><span class="ill-calc">%</span></span><span class="h0-tax-q">' + esc(t("home.tax_q2", { year: DEMO.asof.slice(0, 4) })) + '</span><span class="h0-tax-go">' + esc(t("home.tax_go")) + '</span><span class="h0-tax-btn">' + esc(t("home.tax_btn")) + "</span></button>";
     // 요즘 iM (기존 앱 영역, 비활성)
@@ -34739,6 +34773,27 @@ window.ICONS = {
       '<div class="apply-kv">' + rows.map(function (r) { return '<div class="kv"><span>' + esc(t(r[0])) + '</span><span class="r b">' + esc(r[1] || "") + "</span></div>"; }).join("") + "</div>" +
       (done ? '<button class="btn-primary sheet-btn" data-close="1">' + esc(t("common.ok")) + "</button>" : '<div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("apply.cancel")) + '</button><button class="btn-primary" data-sheet="applied">' + esc(t("apply.go")) + "</button></div>"));
   }
+  // 시트 · 개인형 IRP / 주택청약종합저축 공제 (피그마 12-16 B): 일반 안내만 (공제 계산에 넣지 않음, 가입은 기존 화면 = 범위 밖)
+  function openTaxProduct(k) {
+    var rows = t("txp." + k + "_rows").split("|").map(function (r) { var a = r.split("="); return '<div class="kv"><span>' + esc(a[0]) + '</span><span class="r b">' + esc(a[1]) + "</span></div>"; }).join("");
+    showSheet(sheetHeadX(t("txp." + k + "_title"), t("txp." + k + "_sub")) + '<div class="apply-kv">' + rows + '</div><div class="sheet-note">' + esc(t("txp." + k + "_note")) + "</div>" +
+      '<div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("common.close")) + '</button><button class="btn-primary" data-off="1">' + esc(t("txp.join")) + "</button></div>");
+  }
+  // 시트 · 다른 카드사 카드 더하기 → 카드사 연결 완료 (피그마 12-16 B, 화면만: 실제 연결·계산 변화 없음, 카드사 이름은 실제 회사 대신 A·B·C)
+  function openAddCard(done) {
+    var held = (customer(state.pid).cards || []).length;
+    if (done) return showSheet(sheetHeadX(t("addc.done_title"), t("addc.done_sub")) + '<div class="apply-kv"><div class="kv"><span>' + esc(t("addc.done_card")) + '</span><span class="r b">' + esc(t("addc.co", { x: "A" })) + "</span></div></div>" +
+      '<div class="sheet-note">' + esc(t("addc.done_note")) + '</div><button class="btn-primary sheet-btn" data-close="1">' + esc(t("common.ok")) + "</button>");
+    showSheet(sheetHeadX(t("addc.title"), t("addc.sub")) + '<div class="apply-kv"><div class="kv"><span>' + esc(t("addc.now")) + '</span><span class="r b">' + esc(t("addc.now_v", { n: held })) + "</span></div></div>" +
+      ["A", "B", "C"].map(function (x) { return '<div class="cn-row"><span>' + esc(t("addc.co", { x: x })) + '</span><span class="cn-link">' + esc(t("connect.link")) + "</span></div>"; }).join("") +
+      '<div class="sheet-note">' + esc(t("connect.note")) + '</div><div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("connect.later")) + '</button><button class="btn-primary" data-sheet="addcard_done">' + esc(t("connect.go")) + "</button></div>");
+  }
+  // 시트 · 다른 카드사 소비 불러오기 (피그마 12-16 P2): 고객의 다른 카드사 카드 → "불러오고 분석하기" = A1 로딩 → A2 (화면만, 이미 불러온 데이터 사용)
+  function openImport() {
+    var oc = (customer(state.pid).cards || []).filter(function (k) { return !k.product_code; });
+    showSheet(sheetHeadX(t("imp.title"), t("imp.sub")) + oc.map(function (k) { return '<div class="cn-row"><span>' + esc(String(k.card_name).replace(/^타사\s*/, t("imp.other") + " ")) + '</span><span class="cn-link">' + esc(t("connect.link")) + "</span></div>"; }).join("") +
+      '<div class="sheet-note">' + esc(t("connect.note")) + '</div><div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("connect.later")) + '</button><button class="btn-primary" data-find="1" data-imp="1">' + esc(t("imp.go")) + "</button></div>");
+  }
   // 시트 · 카드 선택 (피그마 C2 상단 카드 이름)
   function openCardPick() {
     var c = customer(state.pid), cards = imCards(c);
@@ -35169,7 +35224,7 @@ window.ICONS = {
       }).join("");
     if (r.pending && r.pending.count) out += '<button class="b3-pend" data-sheet="taxpending">' + esc(t("s3_1.pending_row", { count: r.pending.count, amount: won(r.pending.amount) })) + ICON.chevron + "</button>";
     else if ((r.pending_items || []).length) out += '<button class="b3-pend done" data-sheet="taxpending">' + esc(t("s3_1.pending_row_done", { count: r.pending_items.length })) + ICON.chevron + "</button>"; // 모두 고른 뒤에도 다시 열어 바꿀 수 있게
-    out += '<div class="b3-addwrap"><button class="b3-add" data-off="1">' + esc(t("s3_1.add_card")) + "</button></div>";
+    out += '<div class="b3-addwrap"><button class="b3-add" data-sheet="addcard">' + esc(t("s3_1.add_card")) + "</button></div>";
     // 월별 카드 사용금액 (12-14 피드백, 피그마에 없어 지금 모양 유지)
     var mu = r.monthly_usage || [];
     if (mu.length) {
@@ -35182,7 +35237,7 @@ window.ICONS = {
     out += "</div>";
     // 카드 말고도 공제받을 수 있는 상품 (피그마 B3, 범위 밖 안내)
     out += '<div class="b3-sec"><div class="b3-h">' + esc(t("s3_1.other_title")) + "</div>" +
-      ["s3_1.other_irp", "s3_1.other_house"].map(function (k, i) { return '<button class="b3-prod" data-off="1"><span class="b3-prod-ic p' + i + '">' + (i ? ILL.house : ILL.irp) + '</span><span class="li-main b">' + esc(t(k)) + '</span><span class="chev">' + ICON.chevron + "</span></button>"; }).join("") +
+      ["s3_1.other_irp", "s3_1.other_house"].map(function (k, i) { return '<button class="b3-prod" data-sheet="' + (i ? "house" : "irp") + '"><span class="b3-prod-ic p' + i + '">' + (i ? ILL.house : ILL.irp) + '</span><span class="li-main b">' + esc(t(k)) + '</span><span class="chev">' + ICON.chevron + "</span></button>"; }).join("") +
       '<div class="t-caption" style="margin-top:8px">' + esc(t("s3_1.other_note")) + "</div></div>";
     out += '<div class="footnote t-caption"><span>' + esc(t("s3_1.one_line", { year: r.year || "" })) + '</span><button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button></div>";
     out += '<button class="c2-row b3-notice" data-sheet="taxnotice"><span class="row-ic">' + ICON.alert + esc(t("s3_1.notice_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button>";
@@ -35593,6 +35648,10 @@ window.ICONS = {
     if (d.sheet === "cardpick") return openCardPick();
     if (d.sheet === "c3why") return openC3Why();
     if (d.sheet === "apply") return openApply(false);
+    if (d.sheet === "irp" || d.sheet === "house") return openTaxProduct(d.sheet);
+    if (d.sheet === "addcard") return openAddCard(false);
+    if (d.sheet === "import") return openImport();
+    if (d.sheet === "addcard_done") return openAddCard(true);
     if (d.sheet === "applied") return openApply(true);
     if (d.sheet === "cardben") return openCardBen();
     if (d.sheet === "cardcalc") return openCardCalc();
@@ -35609,6 +35668,7 @@ window.ICONS = {
     if (d.pstart) { state.intro = null; introSeen(true); state.tab = "home"; render(); document.getElementById("main").scrollTop = 0; return; }
     if (d.off) return showToast(t("app.disabled"));
     var fromTab = state.tab;
+    if (d.imp) closeSheet();
     if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.s2.first = d.find === "check" ? "check" : d.find === "credit" ? "credit" : null; state.s2.listFrom = fromTab === "tax" ? "tax" : null; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
     // S1-3 입력: 화면 다시 그리지 않고 입력칸만 바꿈
     if (d.add !== undefined) {

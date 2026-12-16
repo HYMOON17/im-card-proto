@@ -57,7 +57,7 @@ const url = "file://" + file;
 
   // ---------------------------------------------------------------- 클릭 확인
   const pg = await newPage(390);
-  const click = async (sel) => { await pg.click(sel); clicks++; await pg.waitForTimeout(120); };
+  const click = async (sel) => { try { await pg.click(sel, { timeout: 8000 }); } catch (e) { await pg.screenshot({ path: "/tmp/cd_fail.png" }); throw e; } clicks++; await pg.waitForTimeout(120); };
   const check = async (label) => { if (process.env.DBG) console.log("check", label);
     const t = await pg.innerText("#phone");
     const bad = t.match(/\{\w+\}|NaN|undefined/g);
@@ -125,6 +125,9 @@ const url = "file://" + file;
     }
   }
   // 비활성 메뉴: 토스트만
+  // 이소비 홈 '내게 맞는 카드' → 다른 카드사 소비 불러오기 시트 → A1 → A2 (피그마 12-16 P2)
+  await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p2"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]');
+  await click('button[data-sheet="import"]'); await check("소비 불러오기 시트"); await click('#sheet button[data-imp]'); await waitLoading(); await check("소비 불러오기 → A2"); await click("button[data-back]");
   await toHub(); await click('nav.tabs button[data-off]'); // 연말정산 심플 화면은 하단 탭이 없음 (12-16)
   if (!(await pg.isVisible("#toast.show"))) errs.push("비활성 메뉴 토스트 없음");
   // 김실적: 홈 → A 체크(충족) 상세 → 다른 카드 안내의 결제 전 비교(숨은 화면) → 옮기기
@@ -160,6 +163,8 @@ const url = "file://" + file;
   await check("연말정산 B3");
   if (!(await pg.$(".b3-chart"))) errs.push("B3에 기준금액 막대가 없음");
   if (!(await pg.$(".b3-state.after"))) errs.push("B3에 내 상태 카드(기준금액 넘음)가 없음");
+  for (const k of ["irp", "house"]) { await click('button[data-sheet="' + k + '"]'); await check("시트 " + k); await closeSheet(); }
+  await click('button[data-sheet="addcard"]'); await check("다른 카드사 카드 더하기"); await click('#sheet button[data-sheet="addcard_done"]'); await check("카드사 연결 완료"); await closeSheet();
   // 분류하지 못한 결제 시트 (12-16 3차): 칩을 고르면 엔진이 다시 계산해 "계산에 넣었어요"가 떠야 함, 다시 누르면 취소
   await click(".b3-pend"); await check("분류 못한 결제 시트");
   await click(".b3-pchip"); if (!(await pg.$(".sheet .b3-pdone"))) errs.push("분류 못한 결제 칩을 골라도 계산에 넣었다는 줄이 없음");
@@ -202,7 +207,7 @@ const url = "file://" + file;
     }
     // 피그마 H0 홈: 추천 배너 대신 실적 진입 카드·연말정산 배너 (12-16)
     await toHub(); await click('button[data-tab="home"]');
-    if (await pg.$('#main button.h0-entry')) { await click('#main button.h0-entry'); await check(pid + " 홈 실적 카드 → 실적"); } else if (pid !== "p2") errs.push(pid + " 홈 실적 카드 없음");
+    if (await pg.$('#main button.h0-entry[data-goto]')) { await click('#main button.h0-entry[data-goto]'); await check(pid + " 홈 실적 카드 → 실적"); } else if (pid !== "p2") errs.push(pid + " 홈 실적 카드 없음");
     await toHub(); await click('button[data-tab="home"]');
     await click('#main button.h0-tax'); await check(pid + " 홈 연말정산 배너");
   }
