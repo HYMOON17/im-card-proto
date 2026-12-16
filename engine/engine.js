@@ -416,6 +416,10 @@
   function dailyNeed(ctx, f) {
     var unit = aval(ctx, "daily_need_round") || 1;
     f.daily_need = f.shortfall > 0 && f.days_left > 0 ? Math.ceil(f.shortfall / f.days_left / unit) * unit : 0;
+    // 12-16 UI팀: "남은 결제 3만 원만 바꾸면 채워요" — 더 쓰는 금액이 아니라 다른 카드에서 옮길 결제 금액 (부족액을 shift_round_unit으로 올림)
+    var su = aval(ctx, "shift_round_unit") || 1;
+    f.shift_amount = f.shortfall > 0 ? Math.ceil(f.shortfall / su) * su : 0;
+    f.after_shift = f.shift_amount > 0 ? f.month_end_recognized + f.shift_amount : null;
     return f;
   }
 

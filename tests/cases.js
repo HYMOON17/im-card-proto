@@ -518,6 +518,21 @@
     var q = t.E.calcPerformance(full.cards[0], t.txns(full, ctx), "2026-12", ctx);
     t.eq("부족 없으면 0", q.forecast.daily_need, 0);
   });
+  test("rule", "공통", "G9d", "옮길 결제 금액: forecast.shift_amount = 부족액을 1만 원 단위로 올림, after_shift = 월말 예상 + 옮길 금액 (UI팀 12-16 C3)", function (t) {
+    t.needRule("IM_KPASS_CREDIT");
+    var c = t.cust([t.card("C2", "IM_KPASS_CREDIT", "credit")], [
+      ["C2", "2026-12-03T12:00:00", 60000, "한식당 범어점"]
+    ]);
+    var ctx = t.ctx({ ai: null });
+    var f = t.E.calcPerformance(c.cards[0], t.txns(c, ctx), "2026-12", ctx).forecast;
+    t.eq("옮길 금액 = ceil(부족액/10000)×10000", f.shift_amount, Math.ceil(f.shortfall / 10000) * 10000);
+    t.eq("옮기면 = 월말 예상 + 옮길 금액", f.after_shift, f.month_end_recognized + f.shift_amount);
+    t.ok("옮기면 목표 이상", f.after_shift >= 300000);
+    var full = t.cust([t.card("C2", "IM_KPASS_CREDIT", "credit")], [["C2", "2026-12-03T12:00:00", 400000, "한식당 범어점"]]);
+    var q = t.E.calcPerformance(full.cards[0], t.txns(full, ctx), "2026-12", ctx).forecast;
+    t.eq("부족 없으면 0", q.shift_amount, 0);
+    t.eq("부족 없으면 null", q.after_shift, null);
+  });
 
   test("rule", "공통", "G10", "결제 전 비교: A 체크 배달 36,000을 K-패스(구간 없음)로 옮기면 당월 −1,800(가정)", function (t) {
     t.needRule("IM_A_CHECK");

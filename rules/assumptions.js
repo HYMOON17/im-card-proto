@@ -255,6 +255,13 @@ window.ASSUMPTIONS = {
       "note": "12-16 피그마 C1 앤디 팁 '하루 1,600원이면 돼요': 월말 예상 부족액 ÷ 남은 일수를 이 단위로 올림 (김실적 K-패스 25,134 ÷ 16 = 1,571 → 1,600원)"
     },
     {
+      "key": "shift_round_unit", "label": "옮길 결제 금액 올림 단위",
+      "value": 10000, "unit": "원", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 100000 },
+      "note": "12-16 UI팀 수정 요청 C1·C2·C3 'A체크 결제 3만 원만 K-패스로': 월말 예상 부족액을 이 단위로 올린 값이 다른 카드에서 옮길 결제 금액 (김실적 K-패스 25,134 → 30,000원)"
+    },
+    {
       "key": "demo_asof", "label": "시연 기준일",
       "value": "2026-12-15T23:59:59", "unit": "", "status": "confirmed",
       "editable_by": ["planner"],
