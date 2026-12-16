@@ -435,3 +435,25 @@ button.b1-card { cursor: default; }
 .bgauge.ok .bg-fill { background: var(--primary-normal); }
 .c2-legend .dot.rec { background: #FFA51F; }
 .c2-legend .dot.fc { background: #F59A00 !important; }
+
+/* ---- 피그마 12-16 P: 0 서비스 소개 · P1~P3 시작 화면 · 카드 연결 · 시연 고객 고르기 ---- */
+.intro { padding: 56px var(--sp-24, 24px) 24px; }
+.in-badge { display: inline-block; font-size: 12px; font-weight: 700; color: var(--im-primary, #00A88F); background: #E3F4EF; border-radius: 6px; padding: 3px 8px; }
+.in-title { font-size: 24px; font-weight: 700; line-height: 1.4; margin: 10px 0 4px; color: var(--label-strong); }
+.in-sub { font-size: 14px; color: var(--label-alternative); margin: 0 0 24px; }
+.in-box { border: 1px solid var(--line-normal, #E6E8EA); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.in-row { display: flex; gap: 16px; font-size: 14px; }
+.in-row span { flex: 0 0 76px; white-space: nowrap; color: var(--label-alternative); }
+.in-row b { font-weight: 600; color: var(--label-strong); }
+.in-quote { margin-top: 14px; background: #E3F4EF; border-radius: 12px; padding: 14px 16px; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--label-strong); }
+.in-how { margin: 24px 0 10px; font-size: 14px; color: var(--label-neutral); }
+.in-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.in-steps li { display: flex; align-items: center; gap: 10px; }
+.in-n { width: 20px; height: 20px; border-radius: 10px; background: var(--im-primary, #00A88F); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.cn-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line-normal, #EEE); font-size: 16px; font-weight: 600; }
+.cn-link { font-size: 14px; color: var(--im-primary, #00A88F); }
+.sheet-btns { margin-top: 16px; }
+.pp-row { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--line-normal, #E6E8EA); background: #fff; border-radius: 12px; padding: 16px; margin-top: 10px; font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
+.pp-row.on { border-color: var(--im-primary, #00A88F); }
+.pp-tag { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--label-alternative); }
+.pp-tag .chev svg { width: 16px; height: 16px; }

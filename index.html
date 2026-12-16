@@ -885,7 +885,7 @@ nav.tabs button.off { opacity: .6; }
       var na = (noticesOf().alerts || []).length;
       top.innerHTML = '<header class="hdr hdr-home"><div class="hdr-top"><span class="hdr-brand gray">' + esc(t("home.brand")) + '</span>' +
         '<span class="hdr-right"><button class="txt-btn" data-off="1">' + esc(t("home.search")) + '</button><button class="txt-btn bell" data-sheet="alerts" aria-label="' + esc(t(na ? "alerts.label_new" : "alerts.title", { count: na })) + '">' + esc(t("home.alerts")) + (na ? '<span class="bell-dot"></span>' : "") + "</button>" +
-        '<button class="persona-btn" data-menu="1" aria-haspopup="true" aria-label="' + esc(t("app.persona_switch")) + '">' + esc(c ? c.name : state.pid) + ICON.chevronDown + "</button></span></div></header>";
+        '<button class="persona-btn" data-menu="1" aria-haspopup="true" aria-label="' + esc(t("app.persona_switch")) + '">' + esc(t("ppick.btn", { name: c ? c.name : state.pid })) + ICON.chevronDown + "</button></span></div></header>";
       return;
     }
     top.innerHTML = '<header class="hdr"><div class="hdr-top"><span class="hdr-brand">' + esc(t("app.brand")) + '</span>' +
@@ -914,12 +914,13 @@ nav.tabs button.off { opacity: .6; }
     state.mockUsed = false;
     state.warnings = [];
     BASIS = {};
-    var view = state.tab === "home" ? renderHome() : state.tab === "product" ? renderProduct() : state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : state.tab === "spend" ? renderSpend() : state.tab === "cards" ? renderCards() : renderTax();
+    var view = state.intro ? renderIntro() : state.tab === "home" ? renderHome() : state.tab === "product" ? renderProduct() : state.tab === "my" ? renderMy() : state.tab === "rec" ? renderRec() : state.tab === "spend" ? renderSpend() : state.tab === "cards" ? renderCards() : renderTax();
     if (typeof view === "string") view = { html: view };
     // 두 가지 톤 (Overview 원칙 ②): 실적·연말정산 = 분석 톤, 그 밖(홈·상품·추천·카드 상세) = 기본 톤
     document.getElementById("phone").className = "phone " + (state.tab === "my" || state.tab === "tax" || state.tab === "spend" ? "tone-analysis" : "tone-base") + (state.tab === "home" ? " tone-home" : "") + (view.bg ? " bg-" + view.bg : "");
     state.hideTitle = !!view.hideTitle;
     renderTop(view.title !== undefined ? view.title : null);
+    if (view.intro) document.getElementById("top").innerHTML = "";
     renderTabs(view.title !== undefined && !view.keepTabs);
     renderMenu();
     var cta = document.getElementById("cta");
@@ -1179,6 +1180,37 @@ nav.tabs button.off { opacity: .6; }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.className = "toast"; }, DEMO.toast_ms);
   }
+
+  // ---------------------------------------------------------------- 0·P 시작 화면 (피그마 12-16 P 섹션, 형석 12-16: 첫 접속 + 고객 바꿀 때마다)
+  // 첫 접속: 0 서비스 소개 → 카드 연결하기 시트 → 시연 고객 고르기 시트 → P1~P3 시작 → 홈. 주소에 고객을 넣으면 건너뜀
+  function renderIntro() {
+    if (state.intro === "service") {
+      var rows = [1, 2, 3, 4].map(function (i) { return '<div class="in-row"><span>' + esc(t("intro.f" + i + "_k")) + "</span><b>" + esc(t("intro.f" + i + "_v")) + "</b></div>"; }).join("");
+      var steps = ["s1", "s2", "s3"].map(function (k, i) { return '<li><span class="in-n">' + (i + 1) + "</span>" + esc(t("intro." + k)) + "</li>"; }).join("");
+      return { html: '<div class="intro"><span class="in-badge">' + esc(t("intro.badge")) + '</span><h1 class="in-title">' + esc(t("intro.title")) + '</h1><p class="in-sub">' + esc(t("intro.sub")) + "</p>" +
+        '<div class="in-box">' + rows + '</div><div class="in-quote">' + esc(t("intro.quote")) + '</div><div class="in-how">' + esc(t("intro.how")) + '</div><ol class="in-steps">' + steps + "</ol></div>",
+        title: "", hideTitle: true, bg: "white", intro: true, cta: '<button class="btn-primary" data-intro="connect">' + esc(t("intro.cta")) + "</button>" };
+    }
+    var pid = state.pid, n = DEMO.personas.indexOf(pid) + 1, c = customer(pid), prof = (c && c.profile) || {};
+    var kv = [[t("pstart.salary"), t("pstart.salary_v", { amount: man(prof.annual_income || 0) })], [t("pstart.cards"), t("pstart." + pid + "_cards")], [t("pstart." + pid + "_k3"), t("pstart." + pid + "_v3")]];
+    var steps2 = t("pstart." + pid + "_s").split("|").map(function (x, i) { return '<li><span class="in-n">' + (i + 1) + "</span>" + esc(x) + "</li>"; }).join("");
+    return { html: '<div class="intro pstart"><span class="in-badge">' + esc(t("pstart.label", { n: n })) + '</span><h1 class="in-title">' + esc(c ? c.name : pid) + '</h1><p class="in-sub">' + esc(t("pstart." + pid + "_who")) + "</p>" +
+      '<div class="in-box">' + kv.map(function (r) { return '<div class="in-row"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>"; }).join("") + '</div><div class="in-quote">' + esc(t("pstart." + pid + "_q")) + "</div>" +
+      '<div class="in-how">' + esc(t("pstart.how")) + '</div><ol class="in-steps">' + steps2 + "</ol></div>",
+      title: "", hideTitle: true, bg: "white", intro: true, cta: '<button class="btn-primary" data-pstart="1">' + esc(t("pstart.cta")) + "</button>" };
+  }
+  function openConnect() {
+    showSheet(sheetHeadX(t("connect.title"), t("connect.sub")) +
+      ["im", "other"].map(function (k) { return '<div class="cn-row"><span>' + esc(t("connect." + k)) + '</span><span class="cn-link">' + esc(t("connect.link")) + "</span></div>"; }).join("") +
+      '<div class="sheet-note">' + esc(t("connect.note")) + '</div><div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("connect.later")) + '</button><button class="btn-primary" data-intro="pick">' + esc(t("connect.go")) + "</button></div>");
+  }
+  function openPersonaPick() {
+    showSheet(sheetHeadX(t("ppick.title"), t("ppick.sub")) + DEMO.personas.map(function (p) {
+      var c = customer(p);
+      return '<button class="pp-row' + (p === state.pid && !state.intro ? " on" : "") + '" data-pid="' + p + '" data-pflow="1"><span><b>' + esc((c ? c.name : p) + " · " + t("pstart." + p + "_role")) + '</b></span><span class="pp-tag">' + esc(t("pstart." + p + "_tag")) + '<span class="chev">' + ICON.chevron + "</span></span></button>";
+    }).join("") + '<div class="sheet-note">' + esc(t("ppick.note")) + "</div>" + sheetClose());
+  }
+  function introSeen(v) { try { if (v) localStorage.setItem("imcard_intro_seen", "1"); return localStorage.getItem("imcard_intro_seen") === "1"; } catch (e) { return !!v; } }
 
   // ---------------------------------------------------------------- ① 내 카드 (ui_guide v1 적용)
   function renderMy() {
@@ -2342,7 +2374,10 @@ nav.tabs button.off { opacity: .6; }
     if (d.remain) { state.s3.remain = Number(d.remain); BASIS = {}; closeSheet(); document.getElementById("s3block").innerHTML = scenarioBlock(); return; }
     if (d.sheet === "alerts") { if (state.menu) { state.menu = false; renderMenu(); } return openAlerts(); }
     if (d.alert !== undefined) return goAlert(d.alert);
-    if (d.menu) { state.menu = !menuWasOpen; return renderMenu(); }
+    if (d.menu) { state.menu = false; renderMenu(); return openPersonaPick(); } // 피그마 12-16: 시연 고객 고르기 시트
+    if (d.intro === "connect") return openConnect();
+    if (d.intro === "pick") return openPersonaPick();
+    if (d.pstart) { state.intro = null; introSeen(true); state.tab = "home"; render(); document.getElementById("main").scrollTop = 0; return; }
     if (d.off) return showToast(t("app.disabled"));
     var fromTab = state.tab;
     if (d.find) return startLoading(function () { state.tab = "rec"; state.s2.view = "list"; state.s2.all = false; state.s2.first = d.find === "check" ? "check" : null; state.s2.listFrom = fromTab === "tax" ? "tax" : null; state.nav = "push"; render(); document.getElementById("main").scrollTop = 0; });
@@ -2359,7 +2394,7 @@ nav.tabs button.off { opacity: .6; }
       return;
     }
     var scrollTop = false;
-    if (d.pid) { state.pid = d.pid; resetPersona(); state.tab = DEMO.start[d.pid] || "home"; scrollTop = true; }
+    if (d.pid) { state.pid = d.pid; resetPersona(); state.tab = DEMO.start[d.pid] || "home"; scrollTop = true; if (d.pflow) { closeSheet(); state.intro = "start"; } }
     else if (d.tab) { state.tab = d.tab; state.s1.view = "list"; state.s2.view = "list"; state.s3.view = "main"; scrollTop = true; }
     else if (d.goto === "tax" && !state.s3.consented) { state.tab = "tax"; state.s3.view = "consent"; state.nav = "push"; scrollTop = true; }
     else if (d.goto) { if (d.goto === "cards") state.cardsFrom = state.tab === "cards" ? state.cardsFrom : state.tab; state.tab = d.goto === "rec_all" ? "rec" : d.goto; state.s1.view = "list"; state.s2.view = "list"; state.s2.all = d.goto === "rec_all"; state.s3.view = "main"; if (d.ckind) state.cards.kind = d.ckind; state.nav = "push"; scrollTop = true; }
@@ -2414,6 +2449,8 @@ nav.tabs button.off { opacity: .6; }
   if (q.card) state.s1.card_id = q.card;
   if (q.s2) { state.tab = "rec"; state.s2.view = "detail"; state.s2.code = q.s2; }
   if (q.s3) { state.tab = "tax"; state.s3.view = q.s3; }
+  if (!location.search && !introSeen()) state.intro = "service"; // 첫 접속만 서비스 소개 (주소에 고객·화면을 넣으면 건너뜀)
+  if (q.intro) state.intro = q.intro; // 캡처용: ?intro=service / ?p=p2&intro=start
   if (q.tab === "tax" && !q.s3) state.s3.consented = true; // 주소로 바로 연말정산 결과를 열 때(캡처용)는 동의 화면을 건너뜀
   render();
 })();

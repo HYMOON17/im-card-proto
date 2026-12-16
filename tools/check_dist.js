@@ -63,8 +63,8 @@ const url = "file://" + file;
     const bad = t.match(/\{\w+\}|NaN|undefined/g);
     if (bad) errs.push("표시 이상 [" + label + "]: " + bad.join(","));
     if (await pg.isVisible("#mock")) errs.push("목업 표시 [" + label + "]");
-    // 12-14 피드백: 화면에 시연·가상 데이터·가정 표시를 남기지 않음 ("시연 고객" 전환 버튼만 예외)
-    const demo = t.replace(/시연 고객/g, "").match(/시연|가상 데이터|가정 바꾸기|가정 비중|가정 [\d,]+원 포함|타사/g);
+    // 12-14 피드백: 화면에 시연·가상 데이터·가정 표시를 남기지 않음 ("시연 고객"·"시연 · 이름" 전환 버튼·고르기 시트만 예외, 12-16 피그마 P)
+    const demo = t.replace(/시연( 고객| · [가-힣]+)/g, "").match(/시연|가상 데이터|가정 바꾸기|가정 비중|가정 [\d,]+원 포함|타사/g);
     if (demo) errs.push("시연·가정 표시 [" + label + "]: " + demo.join(","));
   };
   // 시연 고객 메뉴는 홈·상품 머리에만 있다: 하단 탭이 보이면 홈으로
@@ -92,9 +92,12 @@ const url = "file://" + file;
   const closeSheet = async () => { await pg.click("#sheetBg", { position: { x: 10, y: 10 } }); await pg.waitForTimeout(300); };
 
   await pg.goto(url);
+  // 첫 접속: 0 서비스 소개 → 카드 연결하기 → 시연 고객 고르기 → P1 시작 → 홈 (피그마 12-16 P)
+  await check("0 서비스 소개"); await click('button[data-intro="connect"]'); await click('button[data-intro="pick"]');
+  await click('#sheet button[data-pid="p1"]'); await check("P1 시작"); await click('button[data-pstart]');
   for (const pid of ["p1", "p2", "p3"]) {
     await toHub(); await click("button[data-menu]");
-    await click('#menu button[data-pid="' + pid + '"]');
+    await click('#sheet button[data-pid="' + pid + '"]'); await click('button[data-pstart]');
     for (const [tab, route] of [["home", ['button[data-tab="home"]']], ["product", ['button[data-tab="product"]']],
       ["my", ['button[data-tab="home"]', 'button[data-goto="my"]']], ["rec", ['button[data-tab="product"]', 'button[data-goto="cards"]', 'button[data-find]', "wait"]],
       ["tax", ['button[data-tab="home"]', 'button[data-goto="tax"]', "consent"]]]) { // 소비 분석(spend)은 피그마 H0 홈에 진입점이 없어 뺌 (12-16)
@@ -125,7 +128,7 @@ const url = "file://" + file;
   await toHub(); await click('nav.tabs button[data-off]'); // 연말정산 심플 화면은 하단 탭이 없음 (12-16)
   if (!(await pg.isVisible("#toast.show"))) errs.push("비활성 메뉴 토스트 없음");
   // 김실적: 홈 → A 체크(충족) 상세 → 다른 카드 안내의 결제 전 비교(숨은 화면) → 옮기기
-  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p1"]'); await click('button[data-tab="home"]');
+  await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p1"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]');
   await click('button[data-goto="my"]');
   await click('button[data-detail="C001"]');
   await check("S1-2 A 체크");
@@ -138,7 +141,7 @@ const url = "file://" + file;
   if (move) { await move.click(); clicks++; await pg.waitForTimeout(300); } else errs.push("옮기기 버튼 없음 (S1-4)");
   await check("S1-1 옮긴 뒤");
   // 이소비: 추천 → 다른 카드도 보기 → 카드 상품 목록(신용·체크·프리미엄) → 상세 (12-14 피드백, 가정 바꾸기 삭제)
-  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p2"]'); await click('button[data-tab="product"]'); await click('button[data-goto="cards"]'); await click("button[data-find]"); await waitLoading();
+  await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p2"]'); await click('button[data-pstart]'); await click('button[data-tab="product"]'); await click('button[data-goto="cards"]'); await click("button[data-find]"); await waitLoading();
   if (await pg.$('button[data-sheet="mile"]')) errs.push("S2-2에 가정 바꾸기가 남아 있음");
   await click('#main button[data-goto="cards"]'); await check("카드 상품 목록");
   if ((await pg.$$("#main button[data-s2]")).length < 3) errs.push("카드 상품 목록이 비어 있음");
@@ -147,7 +150,7 @@ const url = "file://" + file;
   await click("button[data-back]");
   if (!(await pg.$('button[data-ckind]'))) errs.push("상세에서 뒤로 가면 카드 상품 목록으로 돌아와야 함");
   // 박연말: 슬라이더 + 계산 기준
-  await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p3"]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]'); await acceptConsent();
+  await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p3"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]'); await acceptConsent();
   // 심플/상세 토글 (12-16): 상세(B3) → 배너로 B4 → 뒤로 → 심플
   await click('button[data-s3mode="detail"]'); await check("연말정산 상세(B3)");
   if (!(await pg.$(".b3-chart"))) errs.push("상세 토글에 기준금액 막대(B3)가 없음");
@@ -176,7 +179,7 @@ const url = "file://" + file;
 
   // 홈 알림함·추천 배너 (6단계 Batch 5 N7·N9): 김실적 실적 다 채움 → S1-2, 박연말 기준금액 넘음 → S3-1, 이소비 빈 상태
   for (const [pid, expectTab] of [["p1", "my"], ["p3", "tax"], ["p2", null]]) {
-    await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="' + pid + '"]'); await click('button[data-tab="home"]');
+    await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="' + pid + '"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]');
     await click('button[data-sheet="alerts"]'); await check(pid + " 알림함");
     const al = await pg.$("button[data-alert]");
     if (expectTab) {
