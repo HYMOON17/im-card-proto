@@ -207,7 +207,7 @@ const url = "file://" + file;
           const out = [];
           document.querySelectorAll("#phone *").forEach((el) => {
             const cs = getComputedStyle(el);
-            if (el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible" && cs.textOverflow !== "ellipsis" && el.tagName !== "MAIN" && el.tagName !== "svg" && !el.closest("svg")) out.push(el.className + ": " + (el.innerText || "").slice(0, 30));
+            if (el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible" && cs.textOverflow !== "ellipsis" && el.tagName !== "MAIN" && !el.hasAttribute("data-hscroll") && el.tagName !== "svg" && !el.closest("svg")) out.push(el.className + ": " + (el.innerText || "").slice(0, 30));
           });
           const phone = document.getElementById("phone");
           if (document.documentElement.scrollWidth > window.innerWidth + 1) out.push("페이지 가로 스크롤 생김");
