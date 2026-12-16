@@ -150,6 +150,11 @@ const url = "file://" + file;
   // 심플/상세 토글 (12-16): 상세(B3) → 배너로 B4 → 뒤로 → 심플
   await click('button[data-s3mode="detail"]'); await check("연말정산 상세(B3)");
   if (!(await pg.$(".b3-chart"))) errs.push("상세 토글에 기준금액 막대(B3)가 없음");
+  // 분류하지 못한 결제 시트 (12-16 3차): 칩을 고르면 엔진이 다시 계산해 "계산에 넣었어요"가 떠야 함, 다시 누르면 취소
+  await click(".b3-pend"); await check("분류 못한 결제 시트");
+  await click(".b3-pchip"); if (!(await pg.$(".sheet .b3-pdone"))) errs.push("분류 못한 결제 칩을 골라도 계산에 넣었다는 줄이 없음");
+  await click(".b3-pchip.on"); if (await pg.$(".sheet .b3-pdone")) errs.push("분류 못한 결제 칩을 다시 눌러도 고르기가 안 풀림");
+  await closeSheet();
   await click(".b3-banner"); await check("B3 → B4"); await click("button[data-back]");
   await click('button[data-s3mode="simple"]');
   await click('button[data-s3="scenario"]');

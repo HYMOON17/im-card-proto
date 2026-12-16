@@ -609,6 +609,47 @@
     t.eq("공제액 변화 없음", r.deduction && r.deduction.total, 499000);
   });
 
+  // 12-16 피그마 B3 시트 "분류하지 못한 결제": 고객이 고른 값(opts.pending_assign)으로 다시 계산
+  test("rule", "세법", "X6b", "분류 못한 결제를 전통시장으로 고르면 전통시장 40%로 계산, 판단 보류에서 빠짐", function (t) {
+    var c = parkHand(t, [["CR", "2026-04-11T10:20:00", 15000, "효자청과"]]);
+    var base = t.E.calcYearEndTax(c, t.ctx());
+    var id = base.pending_items[0].approval_id;
+    var a = {}; a[id] = "market";
+    var r = t.E.calcYearEndTax(c, t.ctx(), { pending_assign: a });
+    t.eq("판단 보류 0", r.pending, { count: 0, amount: 0 });
+    t.eq("전통시장 사용액 +15,000", r.usage.market - base.usage.market, 15000);
+    t.eq("미확정 0", r.usage.undetermined, 0);
+    t.eq("공제액 +6,000 (15,000 × 40%)", r.deduction.total - base.deduction.total, 6000);
+    t.eq("목록에는 고른 값과 함께 남음", r.pending_items.length === 1 && r.pending_items[0].assigned, "market");
+    t.eq("고른 결제", r.pending_assigned, { count: 1, amount: 15000 });
+    t.ok("근거 TAX_PENDING_ASSIGNED", (r.basis || []).some(function (b) { return b.code === "TAX_PENDING_ASSIGNED" && b.value === 15000; }), "");
+  });
+
+  test("rule", "세법", "X6c", "일반 가게로 고르면 카드 종류대로(신용 15%), 고르기 취소하면 원래대로", function (t) {
+    var c = parkHand(t, [["CR", "2026-04-11T10:20:00", 15000, "효자청과"]]);
+    var base = t.E.calcYearEndTax(c, t.ctx());
+    var a = {}; a[base.pending_items[0].approval_id] = "general";
+    var r = t.E.calcYearEndTax(c, t.ctx(), { pending_assign: a });
+    t.eq("신용카드 사용액 +15,000", r.usage.credit - base.usage.credit, 15000);
+    t.eq("공제액 +2,250", r.deduction.total - base.deduction.total, 2250);
+    var r0 = t.E.calcYearEndTax(c, t.ctx(), { pending_assign: {} });
+    t.eq("빈 값이면 원래대로", r0.deduction.total, base.deduction.total);
+    t.eq("판단 보류 그대로", r0.pending, { count: 1, amount: 15000 });
+  });
+
+  test("rule", "세법", "X6d", "결제수단을 모르는 결제는 신용·체크 중 고른 대로 (피그마 원문 칩)", function (t) {
+    var cards = [t.card("CR", null, "credit", { issuer: "OTHER", org_code: "ORG_OTHER_A" }), t.card("PY", null, null, { issuer: "OTHER", org_code: "ORG_OTHER_B" })];
+    var c = t.cust(cards, [["CR", "2026-06-10T12:00:00", 12350000, "한식당 범어점"], ["PY", "2026-05-03T12:00:00", 100000, "한식당 범어점"]], { annual_income: 48000000, children: 0 });
+    var base = t.E.calcYearEndTax(c, t.ctx());
+    t.eq("결제수단 미상 → 보류", base.pending_items[0] && base.pending_items[0].reason_code, "TAX_PAY_TYPE_UNKNOWN");
+    var a = {}; a[base.pending_items[0].approval_id] = "check";
+    var r = t.E.calcYearEndTax(c, t.ctx(), { pending_assign: a });
+    t.eq("체크카드 사용액 +100,000", r.usage.check - base.usage.check, 100000);
+    t.eq("판단 보류 0", r.pending.count, 0);
+    var sc = t.E.taxScenarios(c, t.ctx(), { pending_assign: a });
+    t.ok("시나리오도 같은 선택으로 계산", sc && sc.ok !== false, JSON.stringify(sc && sc.error));
+  });
+
   // 6단계 N1~N5 (12-12): 공제 단계·문턱 도달일·도달 예상·기본 한도까지 남은 공제액·세율 가정 절세액·총급여 바꾸기
   test("rule", "세법", "X7", "공제 단계(N1·N3): 박연말 손 입력은 문턱을 넘은 상태, 넘은 금액 1,352만−1,200만 = 152만, 6/10 신용 결제로 문턱 도달, 기본 한도까지 남은 공제액 300만−49.9만 = 250.1만", function (t) {
     var r = t.E.calcYearEndTax(parkHand(t), t.ctx());

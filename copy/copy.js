@@ -66,7 +66,8 @@ window.COPY = {
     "FILL_TARGET": { "text": "다음 구간 기준 {value}원, 지금 {shortfall}원 남았어요", "where": "S1-2 채우면 받는 혜택 근거 (6단계 N10)" },
     "FILL_TREND": { "text": "지금 추세로 본 월말 예상 인정 실적 {value}원", "where": "S1-2 채우면 받는 혜택 근거 (6단계 N10)" },
     "FILL_NEXT_MONTH": { "text": "최근 {months}개월 이 카드 결제를 다음 달에도 그대로 한다고 가정하면, 채웠을 때 월 {if_met}원 · 지금 추세면 {if_trend}원 → 차이 {value}원", "where": "S1-2 채우면 받는 혜택 근거 (6단계 N10)" },
-    "TAX_SAVING": { "text": "예상 소득공제액 {deduction}원 × 세율 {rate} = 줄어드는 세금 약 {value}원 (환급액과 달라요)", "where": "S3-1 근거 (6단계 N5, 가정)" }
+    "TAX_SAVING": { "text": "예상 소득공제액 {deduction}원 × 세율 {rate} = 줄어드는 세금 약 {value}원 (환급액과 달라요)", "where": "S3-1 근거 (6단계 N5, 가정)" },
+    "TAX_PENDING_ASSIGNED": { "text": "분류하지 못한 결제 {count}건 {value}원은 고객이 고른 분류로 계산했어요", "where": "S3 근거 (12-16 피그마 B3 시트에서 고른 결제)" }
   },
 
   "annual_item": {
@@ -736,7 +737,17 @@ window.COPY = {
     "s3_2.other_check": { "text": "다른 체크카드", "where": "B4 아래 버튼 → 로딩 → A2 체크카드 먼저 (피그마)" },
     "s3_2.ok": { "text": "확인", "where": "B4 아래 버튼 (돌아가기)" },
     "s3_1.pending_title_n": { "text": "분류하지 못한 결제 {count}건", "where": "B3 분류 못한 결제 시트 제목" },
-    "s3_1.pending_sub": { "text": "공제 대상인지 알 수 없어 계산에서 뺀 결제예요", "where": "B3 분류 못한 결제 시트 설명 (결제수단 고르기는 엔진 미지원)" },
+    "s3_1.pending_sub": { "text": "공제 대상인지 알 수 없어 계산에서 뺀 결제예요", "where": "B3 분류 못한 결제 시트 설명" },
+    "s3_1.pending_guide_pay": { "text": "결제수단을 골라 주시면 공제 계산에 넣을게요", "where": "B3 시트 안내 (피그마 원문, 결제수단을 모르는 결제가 있을 때)" },
+    "s3_1.pending_guide_class": { "text": "전통시장에서 쓴 결제인지 골라 주시면 공제 계산에 넣을게요", "where": "B3 시트 안내 (12-16, 공제 분류를 모르는 결제가 있을 때)" },
+    "s3_1.pending_picked": { "text": "{count}건 {amount}을 고른 대로 계산에 넣었어요", "where": "B3 시트, 하나 이상 골랐을 때" },
+    "s3_1.pending_paid_credit": { "text": "신용카드 결제", "where": "B3 시트 결제 아래 줄 (결제수단은 아는 결제)" },
+    "s3_1.pending_paid_check": { "text": "체크카드 결제", "where": "B3 시트 결제 아래 줄" },
+    "s3_1.pending_choice_credit": { "text": "신용카드", "where": "B3 시트 고르기 칩 (피그마)" },
+    "s3_1.pending_choice_check": { "text": "체크카드", "where": "B3 시트 고르기 칩 (피그마)" },
+    "s3_1.pending_choice_market": { "text": "전통시장", "where": "B3 시트 고르기 칩 (12-16, 공제율 40%)" },
+    "s3_1.pending_choice_general": { "text": "일반 가게", "where": "B3 시트 고르기 칩 (12-16, 결제수단대로 계산)" },
+    "s3_1.pending_row_done": { "text": "분류한 결제 {count}건 · 다시 보기", "where": "B3 버튼, 모두 고른 뒤" },
     "s3_1.b2_banner_1": { "text": "체크카드가 신용카드보다", "where": "B2 기준금액 전 배너 1줄 (피그마 12-16)" },
     "s3_1.b2_banner_2": { "text": "공제율이 {times}배예요", "where": "B2 배너 2줄 (tax.js 체크·신용 공제율 비)" },
     "s3_1.b2_banner_cta": { "text": "체크카드 둘러보기", "where": "B2 배너 → 로딩 → A2 체크카드 먼저" },

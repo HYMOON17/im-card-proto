@@ -483,7 +483,8 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 
 - `usage_eligible`(12-08, 3단계 문턱 게이지용): 공제 대상 사용액 합계(제외·미확정 빼고). 화면이 더하지 않도록 엔진이 준다.
 - `threshold_passed`(12-08 보완): `usage_eligible >= threshold`. 화면은 비교하지 않고 이 값으로 "공제 문턱 넘었어요" 배지를 정한다.
-- `pending_items`(12-08 보완): 판단 보류 거래 목록 `[ { approval_id, card_id, dtime, merchant_name, amount, reason_code } ]`(승인일시 순). `reason_code`: `TAX_PAY_TYPE_UNKNOWN`(신용·체크 불명), `TAX_CLASS_UNDETERMINED`(분류표에서 보류). 건수·금액 합은 `pending`과 같다.
+- `pending_items`(12-08 보완): 판단 보류 거래 목록 `[ { approval_id, card_id, dtime, merchant_name, amount, reason_code } ]`(승인일시 순). `reason_code`: `TAX_PAY_TYPE_UNKNOWN`(신용·체크 불명), `TAX_CLASS_UNDETERMINED`(분류표에서 보류). 건수·금액 합은 `pending`과 같다. 12-16: 항목에 `pay_type`, `assigned`(고객이 고른 값, 없으면 null)를 더함. 고른 항목도 목록에는 남지만 `pending` 합에서는 빠진다.
+- `opts.pending_assign`(선택, 12-16, 피그마 B3 시트 "분류하지 못한 결제"): `{ approval_id: 값 }`. `TAX_PAY_TYPE_UNKNOWN` → `"credit"`·`"check"`, `TAX_CLASS_UNDETERMINED` → `"market"`(전통시장)·`"general"`(일반, 결제수단대로). `calcYearEndTax`·`taxScenarios` 모두 받는다. 결과 `pending_assigned: { count, amount }`, basis `TAX_PENDING_ASSIGNED`(assumed).
 - **6단계 Batch 3 보완(12-12, 선택 필드만 추가라 schema_version `1.0` 유지)**
   - `calcYearEndTax(customer, ctx, opts)`·`taxScenarios(customer, ctx, opts)`의 `opts.annual_income`(선택, N4 총급여 슬라이더): 양의 정수면 profile 대신 이 총급여로 계산. 결과 `income_source`: `profile` / `input`.
   - `stage`: `{ code, to_threshold, over_threshold, reached_date, forecast, base_limit_left }`. `code`: `before_threshold`(문턱 전) / `over_threshold`(문턱 넘음) / `base_limit_hit`(기본 한도 도달). `reached_date`: 공제 대상 사용액 누적이 문턱을 처음 넘은 날(관측, `YYYY-MM-DD`). `forecast`(문턱 전일 때만): `{ date, within_year, monthly_avg, basis_months, method: "avg_recent_months", certainty: "assumed" }` — 기준월을 뺀 최근 `tax_reach_avg_months`개월 일평균으로 남은 금액을 채우는 날. `base_limit_left`: 기본 한도 − 기본 공제액(공제액 기준).

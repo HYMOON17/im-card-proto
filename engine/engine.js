@@ -1089,30 +1089,58 @@
 
   // items(선택): 판단 보류 거래 목록을 모을 배열 (12-08 보완, calcYearEndTax.pending_items)
   // timeline(선택): 공제 대상 사용액 거래 { dtime, amount } (12-12, 6단계 N1·N2 문턱 도달일·도달 예상)
-  function addTaxUsage(usage, pending, txns, year, ctx, income, yr, items, timeline) {
+  // assign(선택, 12-16 피그마 B3 시트 "분류하지 못한 결제"): 고객이 고른 값 { approval_id: 값 }.
+  //   결제수단을 모르는 결제(TAX_PAY_TYPE_UNKNOWN) → "credit" | "check"
+  //   공제 분류를 모르는 결제(TAX_CLASS_UNDETERMINED) → "market"(전통시장) | "general"(일반 결제, 결제수단은 카드 종류대로)
+  //   고른 결제는 판단 보류에서 빠지고 그 분류로 계산한다. items에는 assigned와 함께 계속 남겨 시트가 고른 값을 보여 줄 수 있게 한다.
+  //   assigned(선택): 고른 결제 { count, amount }를 모을 객체 (근거용)
+  function addTaxUsage(usage, pending, txns, year, ctx, income, yr, items, timeline, assign, assigned) {
+    assign = assign || {};
+    function item(t, reason, val) {
+      if (items) items.push({ approval_id: t.approval_id, card_id: t.card_id, dtime: t.dtime, merchant_name: t.merchant_name || null, amount: t.amount, reason_code: reason, pay_type: t.pay_type || null, assigned: val || null });
+    }
     function hold(t, reason) {
       pending.count += 1;
       pending.amount += t.amount;
-      if (items) items.push({ approval_id: t.approval_id, card_id: t.card_id, dtime: t.dtime, merchant_name: t.merchant_name || null, amount: t.amount, reason_code: reason });
+      item(t, reason, null);
+    }
+    function put(t, key, reason, val) {
+      usage[key] += t.amount;
+      if (timeline) timeline.push({ dtime: t.dtime, amount: t.amount });
+      if (assigned) { assigned.count += 1; assigned.amount += t.amount; }
+      item(t, reason, val);
+    }
+    function general(t, reason) { // 일반 결제: 결제수단대로. 모르면 고른 값(credit/check), 그것도 없으면 보류
+      var pt = t.pay_type === "credit" || t.pay_type === "check" ? t.pay_type : null;
+      var a = assign[t.approval_id];
+      if (pt) {
+        usage[pt] += t.amount;
+        if (timeline) timeline.push({ dtime: t.dtime, amount: t.amount });
+        return true;
+      }
+      if (a === "credit" || a === "check") { put(t, a, reason || "TAX_PAY_TYPE_UNKNOWN", a); return true; }
+      return false;
     }
     txns.forEach(function (t) {
       if (!t.dtime || t.dtime.slice(0, 4) !== year || t.amount <= 0 || !observable(t, ctx)) return;
       var cls = taxClassOf(t, ctx, income, yr);
       if (cls === "GENERAL") {
-        if (t.pay_type === "credit") usage.credit += t.amount;
-        else if (t.pay_type === "check") usage.check += t.amount;
-        else {
-          usage.undetermined += t.amount;
-          hold(t, "TAX_PAY_TYPE_UNKNOWN");
-          return;
-        }
-        if (timeline) timeline.push({ dtime: t.dtime, amount: t.amount });
+        if (general(t, null)) return;
+        usage.undetermined += t.amount;
+        hold(t, "TAX_PAY_TYPE_UNKNOWN");
         return;
       }
       var key = CLASS_KEY[cls] || "undetermined";
+      if (key === "undetermined") {
+        var a = assign[t.approval_id];
+        if (a === "market") { put(t, "market", "TAX_CLASS_UNDETERMINED", a); return; }
+        if (a === "general" && (t.pay_type === "credit" || t.pay_type === "check")) { put(t, t.pay_type, "TAX_CLASS_UNDETERMINED", a); return; }
+        usage.undetermined += t.amount;
+        hold(t, "TAX_CLASS_UNDETERMINED");
+        return;
+      }
       usage[key] += t.amount;
-      if (key === "undetermined") hold(t, "TAX_CLASS_UNDETERMINED");
-      else if (key !== "excluded" && timeline) timeline.push({ dtime: t.dtime, amount: t.amount });
+      if (key !== "excluded" && timeline) timeline.push({ dtime: t.dtime, amount: t.amount });
     });
   }
 
@@ -1277,7 +1305,8 @@
       var pendingItems = [];
       var timeline = [];
       var used = new Used();
-      addTaxUsage(usage, pending, normalize(customer, ctx).txns, ty.year, ctx, income, yr, pendingItems, timeline);
+      var assigned = { count: 0, amount: 0 };
+      addTaxUsage(usage, pending, normalize(customer, ctx).txns, ty.year, ctx, income, yr, pendingItems, timeline, opts && opts.pending_assign, assigned);
       pendingItems.sort(byDtime);
       var r = taxCompute(usage, income, children, yr);
       var stage = taxStage(r, timeline, ctx, used, ty.year);
@@ -1290,6 +1319,7 @@
         if (usage[c]) b.push(basis("TAX_CLASS_SUM", Math.floor(r.raw_by_class[c] + 1e-9), "confirmed", { class: c, amount: usage[c], rate: yr.rates[c] }));
       });
       b.push(basis("TAX_LIMIT", r.deduction.total, "confirmed", { limit: r.limits.base_limit, hit: r.limits.base_hit }));
+      if (assigned.count) b.push(basis("TAX_PENDING_ASSIGNED", assigned.amount, "assumed", { count: assigned.count }));
       if (stage.reached_date) b.push(basis("TAX_REACHED", stage.reached_date, "confirmed", { threshold: r.threshold }));
       if (stage.forecast) b.push(basis("TAX_REACH_FORECAST", stage.forecast.date, "assumed", { left: stage.to_threshold, monthly_avg: stage.forecast.monthly_avg, months: stage.forecast.basis_months.length }));
       b.push(basis("TAX_SAVING", saving, "assumed", { deduction: r.deduction.total, rate: mtr }));
@@ -1305,6 +1335,7 @@
         limits: r.limits,
         pending: pending,
         pending_items: pendingItems,
+        pending_assigned: assigned,
         stage: stage,
         monthly_usage: monthly.list,
         monthly_avg: monthly.avg,
@@ -1353,7 +1384,7 @@
       var children = customer.profile.children || 0;
       var baseUsage = emptyUsage();
       var basePending = { count: 0, amount: 0 };
-      addTaxUsage(baseUsage, basePending, normalize(customer, ctx).txns, ty.year, ctx, income, yr);
+      addTaxUsage(baseUsage, basePending, normalize(customer, ctx).txns, ty.year, ctx, income, yr, null, null, opts && opts.pending_assign);
       var baseR = taxCompute(baseUsage, income, children, yr);
       var first = null;
       var used = new Used();
