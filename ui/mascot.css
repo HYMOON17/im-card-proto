@@ -375,3 +375,133 @@ button.b1-card { cursor: default; }
 .h1-nc-t { font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); }
 .h1-nc-s { margin-top: 10px; font-size: 11px; opacity: .9; }
 .h1-nc-v { font-size: 17px; font-weight: var(--fw-bold); }
+
+/* ---- 피그마 12-16 C1 내 카드 실적 (기존 개선): 큰 카드 넘기기 + 2D 뒤집기 + 앤디 ---- */
+.c1v2 { margin: 0 calc(-1 * var(--sp-24)); padding-top: 8px; }
+.c1-car { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 37px 4px; scrollbar-width: none; }
+.c1-car::-webkit-scrollbar { display: none; }
+.c1-slide { flex: 0 0 300px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; }
+.c1-slide:not(.on) .c1flip { transform: scale(.86); opacity: .9; }
+.c1flip { width: 300px; height: 472px; border: 0; padding: 0; background: none; cursor: pointer; transition: transform .3s cubic-bezier(.2,0,0,1), opacity .3s; }
+.c1f-in { display: block; width: 100%; height: 100%; transition: transform .18s cubic-bezier(0.33, 1, 0.68, 1); }
+.c1flip.folding .c1f-in { transform: scaleX(.01); transition: transform .15s cubic-bezier(0.42, 0, 1, 1); }
+.c1f-front, .c1f-back { display: block; width: 100%; height: 100%; }
+.c1f-back { display: none; }
+.c1flip.back .c1f-front { display: none; }
+.c1flip.back .c1f-back { display: flex; }
+.face.vl { width: 300px; aspect-ratio: auto; height: 472px; border-radius: 16px; font-size: 22px; box-shadow: 0 8px 20px rgba(0,0,0,.14); }
+.face.xs { width: 20px; aspect-ratio: 1 / 1.586; border-radius: 2px; font-size: 0; }
+.c1f-back { flex-direction: column; text-align: left; background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.14); padding: 24px; box-sizing: border-box; color: var(--label-strong); }
+.c1b-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.c1b-name { display: flex; align-items: center; gap: 8px; font-size: 16px; min-width: 0; }
+.c1b-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c1b-sub { font-size: 12px; color: var(--label-alternative); margin-top: 6px; }
+.c1b-ringwrap { position: relative; width: 168px; height: 168px; margin: 18px auto 14px; display: block; }
+.c1b-ring { width: 168px; height: 168px; transform: rotate(-90deg); }
+.c1b-ring circle { fill: none; stroke-width: 14; }
+.c1b-ring .rg-bg { stroke: #ECEFF1; }
+.c1b-ring .rg-fc { stroke: #F4DCAF; stroke-linecap: round; }
+.c1b-ring .rg-rec { stroke: #FFA51F; stroke-linecap: round; }
+.c1b-ring .rg-rec.ok { stroke: var(--im-primary, #00A88F); }
+.c1b-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.c1b-center b { font-size: 24px; }
+.c1b-rows { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.c1b-rows .c1kv { display: flex; justify-content: space-between; color: var(--label-neutral); }
+.c1b-rows .c1kv b { color: var(--label-strong); }
+.c1b-rows .c-warn, .c1b-center .c-warn { color: #F59A00 !important; }
+.c1b-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-normal, #EEE); font-size: 14px; color: var(--label-neutral); }
+.c1b-none { margin-top: 24px; }
+.c1-name { display: inline-flex; align-items: center; gap: 4px; margin-top: 18px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--label-strong); cursor: pointer; }
+.c1-name .chev svg { width: 18px; height: 18px; }
+.c1-dots { display: flex; justify-content: center; gap: 4px; margin: 14px 0 20px; }
+.c1-dots span { width: 6px; height: 6px; border-radius: 3px; background: #D9DEE2; transition: width .2s; }
+.c1-dots span.on { width: 16px; background: var(--im-primary, #00A88F); }
+.c1-tip { display: none; padding: 0 var(--sp-24); }
+.c1-tip.on { display: block; }
+.c1-tip .tip { margin: 0; }
+.c1-hint { text-align: center; margin: 12px 0 8px; }
+.c1-other { margin-top: var(--sp-16); }
+@media (prefers-reduced-motion: reduce) { .c1f-in, .c1flip.folding .c1f-in { transition: transform .15s !important; } }
+.c1-tip .tip { display: flex; align-items: center; gap: 12px; background: #E3F4EF; border-radius: 16px; padding: 16px; }
+.c1-tip .tip-bubble { background: none; padding: 0; border-radius: 0; }
+.c1-tip .tip-bubble::before, .c1-tip .tip-bubble::after { display: none; }
+.c1-tip .tip-name { font-size: 16px; font-weight: 700; color: var(--label-strong); margin: 0; }
+.c1-tip .tip-msg { font-size: 13px; color: var(--label-alternative); margin-top: 4px; }
+
+/* 실적 막대 색 규칙 (피그마 12-16 D-3): 주황 = 인정 실적, 연한 주황 = 월말 예상, 초록 = 달성 */
+.bgauge .bg-fill, .bgauge.warn .bg-fill, .bgauge.home:not(.ok):not(.warn) .bg-fill { background: #FFA51F; }
+.bgauge .bg-fcfill, .bgauge.warn .bg-fcfill { background: #FFA51F; opacity: .32; }
+.bgauge .bg-fc, .bgauge.warn .bg-fc { background: #F59A00; }
+.bgauge.ok .bg-fill { background: var(--primary-normal); }
+.c2-legend .dot.rec { background: #FFA51F; }
+.c2-legend .dot.fc { background: #F59A00 !important; }
+
+/* ---- 피그마 12-16 P: 0 서비스 소개 · P1~P3 시작 화면 · 카드 연결 · 시연 고객 고르기 ---- */
+.intro { padding: 56px var(--sp-24, 24px) 24px; }
+.in-badge { display: inline-block; font-size: 12px; font-weight: 700; color: var(--im-primary, #00A88F); background: #E3F4EF; border-radius: 6px; padding: 3px 8px; }
+.in-title { font-size: 24px; font-weight: 700; line-height: 1.4; margin: 10px 0 4px; color: var(--label-strong); }
+.in-sub { font-size: 14px; color: var(--label-alternative); margin: 0 0 24px; }
+.in-box { border: 1px solid var(--line-normal, #E6E8EA); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.in-row { display: flex; gap: 16px; font-size: 14px; }
+.in-row span { flex: 0 0 76px; white-space: nowrap; color: var(--label-alternative); }
+.in-row b { font-weight: 600; color: var(--label-strong); }
+.in-quote { margin-top: 14px; background: #E3F4EF; border-radius: 12px; padding: 14px 16px; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--label-strong); }
+.in-how { margin: 24px 0 10px; font-size: 14px; color: var(--label-neutral); }
+.in-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.in-steps li { display: flex; align-items: center; gap: 10px; }
+.in-n { width: 20px; height: 20px; border-radius: 10px; background: var(--im-primary, #00A88F); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.cn-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line-normal, #EEE); font-size: 16px; font-weight: 600; }
+.cn-link { font-size: 14px; color: var(--im-primary, #00A88F); }
+.sheet-btns { margin-top: 16px; }
+.pp-row { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--line-normal, #E6E8EA); background: #fff; border-radius: 12px; padding: 16px; margin-top: 10px; font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
+.pp-row.on { border-color: var(--im-primary, #00A88F); }
+.pp-tag { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--label-alternative); }
+.pp-tag .chev svg { width: 16px; height: 16px; }
+
+/* ---- 피그마 12-16 C2 카드 실적 상세 · C4 결제 내역 · C3 결제 전 비교 ---- */
+.c2v2 { padding-top: 8px; }
+.c2-top { display: flex; align-items: center; gap: 8px; }
+.c2-pick { display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--label-strong); padding: 0; cursor: pointer; }
+.c2-pick svg { width: 18px; height: 18px; }
+.c2-top .badge { margin-left: auto; }
+.c2-cap { display: flex; align-items: center; gap: 4px; margin-top: 24px; font-size: 14px; color: var(--label-neutral); }
+.c2-big { font-size: 28px; font-weight: 700; margin-top: 4px; color: var(--label-strong); }
+.c2-left { font-size: 14px; color: var(--label-alternative); margin-top: 4px; }
+.c2-scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-alternative); }
+.c2-fill { font-size: 14px; font-weight: 700; color: var(--im-primary, #00A88F); margin-top: 10px; }
+.c2-fc { font-size: 14px; color: #F59A00; margin-top: 6px; }
+.c2-fc.ok { color: var(--im-primary, #00A88F); }
+.c2-use { margin-top: 20px; border: 1px solid var(--line-normal, #E6E8EA); border-radius: 16px; padding: 16px; }
+.c2-use-top { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.c2-use-top b { font-size: 20px; }
+.c2-use-row { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 10px 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--label-neutral); cursor: pointer; }
+.c2-use-row b { display: inline-flex; align-items: center; gap: 2px; color: var(--label-strong); }
+.c2-use-row .chev svg { width: 16px; height: 16px; }
+.c2-use-row i.dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 8px; background: #FFA51F; }
+.c2-use-row i.dot.gray { background: #C9CED3; }
+.c2-tip { display: block; padding: 0; margin-top: 16px; }
+.c2-c3 { display: flex; width: 100%; justify-content: space-between; align-items: center; margin-top: 10px; border: 1px solid var(--im-primary, #00A88F); background: #fff; border-radius: 12px; padding: 14px 16px; font: inherit; font-size: 15px; font-weight: 700; color: var(--im-primary, #00A88F); cursor: pointer; }
+.c2-links { margin-top: 16px; }
+.c4-head { font-size: 20px; font-weight: 700; margin: 6px 0 16px; }
+.c4-tabs { margin-bottom: 12px; }
+.c4-note { font-size: 13px; color: var(--label-alternative); background: var(--fill-normal, #F4F5F6); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.c3 { padding-top: 12px; }
+.c3-head { font-size: 22px; font-weight: 700; line-height: 1.45; margin-top: 12px; }
+.c3-amt { font-size: 32px; font-weight: 800; color: var(--im-primary, #00A88F); margin: 6px 0 20px; }
+.c3-opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.c3-opt { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line-normal, #E6E8EA); border-radius: 14px; padding: 14px 16px; }
+.c3-opt.on { border-color: var(--im-primary, #00A88F); background: #F2FBF8; }
+.c3-opt .li-main { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; }
+
+/* ---- 피그마 12-16 B2·B3 "내 상태" 카드 (3단계 막대 대신) ---- */
+.b3-state { margin-top: 20px; border-radius: 16px; padding: 18px; background: #F2FBF8; }
+.b3-state.before { background: #FFF6E9; }
+.b3-st-chip { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; background: #DDF3EC; color: var(--im-primary, #00A88F); }
+.b3-state.before .b3-st-chip { background: #FFE9C7; color: #E08A00; }
+.b3-st-t { font-size: 17px; font-weight: 700; margin-top: 10px; color: var(--label-strong); }
+.b3-st-s { font-size: 13px; color: var(--label-alternative); margin-top: 4px; }
+.b3-state .b3-ded { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(0,0,0,.06); display: flex; justify-content: space-between; align-items: flex-end; background: none; }
+.b3-state .b3-v { color: var(--im-primary, #00A88F); font-size: 20px; font-weight: 700; }
+.b3-bn-link { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; color: var(--label-neutral); margin-top: 6px; }
+.b3-bn-link svg { width: 16px; height: 16px; }
+.b3-state .b3-ded { border: 0; border-top: 1px solid rgba(0,0,0,.06); border-radius: 0; padding: 14px 0 0; box-shadow: none; }

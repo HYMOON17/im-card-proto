@@ -505,6 +505,20 @@
     t.ok("남은 금액(지금 기준)보다 작음", p.forecast.shortfall < p.tier.shortfall, [p.forecast.shortfall, p.tier.shortfall]);
   });
 
+  test("rule", "공통", "G9c", "하루 필요 금액: forecast.daily_need = 부족액 ÷ 남은 일수, 100원 단위 올림 (피그마 C1, 12-16)", function (t) {
+    t.needRule("IM_KPASS_CREDIT");
+    var c = t.cust([t.card("C2", "IM_KPASS_CREDIT", "credit")], [
+      ["C2", "2026-12-03T12:00:00", 60000, "한식당 범어점"]
+    ]);
+    var ctx = t.ctx({ ai: null });
+    var p = t.E.calcPerformance(c.cards[0], t.txns(c, ctx), "2026-12", ctx);
+    t.eq("남은 일수 = 31 − 15", p.forecast.days_left, 16);
+    t.eq("하루 필요 = ceil(부족액/16/100)×100", p.forecast.daily_need, Math.ceil(p.forecast.shortfall / 16 / 100) * 100);
+    var full = t.cust([t.card("C2", "IM_KPASS_CREDIT", "credit")], [["C2", "2026-12-03T12:00:00", 400000, "한식당 범어점"]]);
+    var q = t.E.calcPerformance(full.cards[0], t.txns(full, ctx), "2026-12", ctx);
+    t.eq("부족 없으면 0", q.forecast.daily_need, 0);
+  });
+
   test("rule", "공통", "G10", "결제 전 비교: A 체크 배달 36,000을 K-패스(구간 없음)로 옮기면 당월 −1,800(가정)", function (t) {
     t.needRule("IM_A_CHECK");
     t.needRule("IM_KPASS_CREDIT");

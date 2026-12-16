@@ -412,6 +412,13 @@
     return { tier: tier, certainty: rec.confirmed >= tier.min_prev_month ? "confirmed" : "assumed" };
   }
 
+  // 하루 필요 금액 (피그마 C1 앤디 "하루 1,600원이면 돼요", 12-16): 월말 예상 부족액 ÷ 남은 일수, daily_need_round 단위 올림
+  function dailyNeed(ctx, f) {
+    var unit = aval(ctx, "daily_need_round") || 1;
+    f.daily_need = f.shortfall > 0 && f.days_left > 0 ? Math.ceil(f.shortfall / f.days_left / unit) * unit : 0;
+    return f;
+  }
+
   function forecastFromCore(core, rule, card, txns, month, ctx) {
     var recNow = amtTotal(core.recognized);
     var dim = daysInMonth(month);
@@ -501,7 +508,7 @@
         }) },
         pending: core.pending,
         tier: { current_id: cur ? cur.id : null, current_min: cur ? cur.min_prev_month : null, next_id: next ? next.id : null, next_min: next ? next.min_prev_month : null, shortfall: next ? Math.max(0, next.min_prev_month - total) : 0 },
-        forecast: forecast ? { month_end_recognized: forecast.month_end_recognized, shortfall: next ? Math.max(0, next.min_prev_month - forecast.month_end_recognized) : 0, method: forecast.method, certainty: forecast.certainty } : null, // shortfall: 월말 예상으로 본 부족액 (피그마 D-5, 12-16)
+        forecast: forecast ? dailyNeed(ctx, { month_end_recognized: forecast.month_end_recognized, shortfall: next ? Math.max(0, next.min_prev_month - forecast.month_end_recognized) : 0, method: forecast.method, certainty: forecast.certainty, days_left: forecast.days_left }) : null, // shortfall: 월말 예상으로 본 부족액 (피그마 D-5, 12-16)
         state: state,
         basis: b,
         txn_trace: core.trace,

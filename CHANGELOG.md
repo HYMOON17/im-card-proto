@@ -15,3 +15,8 @@
 - 2026-12-16 | share/temp1/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 확인용 임시 공유본 갱신: 상품 탭 메뉴 아이콘·오늘의 금융 발견·카드뉴스, 홈 요즘 iM 아이콘, A1 로딩 피그마 4단계 반복(초록 호 90°씩). 클릭 158회 오류 0
 - 2026-12-16 | share/temp1/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 확인용 임시 공유본 갱신(3차): A1 로딩 회전(움직임 줄이기 설정에서도), 게이지 연한 채움, C2 카드 그림 116px, 홈·연말정산 그림 아이콘, 분류하지 못한 결제 고르기 칩 |
 - 2026-12-16 | share/temp1/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 확인용 임시 공유본: 홈 이번 달 카드 실적을 디자인팀 시안대로(카드별 막대, N장 중 M장 채웠어요) |
+- 2026-12-16 | share/temp2/index.html (새로) = dist/im-card-prototype_1216.html | 이 PR | 새 피그마(12-16) 반영 확인용 임시 공유본: C1 내 카드 실적 큰 카드·뒤집기·앤디 하루 ○원, 실적 막대 색(주황 인정·연한 주황 월말 예상·초록 달성). share/temp1(심플 연말정산 포함)은 그대로 | 클릭 163회 오류 0
+- 2026-12-16 | share/temp2/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | P 시작 화면: 첫 접속 서비스 소개 → 카드 연결하기 → 시연 고객 고르기 → P1~P3 시작, 홈 '시연 · 이름 ▾' → 고객 고르기 시트 → 시작 화면 | 클릭 176회 오류 0
+- 2026-12-16 | share/temp2/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | C2 카드 실적 상세 피그마화(카드 선택 시트·이용액 인정/빠짐·앤디 ○원만 더·하루 ○원꼴), C4 결제 내역(인정/제외), C3 결제 전 비교(결과 먼저·계산 근거 시트·조건 바꾸기 → C2-M) | 클릭 183회 오류 0
+- 2026-12-16 | share/temp2/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 연말정산: 심플 화면·토글 삭제(피그마 B2·B3 기존 개선 한 화면), 내 상태 카드, B2 신용카드 혜택 배너 → 추천·보유 신용카드 줄·앤디, B1-3 AI 분석 중(3.5초) | 클릭 184회 오류 0
+- 2026-12-16 | share/temp2/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 카드 신청 확인 → 완료 시트(A3 카드 신청), B2 → 추천 신용카드 먼저(A2-C) | 클릭 186회 오류 0
