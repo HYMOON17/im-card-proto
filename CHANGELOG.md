@@ -19,3 +19,4 @@
 - 2026-12-16 | share/temp2/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | P 시작 화면: 첫 접속 서비스 소개 → 카드 연결하기 → 시연 고객 고르기 → P1~P3 시작, 홈 '시연 · 이름 ▾' → 고객 고르기 시트 → 시작 화면 | 클릭 176회 오류 0
 - 2026-12-16 | share/temp2/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | C2 카드 실적 상세 피그마화(카드 선택 시트·이용액 인정/빠짐·앤디 ○원만 더·하루 ○원꼴), C4 결제 내역(인정/제외), C3 결제 전 비교(결과 먼저·계산 근거 시트·조건 바꾸기 → C2-M) | 클릭 183회 오류 0
 - 2026-12-16 | share/temp2/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 연말정산: 심플 화면·토글 삭제(피그마 B2·B3 기존 개선 한 화면), 내 상태 카드, B2 신용카드 혜택 배너 → 추천·보유 신용카드 줄·앤디, B1-3 AI 분석 중(3.5초) | 클릭 184회 오류 0
+- 2026-12-16 | share/temp2/index.html (덮어씀) = dist/im-card-prototype_1216.html | 이 PR | 카드 신청 확인 → 완료 시트(A3 카드 신청), B2 → 추천 신용카드 먼저(A2-C) | 클릭 186회 오류 0

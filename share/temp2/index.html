@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · 0641b98+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · 242fecf+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -31108,6 +31108,18 @@ window.COPY = {
     "loading_tax.step2": { "text": "카드 사용 내역 모으기", "where": "B1-3 단계 2" },
     "loading_tax.step3": { "text": "공제 기준금액 계산하기", "where": "B1-3 단계 3" },
     "loading_tax.step4": { "text": "남은 기간 사용액 예상하기", "where": "B1-3 단계 4" },
+    "apply.title": { "text": "신청 전에 확인해 주세요", "where": "시트 카드 신청 확인 (피그마 12-16)" },
+    "apply.sub": { "text": "아래 내용으로 카드를 만들어요", "where": "시트 카드 신청 확인 설명" },
+    "apply.card": { "text": "카드", "where": "시트 카드 신청 줄" },
+    "apply.acct": { "text": "연결 계좌", "where": "시트 카드 신청 줄" },
+    "apply.acct_v": { "text": "iM 입출금통장 508-16-******-7", "where": "시트 카드 신청 (피그마 시안 가림 표기 그대로)" },
+    "apply.fee": { "text": "연회비", "where": "시트 카드 신청 줄 (A3 연회비 글 그대로)" },
+    "apply.ship": { "text": "받는 곳", "where": "시트 카드 신청 줄" },
+    "apply.ship_v": { "text": "등록된 집 주소", "where": "시트 카드 신청 줄" },
+    "apply.cancel": { "text": "취소", "where": "시트 카드 신청 버튼" },
+    "apply.go": { "text": "신청하기", "where": "시트 카드 신청 버튼 → 완료" },
+    "apply.done_title": { "text": "카드 신청을 마쳤어요", "where": "시트 카드 신청 완료" },
+    "apply.done_sub": { "text": "카드가 만들어지면 알림으로 알려드릴게요", "where": "시트 카드 신청 완료 설명" },
     "c1.tip_need": { "text": "하루 {amount}원이면 돼요", "where": "C1 내 카드 실적 앤디 팁 1줄 (피그마 12-16 C1, 부족 예상 카드)" },
     "c1.tip_need_sub": { "text": "남은 {days}일, 평소 결제에 더해서요", "where": "C1 앤디 팁 2줄" },
     "c1.tip_met": { "text": "{card}는 이번 달 다 채웠어요", "where": "C1 앤디 팁 1줄 (피그마 C1-T, 채운 카드)" },
@@ -34719,6 +34731,14 @@ window.ICONS = {
     if (!w.keep && w.target && w.after >= w.target && w.net > 0) L.push(t("c3.why_fill", { target: man(w.target), amount: won(w.net) }));
     showSheet(sheetHeadX(t("c3.why"), "") + '<ul class="bullets">' + L.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><div class="sheet-note">' + esc(t("c3.why_note")) + "</div>" + sheetClose());
   }
+  // 시트 · 카드 신청 확인 → 완료 (피그마 12-16 A 섹션). 화면만: 실제 신청·계좌 조회 없음, 계좌번호는 시안 가림 표기 그대로
+  function openApply(done) {
+    var a = state.s2.applyCard || {};
+    var rows = done ? [["apply.card", a.name], ["apply.ship", t("apply.ship_v")]] : [["apply.card", a.name], ["apply.acct", t("apply.acct_v")], ["apply.fee", a.fee], ["apply.ship", t("apply.ship_v")]];
+    showSheet(sheetHeadX(t(done ? "apply.done_title" : "apply.title"), t(done ? "apply.done_sub" : "apply.sub")) +
+      '<div class="apply-kv">' + rows.map(function (r) { return '<div class="kv"><span>' + esc(t(r[0])) + '</span><span class="r b">' + esc(r[1] || "") + "</span></div>"; }).join("") + "</div>" +
+      (done ? '<button class="btn-primary sheet-btn" data-close="1">' + esc(t("common.ok")) + "</button>" : '<div class="b4-cta sheet-btns"><button class="btn-secondary" data-close="1">' + esc(t("apply.cancel")) + '</button><button class="btn-primary" data-sheet="applied">' + esc(t("apply.go")) + "</button></div>"));
+  }
   // 시트 · 카드 선택 (피그마 C2 상단 카드 이름)
   function openCardPick() {
     var c = customer(state.pid), cards = imCards(c);
@@ -35001,7 +35021,8 @@ window.ICONS = {
     // 12-14 피드백: 가정 바꾸기 삭제, 계산 제외 혜택은 ⓘ 창 안으로 (basisId의 excluded)
     out += '<div class="c2-rows a3-rows"><button class="c2-row" data-sheet="cardben"><span>' + esc(t("s2_3.detail_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button>" +
       '<button class="c2-row" data-sheet="cardcalc"><span>' + esc(t("s2_3.calc_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button></div>";
-    var cta = '<button class="btn-primary" data-off="1">' + esc(t("s2_4.apply")) + "</button>"; // 피그마 A3: 초록 버튼, 신청은 범위 밖이라 안내만
+    state.s2.applyCard = { name: x.name || x.product_code, fee: feeText };
+    var cta = '<button class="btn-primary" data-sheet="apply">' + esc(t("s2_4.apply")) + "</button>"; // 피그마 12-16 A3 카드 신청 → 시트 신청 확인 → 완료 (화면만, 실제 신청 없음)
     return { html: out, title: x.name, cta: cta, hideTitle: true, bg: "white" };
   }
 
@@ -35571,6 +35592,8 @@ window.ICONS = {
     if (d.sheet === "caps") return openCaps();
     if (d.sheet === "cardpick") return openCardPick();
     if (d.sheet === "c3why") return openC3Why();
+    if (d.sheet === "apply") return openApply(false);
+    if (d.sheet === "applied") return openApply(true);
     if (d.sheet === "cardben") return openCardBen();
     if (d.sheet === "cardcalc") return openCardCalc();
     if (d.sheet === "remain") return openRemain();

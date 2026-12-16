@@ -176,6 +176,8 @@ const url = "file://" + file;
   await click("button[data-back]");
   // 앞으로 이렇게 쓰면: 추천 체크카드 → S2-3 → 뒤로 → 연말정산 (N6)
   await click('#main button[data-s2][data-from="tax"]'); await check("S3-1 → S2-3 추천 체크카드");
+  // 카드 신청 확인 → 완료 시트 (피그마 12-16, 화면만)
+  await click('#cta button[data-sheet="apply"]'); await check("카드 신청 확인"); await click('#sheet button[data-sheet="applied"]'); await check("카드 신청 완료"); await closeSheet();
   await click("button[data-back]");
   if (!(await pg.$('button[data-sheet="taxbasis"]'))) errs.push("S2-3에서 뒤로 가면 연말정산으로 돌아와야 함");
   await click('button[data-sheet="taxbasis"]'); await check("S3-3");
