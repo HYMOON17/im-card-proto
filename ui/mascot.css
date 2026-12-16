@@ -571,3 +571,49 @@ button.b1-card { cursor: default; }
 .seg.x-seg { margin: 0; border: 0; border-radius: 12px; background: #F0F3F3; padding: 4px; }
 .seg.x-seg button { border-radius: 8px; color: #9EA4A6; }
 .seg.x-seg button.on { background: #fff; color: var(--label-strong); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+/* UI팀 12-16: 누르는 앤디 팁 · C3 남은 결제 카드 바꾸기 안내 */
+button.tip.tip-go { width: 100%; border: 0; font-family: inherit; text-align: left; cursor: pointer; }
+.tip.tip-go .tip-bubble { flex: 1; display: flex; flex-direction: column; }
+.tip.tip-go > .chev { color: var(--label-alternative); display: inline-flex; }
+.tip.tip-go > .chev svg { width: 16px; height: 16px; }
+.tip-bubble .tip-name, .tip-bubble .tip-msg { display: block; }
+.c3g { padding-bottom: 24px; }
+.c3g-h { font-size: 22px; font-weight: var(--fw-bold); line-height: 1.4; color: var(--label-strong); margin: 6px 0 10px; }
+.c3g-gain { display: flex; align-items: baseline; gap: 8px; }
+.c3g-gain b { font-size: 30px; color: var(--primary-normal); }
+.c3g-gain span { font-size: 13px; color: var(--label-alternative); }
+.c3g-card { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-top: 16px; padding: 18px; border: 0; border-radius: 16px; background: #F5F7F7; font-family: inherit; text-align: left; cursor: pointer; }
+.c3g-top { display: flex; align-items: center; gap: 10px; }
+.c3g-top b { flex: 1; font-size: 15px; color: var(--label-strong); }
+.c3g-st { font-size: 13px; font-weight: var(--fw-bold); color: var(--primary-normal); }
+.c3g-bar { position: relative; display: block; height: 8px; border-radius: 4px; background: #DDE2E3; }
+.c3g-bar .base { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #B8BEC1; }
+.c3g-card:last-of-type .c3g-bar .base { background: var(--primary-normal); }
+.c3g-bar .add { position: absolute; top: 0; bottom: 0; background: var(--primary-normal); border-radius: 0 4px 4px 0; }
+.c3g-bar i { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; background: var(--label-strong); }
+.c3g-note { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #F5F7F7; font-size: 13px; line-height: 1.5; color: var(--label-neutral, #757575); }
+.c3g-foot { margin-top: 16px; }
+.cap-rate { font-size: 13px; font-weight: 400; color: var(--label-alternative); margin-left: 4px; }
+.tg-fill.warn { background: #FFA51F; }
+.tg-fill.ok { background: var(--primary-normal); }
+/* UI팀 12-16 B3 신용/체크 비교 카드 */
+.b3-cmp { margin-top: 12px; padding: 18px; border: 1px solid #F1F3F4; border-radius: 16px; background: #fff; }
+.b3-cmp-t { font-size: 15px; font-weight: var(--fw-bold); color: var(--label-strong); margin-bottom: 4px; }
+.b3-cmp-r { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--label-alternative); }
+.b3-cmp-l { width: 52px; flex: 0 0 auto; }
+.b3-cmp-bar { flex: 1; height: 8px; border-radius: 4px; background: #F0F2F3; overflow: hidden; }
+.b3-cmp-bar span { display: block; height: 100%; border-radius: 4px; background: #DDE2E3; }
+.b3-cmp-r.hi .b3-cmp-bar span { background: var(--primary-normal); }
+.b3-cmp-v { width: 64px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.b3-cmp-r.hi { color: var(--label-strong); font-weight: var(--fw-bold); }
+.b3-cmp-r.hi .b3-cmp-v { color: var(--primary-normal); }
+.b3-cmp-d { margin-top: 12px; padding-bottom: 12px; border-bottom: 1px solid #F1F3F4; }
+.b3-cmp-go { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 0 0; border: 0; background: none; font-family: inherit; font-size: 14px; font-weight: var(--fw-bold); color: var(--primary-normal); cursor: pointer; }
+.b3-cmp-go svg { width: 16px; height: 16px; }
+/* UI팀 12-16: 상품 탭 상단, 근로+사업소득 알림 줄, 추천 '보유 중' */
+.hdr-prod .hdr-top { align-items: center; }
+.hdr-ptitle { font-size: 20px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.hdr-prod .icon-btn svg { width: 22px; height: 22px; }
+.b1-row { align-items: center; margin-top: 8px; }
+.b1-row .b1-cname { font-size: 15px; }
+.a2-held { display: block; margin-bottom: 4px; }

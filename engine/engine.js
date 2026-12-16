@@ -416,6 +416,10 @@
   function dailyNeed(ctx, f) {
     var unit = aval(ctx, "daily_need_round") || 1;
     f.daily_need = f.shortfall > 0 && f.days_left > 0 ? Math.ceil(f.shortfall / f.days_left / unit) * unit : 0;
+    // 12-16 UI팀: "남은 결제 3만 원만 바꾸면 채워요" — 더 쓰는 금액이 아니라 다른 카드에서 옮길 결제 금액 (부족액을 shift_round_unit으로 올림)
+    var su = aval(ctx, "shift_round_unit") || 1;
+    f.shift_amount = f.shortfall > 0 ? Math.ceil(f.shortfall / su) * su : 0;
+    f.after_shift = f.shift_amount > 0 ? f.month_end_recognized + f.shift_amount : null;
     return f;
   }
 
@@ -1887,6 +1891,9 @@
       others.monthly_avg = avg(others.amount);
       others.share_pct = pcts[top.length];
       var unclassified = { count: unc.count, amount: unc.amount, monthly_avg: avg(unc.amount), share_pct: pcts[top.length + 1], certainty: "unknown" };
+      // 12-16 UI팀 (08): 화면에 '분류 못 한 결제'를 따로 두지 않고 기타에 합친 줄 (비중은 상위 업종 + 합친 기타 = 100으로 다시 나눔)
+      var pm = sharePcts(top.map(function (c) { return c.amount; }).concat([others.amount + unc.amount]), total);
+      var others_merged = { amount: others.amount + unc.amount, count: others.count + unc.count, monthly_avg: avg(others.amount + unc.amount), share_pct: pm[top.length], top_share_pcts: pm.slice(0, top.length) };
       var b = [
         basis("SPEND_PERIOD", nm, "confirmed", { from: months[0] || null, to: months[nm - 1] || null, months: nm }),
         basis("SPEND_TOTAL", total, "confirmed", { count: count, monthly_avg: avg(total) })
@@ -1899,6 +1906,7 @@
       return {
         ok: true, feature: "spending", persona_id: customer.persona_id, asof: ctx.asof,
         period: { from: months[0] || null, to: months[nm - 1] || null, months: nm },
+        others_merged: others_merged,
         total: total, count: count, monthly_avg: avg(total),
         monthly: months.map(function (m) { return monthly[m]; }),
         by_category: byCategory,
