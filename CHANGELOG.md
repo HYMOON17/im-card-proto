@@ -11,3 +11,4 @@
 - 2026-12-15 | share/1212/index.html | main a4db52c의 share/index.html | 12-14 피드백 반영 전 공유 사이트 화면을 https://hymoon17.github.io/im-card-proto/share/1212 에 남김
 - 2026-12-16 | share/1215/index.html | main 28f80a7 이전 share/index.html | 피그마 Screens v2 반영 전(12-14 피드백 반영본) 공유 화면을 https://hymoon17.github.io/im-card-proto/share/1215 에 남김
 - 2026-12-16 | dist/im-card-prototype_1215.html (덮어씀) = share/index.html = share/im-card-prototype_1215.html | main 28f80a7 (PR 12) | 피그마 Screens v2 반영: 홈 H0, 카드 실적 C1·C2, 추천 A1(입체 로딩)·A2·A3(카드 3D), 연말정산 심플 → 자세한 화면·남은 12월 결제, 시트 움직임 UI팀 값. 테스트 125개·클릭 138회 오류 0
+- 2026-12-16 | share/temp1/index.html = dist/im-card-prototype_1216.html | main 71cf82e (PR 14) | 확인용 임시 공유본(기존 share/index.html은 그대로): 피그마 Screens v2 남은 화면(B4 카드 혜택까지 합치면, B1 동의·소득 유형, H2 상품몰), A1 로딩 칩 고정·원 채움, 연말정산 심플/상세 토글. 테스트 128개·클릭 158회 오류 0 · https://hymoon17.github.io/im-card-proto/share/temp1/
