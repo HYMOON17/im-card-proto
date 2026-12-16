@@ -126,9 +126,9 @@ svg { display: block; }
 .h0-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 13px; padding: 6px 20px; }
 .h0-tile { position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; background: #fff; border-radius: 18px; box-shadow: 0 2px 12px rgba(26,64,56,.06); padding: 18px; min-height: 96px; font-size: 18px; line-height: 1.4; font-weight: var(--fw-medium); color: var(--label-strong); white-space: pre-line; }
 .h0-tile.tall { min-height: 160px; }
-.h0-ill { position: absolute; right: 14px; bottom: 14px; width: 56px; height: 50px; border-radius: 10px; }
-.h0-ill.card { background: linear-gradient(135deg, #7FE3D6, #2CC6B3); transform: rotate(-12deg); }
-.h0-ill.coin { width: 50px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #FFE27A, #F5B400); }
+.h0-ill { position: absolute; right: 10px; bottom: 10px; width: 62px; height: 54px; }
+.h0-ill .ill { display: block; width: 100%; height: 100%; }
+.h0-ill.coin { width: 60px; height: 56px; }
 .h0-entry { display: block; width: calc(100% - 40px); margin: 12px 20px; padding: 20px; background: #fff; border-radius: 20px; box-shadow: 0 4px 16px rgba(26,51,51,.06); }
 .h0-entry-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .h0-entry-head .t-body { font-size: 17px; line-height: 1.5; color: var(--label-strong); }
@@ -172,6 +172,9 @@ svg { display: block; }
 .bgauge { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--fill-strong, #E5E8E8); margin: 12px 0 4px; }
 .bg-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--primary-normal); animation: grow var(--t-slow) ease-out; }
 .bgauge.warn .bg-fill { background: var(--status-cautionary); }
+/* UI팀 원칙(12-16): 진한 색 = 인정, 연한 색 = 월말 예상, 세로선 = 목표 → 인정 뒤로 월말 예상까지 연한 채움 */
+.bg-fcfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--primary-normal); opacity: .28; }
+.bgauge.warn .bg-fcfill { background: var(--status-cautionary); }
 .bg-target { position: absolute; right: 0; top: -4px; bottom: -4px; width: 3px; border-radius: 1px; background: var(--label-strong); }
 .bg-fc { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 1px; background: var(--status-cautionary); transform: translateX(-1px); }
 .c1-foot { display: block; margin-top: 16px; font-size: 15px; line-height: 1.5; color: var(--label-alternative); }
@@ -330,6 +333,8 @@ nav.tabs button.on { color: var(--label-strong); font-weight: var(--fw-bold); }
 .a-head .t-caption { margin-top: var(--sp-4); }
 .a-head .row-ic { gap: var(--sp-2); }
 .center-hero { display: flex; flex-direction: column; align-items: center; gap: var(--sp-12); padding-top: var(--sp-16); }
+/* 피그마 C2 Card Photo Size=M 123×194 (12-16 3차: 76px은 작다는 피드백 → 화면 너비의 약 31%) */
+.center-hero .face.md { width: 116px; border-radius: 7px; box-shadow: 0 5px 12px rgba(26, 38, 77, .18); }
 .li-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4) var(--sp-8); flex-wrap: wrap; }
 .li-top .li-name { white-space: normal; }
 .li.static { cursor: default; }
@@ -341,6 +346,7 @@ nav.tabs button.on { color: var(--label-strong); font-weight: var(--fw-bold); }
 .tgauge.labeled { margin-bottom: var(--sp-24); }
 .tg-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-chip); background: var(--tone-accent); animation: grow var(--t-slow) ease-out; }
 .tg-fill.hit { background: var(--status-cautionary); }
+.tg-fcfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-chip); background: var(--tone-accent); opacity: .28; }
 .tgauge.cap { background: var(--fill-strong); }
 .tg-target { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--line-solid-normal); transform: translateX(-1px); }
 .tg-fc { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--tone-accent); transform: translateX(-1px); }
@@ -588,7 +594,7 @@ nav.tabs button.off { opacity: .6; }
     income_max: 100000000,
     income_step: 1000000,
     toast_ms: 2400,
-    loading_step_ms: 750,     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 (12-14 피드백, 보여주기용. 계산은 이미 끝나 있음)
+    loading_step_ms: 900,     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 = 피그마 Loading/AI Analysis Hero 한 단계 0.9초 (12-16 3차. 보여주기용, 계산은 이미 끝나 있음)
     start: { p1: "home", p2: "rec", p3: "home" }, // 고객별 시작 화면 (step5_plan 1장)
     hero_chip_top: 2,
     remain_options: [300000, 600000, 900000], // B4 남은 12월 결제할 금액 고르기 (피그마 시트, 보여주기용 선택지)         // A3 카드 이름 아래 혜택 영역 칩 수 (피그마 A3)
@@ -619,6 +625,33 @@ nav.tabs button.off { opacity: .6; }
     settings: fig("settings", '<circle cx="12" cy="12" r="3"/>'),
     calendar: fig("calendar", '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/>'),
     close: fig("close", '<path d="M18 6L6 18M6 6l12 12"/>')
+  };
+
+  // 입체 느낌 그림 (12-16 3차 형석: 홈 타일·연말정산 상품 줄이 피그마보다 너무 단순). 피그마 그림은 실제 앱 그림이라 저장소에 안 넣고 비슷하게 직접 그림
+  function wonPath(x, y, s, color, w) { // ₩ 기호 (글꼴 없이 선으로). x,y = 왼쪽 위, s = 크기
+    return '<path d="M' + x + ' ' + y + 'l' + (s * .22) + ' ' + s + 'l' + (s * .28) + ' ' + (-s * .72) + 'l' + (s * .28) + ' ' + (s * .72) + 'l' + (s * .22) + ' ' + (-s) + '" fill="none" stroke="' + color + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="M' + (x - s * .08) + ' ' + (y + s * .42) + 'h' + (s * 1.16) + '" stroke="' + color + '" stroke-width="' + (w * .7) + '" stroke-linecap="round"/>';
+  }
+  var ILL = {
+    // 전체계좌: 비스듬히 놓인 청록 통장(두께·속지·띠)
+    acct: '<svg class="ill" viewBox="0 0 60 52" aria-hidden="true"><defs><linearGradient id="illAc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6BE6DC"/><stop offset="1" stop-color="#1DBDB5"/></linearGradient></defs>' +
+      '<ellipse cx="31" cy="46" rx="21" ry="3.5" fill="#0F5F5A" opacity=".10"/><g transform="rotate(13 30 26)">' +
+      '<rect x="11" y="10" width="42" height="31" rx="5" fill="#139E98"/><rect x="12.5" y="10.5" width="39" height="29" rx="4" fill="#F2FFFD"/>' +
+      '<rect x="7" y="7" width="42" height="31" rx="5" fill="url(#illAc)"/><rect x="7" y="13" width="42" height="4.5" fill="#B5F4EE"/>' +
+      '<rect x="10" y="8.6" width="22" height="1.8" rx=".9" fill="#fff" opacity=".45"/><path d="M36 32.5c1.6-3.4 4.8-4.4 8-3.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="34.5" cy="31" r="1.4" fill="#fff"/></g></svg>',
+    // 거래내역: 금화(두께) + 주고받는 화살표
+    coin: '<svg class="ill" viewBox="0 0 60 56" aria-hidden="true"><defs><radialGradient id="illCn" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFE992"/><stop offset=".7" stop-color="#FFC21A"/><stop offset="1" stop-color="#F2A900"/></radialGradient></defs>' +
+      '<ellipse cx="28" cy="51" rx="18" ry="3" fill="#7A5200" opacity=".10"/><circle cx="27.5" cy="26" r="21" fill="#DE9500"/><circle cx="24.5" cy="26" r="21" fill="url(#illCn)"/>' +
+      '<circle cx="24.5" cy="26" r="15.5" fill="none" stroke="#F0A800" stroke-width="1.6" opacity=".55"/>' + wonPath(16.5, 18.5, 16, "#FFF6D8", 3.2) +
+      '<path d="M33 37c1.8-5.4 6.6-7.6 11.5-6.8" fill="none" stroke="#FF5FA8" stroke-width="5" stroke-linecap="round"/><path d="M43 24.6l8.4 5.4-8 6z" fill="#FF5FA8"/>' +
+      '<path d="M52 40c-1.8 5.4-6.6 7.6-11.5 6.8" fill="none" stroke="#3BB2FF" stroke-width="5" stroke-linecap="round"/><path d="M42 52.4l-8.4-5.4 8-6z" fill="#3BB2FF"/></svg>',
+    // 개인형 IRP: 새싹 화분(₩)
+    irp: '<svg class="ill" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="illIr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFA060"/><stop offset="1" stop-color="#FF7A45"/></linearGradient></defs>' +
+      '<path d="M12 9C10.8 5.6 8 4.2 4.6 4.6 5 7.8 7.6 9.4 12 9z" fill="#5FC84E"/><path d="M12 9c1.2-3.4 4-4.8 7.4-4.4C19 7.8 16.4 9.4 12 9z" fill="#4DB83E"/>' +
+      '<rect x="4" y="8.6" width="16" height="13" rx="3" fill="url(#illIr)"/>' + wonPath(8.4, 12.2, 7.2, "#fff", 1.7) + "</svg>",
+    // 주택청약종합저축: 노트북 화면(₩)
+    house: '<svg class="ill" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="13" rx="2.2" fill="#3DBE68"/><path d="M5.7 4h12.6a2.2 2.2 0 0 1 2.2 2.2V7h-17v-.8A2.2 2.2 0 0 1 5.7 4z" fill="#22A350"/>' +
+      '<path d="M2 18.2h20l-1 2.4H3z" fill="#9BE3AF"/>' + wonPath(8.4, 9.2, 7.2, "#fff", 1.7) + "</svg>"
   };
 
   // 기존 앱 메뉴 아이콘 (12-16 형석: 피그마 H1·H0처럼 그림이 있어야 함). 피그마 그림은 실제 앱 캡처라 공개 저장소에 안 넣고, 비슷한 느낌의 색 아이콘을 직접 그림
@@ -882,7 +915,7 @@ nav.tabs button.off { opacity: .6; }
     var out = '<div class="h0">';
     out += '<div class="h0-acct-wrap"><span class="h0-peek"></span>' + off("h0-acct", '<span class="h0-acct-top"><span class="h0-im">iM</span><span><span class="h0-acct-name">' + esc(t("home.acct_name")) + '</span><span class="h0-acct-no">' + esc(t("home.acct_no")) + '</span></span></span><span class="h0-acct-amt">' + esc(t("home.acct_hidden")) + '</span><span class="h0-acct-btn">' + esc(t("home.acct_tx")) + '</span><span class="h0-dots"><i></i><i class="on"></i><i></i><i></i><i></i></span>') + '<span class="h0-peek"></span></div>';
     out += off("h0-setting", esc(t("home.acct_setting")) + ICON.settings);
-    out += '<div class="h0-tiles">' + off("h0-tile tall", esc(t("home.tile_all")) + '<span class="h0-ill card"></span>') + off("h0-tile tall", esc(t("home.tile_tx")) + '<span class="h0-ill coin"></span>') + off("h0-tile", esc(t("home.tile_meet"))) + off("h0-tile", esc(t("home.tile_invest"))) + "</div>";
+    out += '<div class="h0-tiles">' + off("h0-tile tall", esc(t("home.tile_all")) + '<span class="h0-ill card">' + ILL.acct + "</span>") + off("h0-tile tall", esc(t("home.tile_tx")) + '<span class="h0-ill coin">' + ILL.coin + "</span>") + off("h0-tile", esc(t("home.tile_meet"))) + off("h0-tile", esc(t("home.tile_invest"))) + "</div>";
     // 추가 · 이번 달 카드 실적: 부족 예상 카드가 있으면 그 카드, 없으면 첫 카드
     var cards = imCards(c), pick = null, pp = null;
     cards.forEach(function (k) { var p = perfOf(k); if (!p) return; if (!pick || (p.state === "short_expected" && pp.state !== "short_expected")) { pick = k; pp = p; } });
@@ -1064,7 +1097,7 @@ nav.tabs button.off { opacity: .6; }
   // "내게 맞는 혜택 찾기" 로딩 화면 (12-14 피드백 우선순위 중): 계산은 엔진이 이미 끝냈고, 단계를 차례로 보여주기만 한다
   var loadingTimer = null;
   // 피그마 A1 AI 소비 분석 중 (12-16): 앤디 + 업종 칩(고정) + 초록 호가 4단계로 옮겨 가는 반복 움직임 + 단계 체크 4줄.
-  // 칩 값은 엔진 소비 요약(상위 업종 비율) 그대로. 단계 시간 = DEMO.loading_step_ms (4단계 × 0.75초 = 3초)
+  // 칩 값은 엔진 소비 요약(상위 업종 비율) 그대로. 단계 시간 = DEMO.loading_step_ms (피그마 0.9초 × 4단계 = 한 바퀴 3.6초, 마지막 체크 뒤 0.3초에 닫힘)
   function startLoading(done) {
     var el = document.getElementById("loading");
     var steps = ["loading.step1", "loading.step2", "loading.step3", "loading.step4"];
@@ -1088,7 +1121,7 @@ nav.tabs button.off { opacity: .6; }
         st.className = "a1-step" + (k < i ? " done" : k === i ? " now" : "");
         st.querySelector(".a1-ic").innerHTML = k <= i ? ICON.check : "";
       }
-      if (i >= n) { loadingTimer = setTimeout(function () { el.className = "loading"; done(); }, DEMO.loading_step_ms / 2); return; }
+      if (i >= n) { loadingTimer = setTimeout(function () { el.className = "loading"; done(); }, DEMO.loading_step_ms / 3); return; }
       i += 1;
       loadingTimer = setTimeout(tick, DEMO.loading_step_ms);
     }
@@ -1131,15 +1164,15 @@ nav.tabs button.off { opacity: .6; }
     return "";
   }
   function manNum(n) { return man(n).replace(/만 원$/, ""); } // "38.7 / 30만 원"처럼 앞 숫자만 (표시 형식)
-  // 피그마 Chart/Gauge: 막대 전체 = 목표(끝에 검은 목표선), 채움 = 인정(넘으면 가득), 예상 눈금 = 월말 예상. 폭은 표시용 % (Q23)
+  // 피그마 Chart/Gauge: 막대 전체 = 목표(끝에 검은 목표선), 채움 = 인정(넘으면 가득), 연한 채움·눈금 = 월말 예상(12-16 UI팀 원칙). 폭은 표시용 % (Q23)
   function barGauge(rec, target, fc, kind) {
-    return '<span class="bgauge ' + (kind || "") + '"><span class="bg-fill" style="width:' + pct(rec, target) + '%"></span>' + (fc ? '<span class="bg-fc" style="left:' + Math.min(99, pct(fc, target)) + '%"></span>' : "") + '<span class="bg-target"></span></span>';
+    return '<span class="bgauge ' + (kind || "") + '">' + (fc > rec ? '<span class="bg-fcfill" style="width:' + Math.min(99, pct(fc, target)) + '%"></span>' : "") + '<span class="bg-fill" style="width:' + pct(rec, target) + '%"></span>' + (fc ? '<span class="bg-fc" style="left:' + Math.min(99, pct(fc, target)) + '%"></span>' : "") + '<span class="bg-target"></span></span>';
   }
   // 얇은 게이지: 채움(인정) + 목표선 (+ 월말 예상선). 폭은 표시용 % (Q23)
   function thinGauge(rec, target, fc, opts) {
     opts = opts || {};
     var scale = Math.max(target || 0, rec || 0, fc || 0) * 1.1;
-    return '<div class="tgauge' + (opts.big ? " big" : "") + (opts.huge ? " huge" : "") + '"><span class="tg-fill" style="width:' + pct(rec, scale) + '%"></span>' +
+    return '<div class="tgauge' + (opts.big ? " big" : "") + (opts.huge ? " huge" : "") + '">' + (fc > rec ? '<span class="tg-fcfill" style="width:' + pct(fc, scale) + '%"></span>' : "") + '<span class="tg-fill" style="width:' + pct(rec, scale) + '%"></span>' +
       (fc ? '<span class="tg-fc" style="left:' + pct(fc, scale) + '%"></span>' : "") +
       (target ? '<span class="tg-target" style="left:' + pct(target, scale) + '%"></span>' : "") + "</div>";
   }
@@ -1236,7 +1269,7 @@ nav.tabs button.off { opacity: .6; }
     var left = p.tier && p.tier.shortfall ? p.tier.shortfall : 0;
     var sub = target ? (met || !left ? t("s1_2.head_sub_met", { target: target }) : t("s1_2.head_sub_left", { amount: left })) : t("s1_1.no_target");
     out += aHead(t("s1_2.head_em", { amount: rec }), t("s1_2.head_1"), t("s1_2.head_2", { month: Number(month().slice(5)) }), esc(sub) + infoBtn(pb), "");
-    // 실적 막대 (피그마 Chart/Gauge, 분석 톤 블루): 막대 전체 = 목표, 예상 눈금 = 월말 예상 + 범례 (만 단위)
+    // 실적 막대 (피그마 Chart/Gauge, 분석 톤 블루): 막대 전체 = 목표, 연한 채움·예상 눈금 = 월말 예상 + 범례 (만 단위)
     out += '<div class="c2-sum">';
     if (target) {
       out += barGauge(rec, target, met ? null : fc, "an") +
@@ -1623,7 +1656,13 @@ nav.tabs button.off { opacity: .6; }
       return '<button role="tab" aria-selected="' + (m === x[0]) + '" class="' + (m === x[0] ? "on" : "") + '" data-s3mode="' + x[0] + '">' + esc(t(x[1])) + "</button>";
     }).join("") + "</div>";
   }
-  function taxOpts() { return state.s3.income === null ? undefined : { annual_income: state.s3.income }; }
+  // 총급여(고객 입력) + 분류하지 못한 결제에서 고른 값(피그마 B3 시트, 엔진 opts.pending_assign)
+  function taxOpts() {
+    var o = {};
+    if (state.s3.income !== null) o.annual_income = state.s3.income;
+    if (state.s3.assign && Object.keys(state.s3.assign).length) o.pending_assign = state.s3.assign;
+    return Object.keys(o).length ? o : undefined;
+  }
   // 남은 12월 시나리오 옵션: 총급여 + 결제할 금액(피그마 B4 선택, 엔진 opts.remaining_amount)
   function scenarioOpts() {
     var o = taxOpts() || {};
@@ -1778,6 +1817,7 @@ nav.tabs button.off { opacity: .6; }
         return '<div class="kv sh b3-kv"><span><span class="sq" style="background:' + m.color + '"></span>' + esc(C.tax_class[m.label] ? C.tax_class[m.label].text : m.key) + '</span><span class="r b">' + esc(man(r.usage[m.key])) + "</span></div>";
       }).join("");
     if (r.pending && r.pending.count) out += '<button class="b3-pend" data-sheet="taxpending">' + esc(t("s3_1.pending_row", { count: r.pending.count, amount: won(r.pending.amount) })) + ICON.chevron + "</button>";
+    else if ((r.pending_items || []).length) out += '<button class="b3-pend done" data-sheet="taxpending">' + esc(t("s3_1.pending_row_done", { count: r.pending_items.length })) + ICON.chevron + "</button>"; // 모두 고른 뒤에도 다시 열어 바꿀 수 있게
     out += '<div class="b3-addwrap"><button class="b3-add" data-off="1">' + esc(t("s3_1.add_card")) + "</button></div>";
     // 월별 카드 사용금액 (12-14 피드백, 피그마에 없어 지금 모양 유지)
     var mu = r.monthly_usage || [];
@@ -1791,7 +1831,7 @@ nav.tabs button.off { opacity: .6; }
     out += "</div>";
     // 카드 말고도 공제받을 수 있는 상품 (피그마 B3, 범위 밖 안내)
     out += '<div class="b3-sec"><div class="b3-h">' + esc(t("s3_1.other_title")) + "</div>" +
-      ["s3_1.other_irp", "s3_1.other_house"].map(function (k, i) { return '<button class="b3-prod" data-off="1"><span class="b3-prod-ic p' + i + '"></span><span class="li-main b">' + esc(t(k)) + '</span><span class="chev">' + ICON.chevron + "</span></button>"; }).join("") +
+      ["s3_1.other_irp", "s3_1.other_house"].map(function (k, i) { return '<button class="b3-prod" data-off="1"><span class="b3-prod-ic p' + i + '">' + (i ? ILL.house : ILL.irp) + '</span><span class="li-main b">' + esc(t(k)) + '</span><span class="chev">' + ICON.chevron + "</span></button>"; }).join("") +
       '<div class="t-caption" style="margin-top:8px">' + esc(t("s3_1.other_note")) + "</div></div>";
     out += '<div class="footnote t-caption"><span>' + esc(t("s3_1.one_line", { year: r.year || "" })) + '</span><button class="link-ic" data-sheet="taxbasis">' + esc(t("s3_3.basis_button")) + ICON.info + "</button></div>";
     out += '<button class="c2-row b3-notice" data-sheet="taxnotice"><span class="row-ic">' + ICON.alert + esc(t("s3_1.notice_row")) + '</span><span class="chev">' + ICON.chevronDown + "</span></button>";
@@ -1989,12 +2029,24 @@ nav.tabs button.off { opacity: .6; }
       '<div class="t-caption b">' + esc(t("s3_1.excluded_title")) + "</div>" + ul(dropped);
   }
   // 시트: 분류하지 못한 결제 (피그마 B3 시트 모양). 결제수단 고르기는 엔진이 받지 않아 목록만
+  // 시트: 분류하지 못한 결제 (피그마 B3 시트 + 지금 버전, 12-16 3차 형석 "합쳐서 상위 버전").
+  // 결제마다 고르기 칩: 결제수단을 모르는 결제 → 신용카드·체크카드, 공제 분류를 모르는 결제 → 전통시장·일반 가게.
+  // 고른 값은 state.s3.assign → 엔진 opts.pending_assign으로 다시 계산 (화면은 계산하지 않음). 다시 누르면 고르기 취소
+  var PEND_CHOICES = { TAX_PAY_TYPE_UNKNOWN: ["credit", "check"], TAX_CLASS_UNDETERMINED: ["market", "general"] };
   function openTaxPending() {
     var r = taxNow();
     var items = r.pending_items || [];
-    showSheet(sheetHeadX(t("s3_1.pending_title_n", { count: r.pending.count }), t("s3_1.pending_sub")) +
+    var reasons = {};
+    items.forEach(function (x) { reasons[x.reason_code] = true; });
+    var guide = (reasons.TAX_PAY_TYPE_UNKNOWN ? '<div class="b3-pguide">' + esc(t("s3_1.pending_guide_pay")) + "</div>" : "") +
+      (reasons.TAX_CLASS_UNDETERMINED ? '<div class="b3-pguide">' + esc(t("s3_1.pending_guide_class")) + "</div>" : "");
+    var picked = r.pending_assigned && r.pending_assigned.count ? '<div class="b3-pdone">' + ICON.check + "<span>" + esc(t("s3_1.pending_picked", { count: r.pending_assigned.count, amount: won(r.pending_assigned.amount) })) + "</span></div>" : "";
+    showSheet(sheetHeadX(t("s3_1.pending_title_n", { count: items.length }), t("s3_1.pending_sub")) + guide + picked +
       items.map(function (x) {
-        return '<div class="b3-pitem"><span class="li-main"><span class="t-body b">' + esc(x.merchant_name || "—") + '</span><span class="t-caption">' + esc(mdText(x.dtime.slice(0, 10))) + '</span></span><span class="t-body b num">' + esc(won(x.amount)) + "</span></div>";
+        var ch = PEND_CHOICES[x.reason_code] || [];
+        var pay = x.reason_code === "TAX_CLASS_UNDETERMINED" && (x.pay_type === "credit" || x.pay_type === "check") ? " · " + t("s3_1.pending_paid_" + x.pay_type) : "";
+        return '<div class="b3-pitem col"><div class="b3-pitem-top"><span class="li-main"><span class="t-body b">' + esc(x.merchant_name || "—") + '</span><span class="t-caption">' + esc(mdText(x.dtime.slice(0, 10)) + pay) + '</span></span><span class="t-body b num">' + esc(won(x.amount)) + "</span></div>" +
+          (ch.length ? '<div class="b3-pchips">' + ch.map(function (v) { return '<button class="b3-pchip' + (x.assigned === v ? " on" : "") + '" data-passign="' + esc(x.approval_id) + '" data-val="' + v + '" aria-pressed="' + (x.assigned === v) + '">' + esc(t("s3_1.pending_choice_" + v)) + "</button>"; }).join("") + "</div>" : "") + "</div>";
       }).join("") + sheetClose());
   }
   // 시트: 소득공제 기준금액이란 (피그마 B2·B3 ⓘ) — 공제율은 rules/tax.js, 같은 공제율끼리 한 줄
@@ -2177,6 +2229,11 @@ nav.tabs button.off { opacity: .6; }
     if (d.basis) return openBasis(d.basis);
     if (d.sheet === "taxbasis") return openTaxBasis();
     if (d.sheet === "taxpending") return openTaxPending();
+    if (d.passign) { // 분류하지 못한 결제 고르기 → 엔진으로 다시 계산해 뒤 화면과 시트를 함께 바꿈
+      state.s3.assign = state.s3.assign || {};
+      if (state.s3.assign[d.passign] === d.val) delete state.s3.assign[d.passign]; else state.s3.assign[d.passign] = d.val;
+      render(); return openTaxPending();
+    }
     if (d.sheet === "perfex") return openPerfEx();
     if (d.sheet === "caps") return openCaps();
     if (d.sheet === "cardben") return openCardBen();

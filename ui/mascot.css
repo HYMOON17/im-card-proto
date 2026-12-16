@@ -2,6 +2,7 @@
 .bg-pre { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #D3E4FF; }
 .bgauge.an .bg-fill { background: var(--analysis-normal); z-index: 1; }
 .bgauge.an .bg-fc { background: var(--analysis-normal); }
+.bgauge.an .bg-fcfill { background: var(--analysis-normal); }
 .c2-sum { padding-bottom: var(--sp-24); }
 .c2-sum .bgauge { margin-top: var(--sp-16); }
 .c2-legend { margin-top: var(--sp-12); font-size: 15px; color: var(--label-alternative); }
@@ -74,24 +75,30 @@
 .a1-prog .bg { stroke: #DDE8F3; }
 .a1-prog .fg { stroke: var(--primary-normal); stroke-linecap: round; stroke-dasharray: 190 526.3; }
 .a1-arc { transform-origin: 120px 120px; animation: a1Step var(--a1-cycle, 3s) infinite; }
+/* 12-16 3차: 피그마 Loading/AI Analysis Hero = 단계마다 0.9초 동안 INOUT_CUBIC으로 90° (멈춤 없이 이어서). 앞 버전은 0.3초만 움직이고 0.45초 멈춰서 "딱딱 끊기는 작은 움직임"으로 보였음 */
 @keyframes a1Step {
-  0%, 15% { transform: rotate(-60deg); } 25%, 40% { transform: rotate(30deg); } 50%, 65% { transform: rotate(120deg); } 75%, 90% { transform: rotate(210deg); } 100% { transform: rotate(300deg); }
+  0% { transform: rotate(-60deg); } 25% { transform: rotate(30deg); } 50% { transform: rotate(120deg); } 75% { transform: rotate(210deg); } 100% { transform: rotate(300deg); }
 }
+.a1-arc, .a1-dots { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+/* 피그마 변형끼리: 앤디 6px, 칩 12px 위아래 (외식·혜택 계산 중은 위로, 쇼핑·마트는 아래로). transform과 겹치지 않게 translate 속성 사용 */
+@keyframes a1BobA { 0%, 50%, 100% { translate: 0 0; } 25%, 75% { translate: 0 -6px; } }
+@keyframes a1BobU { 0%, 50%, 100% { translate: 0 0; } 25%, 75% { translate: 0 -12px; } }
+@keyframes a1BobD { 0%, 50%, 100% { translate: 0 0; } 25%, 75% { translate: 0 12px; } }
 /* 칩 자리: 피그마 A1 (왼쪽 위·오른쪽 위·왼쪽 아래·오른쪽 아래). 히어로 안 퍼센트 자리라 화면 너비가 달라도 넘치지 않음 */
-.a1-slot { position: absolute; z-index: 7; animation: a1In .5s cubic-bezier(0.2, 0, 0, 1) backwards; }
-.a1-slot.s0 { left: 14px; top: 20%; animation-delay: .1s; }
-.a1-slot.s1 { right: 14px; top: 27%; animation-delay: .35s; }
-.a1-slot.s2 { left: 10px; top: 66%; animation-delay: .6s; }
-.a1-slot.s3 { right: 10px; top: 73%; animation-delay: .85s; }
+.a1-slot { position: absolute; z-index: 7; animation: a1In .5s cubic-bezier(0.2, 0, 0, 1) backwards, a1BobU var(--a1-cycle, 3.6s) cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.a1-slot.s1, .a1-slot.s2 { animation-name: a1In, a1BobD; }
+.a1-slot.s0 { left: 14px; top: 20%; animation-delay: .1s, 0s; }
+.a1-slot.s1 { right: 14px; top: 27%; animation-delay: .35s, 0s; }
+.a1-slot.s2 { left: 10px; top: 66%; animation-delay: .6s, 0s; }
+.a1-slot.s3 { right: 10px; top: 73%; animation-delay: .85s, 0s; }
 @keyframes a1In { from { opacity: 0; transform: perspective(400px) rotateY(-60deg) scale(.8); } to { opacity: 1; transform: none; } }
-@keyframes a1Float { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
 .a1-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 8px 14px 8px 10px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(26,51,51,.10); font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); }
 .a1-chip .cat-tile { flex: 0 0 22px; width: 22px; height: 22px; background: none; border-radius: 0; color: var(--primary-normal); }
 .a1-chip .cat-tile svg { width: 20px; height: 20px; }
 .a1-chip.on { background: var(--primary-normal); color: #fff; }
 .a1-chip.on svg { width: 18px; height: 18px; }
 .a1-disc { position: absolute; left: -82px; top: -82px; width: 164px; height: 164px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff 0%, #EEF4EF 70%); box-shadow: 0 0 0 6px rgba(255,255,255,.9); z-index: 4; }
-.a1-andy { position: absolute; left: -84px; top: -128px; width: 168px; height: 206px; background: url("../assets/ui/andy_full.png") center bottom / contain no-repeat; z-index: 5; transform-origin: 50% 90%; animation: a1Sway 3s ease-in-out infinite alternate; }
+.a1-andy { position: absolute; left: -84px; top: -128px; width: 168px; height: 206px; background: url("../assets/ui/andy_full.png") center bottom / contain no-repeat; z-index: 5; transform-origin: 50% 90%; animation: a1Sway 3s ease-in-out infinite alternate, a1BobA var(--a1-cycle, 3.6s) cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes a1Sway { from { transform: perspective(500px) rotateY(-16deg); } to { transform: perspective(500px) rotateY(16deg); } }
 .a1-pill { position: absolute; left: 0; top: 72px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: #1A1A1A; color: #fff; font-size: 13px; font-weight: var(--fw-bold); white-space: nowrap; z-index: 6; }
 .a1-text { padding: 8px 24px 24px; }
@@ -106,7 +113,12 @@
 .a1-step.now { color: var(--primary-normal); font-weight: var(--fw-bold); }
 .a1-step.now .a1-ic { color: var(--primary-normal); }
 .a1-step:not(.done):not(.now) .a1-ic { border: 2px solid #CDD2D4; border-right-color: transparent; border-radius: 50%; width: 18px; height: 18px; animation: ldSpin .9s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .a1-dots, .a1-arc, .a1-andy { animation-play-state: paused; } }
+/* 움직임 줄이기 설정(윈도우 "애니메이션 효과" 끔 등): index.html 맨 위 규칙이 모든 움직임을 끄는데, 그 때문에 A1 호가 전혀 안 돌았음(12-16 3차 원인). 진행 표시(호·점·스피너)는 로딩 스피너처럼 계속 돌리고, 장식(앤디 흔들림·칩 오르내림)은 꺼진 채로 둠 */
+@media (prefers-reduced-motion: reduce) {
+  /* index.html의 "모든 움직임 끄기(!important)"보다 구체적인 선택자로 진행 표시만 되살림 */
+  .loading.a1 .a1-arc, .loading.a1 .a1-dots { animation: a1Step var(--a1-cycle, 3.6s) cubic-bezier(0.65, 0, 0.35, 1) infinite !important; }
+  .loading.a1 .a1-step:not(.done):not(.now) .a1-ic { animation: ldSpin .9s linear infinite !important; }
+}
 /* 피그마 A3 추천 카드 상세 (12-16) */
 .product-hero .hero-chips { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
 .product-hero .hero-chip { padding: 5px 12px; border-radius: 999px; background: #fff; font-size: 13px; color: var(--label-normal); }
@@ -216,8 +228,8 @@
 .b3-month { margin-bottom: 8px; }
 .b3-h { font-size: 18px; font-weight: var(--fw-bold); color: var(--label-strong); margin-bottom: 12px; }
 .b3-prod { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 18px 20px; border: 1px solid var(--line-normal-neutral); border-radius: 14px; background: #fff; text-align: left; font-family: inherit; font-size: 16px; color: var(--label-strong); cursor: pointer; }
-.b3-prod-ic { width: 24px; height: 24px; border-radius: 6px; background: #FF9F1C; }
-.b3-prod-ic.p1 { background: #2FB36B; }
+.b3-prod-ic { flex: 0 0 24px; width: 24px; height: 24px; }
+.b3-prod-ic .ill { display: block; width: 24px; height: 24px; }
 .b3-notice { margin: 16px calc(-1 * var(--screen-pad)) 8px; width: calc(100% + 2 * var(--screen-pad)); }
 .b3-notice .row-ic { display: inline-flex; align-items: center; gap: 8px; font-weight: var(--fw-bold); }
 .b3-notice .row-ic svg { width: 20px; height: 20px; }
@@ -244,6 +256,17 @@
 .b4-cta > button { flex: 1; }
 .b4-cta .btn-secondary { flex: 0 0 45%; }
 .b3-pitem { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line-normal-neutral); border-radius: 14px; }
+/* 분류하지 못한 결제 시트 (피그마 B3 시트 + 고르기 칩, 12-16 3차) */
+.b3-pitem.col { flex-direction: column; align-items: stretch; gap: 12px; }
+.b3-pitem-top { display: flex; align-items: center; gap: 12px; }
+.b3-pitem-top .li-main { flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
+.b3-pchips { display: flex; gap: 8px; }
+.b3-pchip { padding: 7px 14px; border: 1px solid transparent; border-radius: 999px; background: #EEF1F2; font-family: inherit; font-size: 14px; font-weight: var(--fw-medium); color: var(--label-neutral); cursor: pointer; }
+.b3-pchip.on { background: var(--primary-normal); color: #fff; font-weight: var(--fw-bold); }
+.b3-pguide { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--label-neutral); }
+.b3-pdone { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #E6F6F3; font-size: 14px; font-weight: var(--fw-bold); color: var(--primary-normal); }
+.b3-pdone svg { width: 16px; height: 16px; }
+.b3-pend.done { color: var(--label-neutral); }
 .b3-bul { margin: 8px 0 12px; padding-left: 0; list-style: none; }
 .b3-bul li { position: relative; padding: 8px 0 8px 12px; font-size: 15px; line-height: 1.5; color: var(--label-neutral); }
 .b3-bul li::before { content: "·"; position: absolute; left: 0; }
