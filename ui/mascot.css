@@ -375,3 +375,55 @@ button.b1-card { cursor: default; }
 .h1-nc-t { font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); }
 .h1-nc-s { margin-top: 10px; font-size: 11px; opacity: .9; }
 .h1-nc-v { font-size: 17px; font-weight: var(--fw-bold); }
+
+/* ---- 피그마 12-16 C1 내 카드 실적 (기존 개선): 큰 카드 넘기기 + 2D 뒤집기 + 앤디 ---- */
+.c1v2 { margin: 0 calc(-1 * var(--sp-24)); padding-top: 8px; }
+.c1-car { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 37px 4px; scrollbar-width: none; }
+.c1-car::-webkit-scrollbar { display: none; }
+.c1-slide { flex: 0 0 300px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; }
+.c1-slide:not(.on) .c1flip { transform: scale(.86); opacity: .9; }
+.c1flip { width: 300px; height: 472px; border: 0; padding: 0; background: none; cursor: pointer; transition: transform .3s cubic-bezier(.2,0,0,1), opacity .3s; }
+.c1f-in { display: block; width: 100%; height: 100%; transition: transform .18s cubic-bezier(0.33, 1, 0.68, 1); }
+.c1flip.folding .c1f-in { transform: scaleX(.01); transition: transform .15s cubic-bezier(0.42, 0, 1, 1); }
+.c1f-front, .c1f-back { display: block; width: 100%; height: 100%; }
+.c1f-back { display: none; }
+.c1flip.back .c1f-front { display: none; }
+.c1flip.back .c1f-back { display: flex; }
+.face.vl { width: 300px; aspect-ratio: auto; height: 472px; border-radius: 16px; font-size: 22px; box-shadow: 0 8px 20px rgba(0,0,0,.14); }
+.face.xs { width: 20px; aspect-ratio: 1 / 1.586; border-radius: 2px; font-size: 0; }
+.c1f-back { flex-direction: column; text-align: left; background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.14); padding: 24px; box-sizing: border-box; color: var(--label-strong); }
+.c1b-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.c1b-name { display: flex; align-items: center; gap: 8px; font-size: 16px; min-width: 0; }
+.c1b-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c1b-sub { font-size: 12px; color: var(--label-alternative); margin-top: 6px; }
+.c1b-ringwrap { position: relative; width: 168px; height: 168px; margin: 18px auto 14px; display: block; }
+.c1b-ring { width: 168px; height: 168px; transform: rotate(-90deg); }
+.c1b-ring circle { fill: none; stroke-width: 14; }
+.c1b-ring .rg-bg { stroke: #ECEFF1; }
+.c1b-ring .rg-fc { stroke: #F4DCAF; stroke-linecap: round; }
+.c1b-ring .rg-rec { stroke: #FFA51F; stroke-linecap: round; }
+.c1b-ring .rg-rec.ok { stroke: var(--im-primary, #00A88F); }
+.c1b-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.c1b-center b { font-size: 24px; }
+.c1b-rows { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.c1b-rows .c1kv { display: flex; justify-content: space-between; color: var(--label-neutral); }
+.c1b-rows .c1kv b { color: var(--label-strong); }
+.c1b-rows .c-warn, .c1b-center .c-warn { color: #F59A00 !important; }
+.c1b-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-normal, #EEE); font-size: 14px; color: var(--label-neutral); }
+.c1b-none { margin-top: 24px; }
+.c1-name { display: inline-flex; align-items: center; gap: 4px; margin-top: 18px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--label-strong); cursor: pointer; }
+.c1-name .chev svg { width: 18px; height: 18px; }
+.c1-dots { display: flex; justify-content: center; gap: 4px; margin: 14px 0 20px; }
+.c1-dots span { width: 6px; height: 6px; border-radius: 3px; background: #D9DEE2; transition: width .2s; }
+.c1-dots span.on { width: 16px; background: var(--im-primary, #00A88F); }
+.c1-tip { display: none; padding: 0 var(--sp-24); }
+.c1-tip.on { display: block; }
+.c1-tip .tip { margin: 0; }
+.c1-hint { text-align: center; margin: 12px 0 8px; }
+.c1-other { margin-top: var(--sp-16); }
+@media (prefers-reduced-motion: reduce) { .c1f-in, .c1flip.folding .c1f-in { transition: transform .15s !important; } }
+.c1-tip .tip { display: flex; align-items: center; gap: 12px; background: #E3F4EF; border-radius: 16px; padding: 16px; }
+.c1-tip .tip-bubble { background: none; padding: 0; border-radius: 0; }
+.c1-tip .tip-bubble::before, .c1-tip .tip-bubble::after { display: none; }
+.c1-tip .tip-name { font-size: 16px; font-weight: 700; color: var(--label-strong); margin: 0; }
+.c1-tip .tip-msg { font-size: 13px; color: var(--label-alternative); margin-top: 4px; }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · 1f12552+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · c2d42c3+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -391,6 +391,58 @@ button.b1-card { cursor: default; }
 .h1-nc-t { font-size: 18px; line-height: 1.4; font-weight: var(--fw-bold); }
 .h1-nc-s { margin-top: 10px; font-size: 11px; opacity: .9; }
 .h1-nc-v { font-size: 17px; font-weight: var(--fw-bold); }
+
+/* ---- 피그마 12-16 C1 내 카드 실적 (기존 개선): 큰 카드 넘기기 + 2D 뒤집기 + 앤디 ---- */
+.c1v2 { margin: 0 calc(-1 * var(--sp-24)); padding-top: 8px; }
+.c1-car { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 37px 4px; scrollbar-width: none; }
+.c1-car::-webkit-scrollbar { display: none; }
+.c1-slide { flex: 0 0 300px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; }
+.c1-slide:not(.on) .c1flip { transform: scale(.86); opacity: .9; }
+.c1flip { width: 300px; height: 472px; border: 0; padding: 0; background: none; cursor: pointer; transition: transform .3s cubic-bezier(.2,0,0,1), opacity .3s; }
+.c1f-in { display: block; width: 100%; height: 100%; transition: transform .18s cubic-bezier(0.33, 1, 0.68, 1); }
+.c1flip.folding .c1f-in { transform: scaleX(.01); transition: transform .15s cubic-bezier(0.42, 0, 1, 1); }
+.c1f-front, .c1f-back { display: block; width: 100%; height: 100%; }
+.c1f-back { display: none; }
+.c1flip.back .c1f-front { display: none; }
+.c1flip.back .c1f-back { display: flex; }
+.face.vl { width: 300px; aspect-ratio: auto; height: 472px; border-radius: 16px; font-size: 22px; box-shadow: 0 8px 20px rgba(0,0,0,.14); }
+.face.xs { width: 20px; aspect-ratio: 1 / 1.586; border-radius: 2px; font-size: 0; }
+.c1f-back { flex-direction: column; text-align: left; background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.14); padding: 24px; box-sizing: border-box; color: var(--label-strong); }
+.c1b-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.c1b-name { display: flex; align-items: center; gap: 8px; font-size: 16px; min-width: 0; }
+.c1b-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c1b-sub { font-size: 12px; color: var(--label-alternative); margin-top: 6px; }
+.c1b-ringwrap { position: relative; width: 168px; height: 168px; margin: 18px auto 14px; display: block; }
+.c1b-ring { width: 168px; height: 168px; transform: rotate(-90deg); }
+.c1b-ring circle { fill: none; stroke-width: 14; }
+.c1b-ring .rg-bg { stroke: #ECEFF1; }
+.c1b-ring .rg-fc { stroke: #F4DCAF; stroke-linecap: round; }
+.c1b-ring .rg-rec { stroke: #FFA51F; stroke-linecap: round; }
+.c1b-ring .rg-rec.ok { stroke: var(--im-primary, #00A88F); }
+.c1b-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.c1b-center b { font-size: 24px; }
+.c1b-rows { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.c1b-rows .c1kv { display: flex; justify-content: space-between; color: var(--label-neutral); }
+.c1b-rows .c1kv b { color: var(--label-strong); }
+.c1b-rows .c-warn, .c1b-center .c-warn { color: #F59A00 !important; }
+.c1b-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-normal, #EEE); font-size: 14px; color: var(--label-neutral); }
+.c1b-none { margin-top: 24px; }
+.c1-name { display: inline-flex; align-items: center; gap: 4px; margin-top: 18px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--label-strong); cursor: pointer; }
+.c1-name .chev svg { width: 18px; height: 18px; }
+.c1-dots { display: flex; justify-content: center; gap: 4px; margin: 14px 0 20px; }
+.c1-dots span { width: 6px; height: 6px; border-radius: 3px; background: #D9DEE2; transition: width .2s; }
+.c1-dots span.on { width: 16px; background: var(--im-primary, #00A88F); }
+.c1-tip { display: none; padding: 0 var(--sp-24); }
+.c1-tip.on { display: block; }
+.c1-tip .tip { margin: 0; }
+.c1-hint { text-align: center; margin: 12px 0 8px; }
+.c1-other { margin-top: var(--sp-16); }
+@media (prefers-reduced-motion: reduce) { .c1f-in, .c1flip.folding .c1f-in { transition: transform .15s !important; } }
+.c1-tip .tip { display: flex; align-items: center; gap: 12px; background: #E3F4EF; border-radius: 16px; padding: 16px; }
+.c1-tip .tip-bubble { background: none; padding: 0; border-radius: 0; }
+.c1-tip .tip-bubble::before, .c1-tip .tip-bubble::after { display: none; }
+.c1-tip .tip-name { font-size: 16px; font-weight: 700; color: var(--label-strong); margin: 0; }
+.c1-tip .tip-msg { font-size: 13px; color: var(--label-alternative); margin-top: 4px; }
 
 </style>
 <style>
@@ -2723,6 +2775,13 @@ window.ASSUMPTIONS = {
       "editable_by": ["planner"],
       "ui": { "screen": "planner", "control": "number", "min": 0, "max": 1, "step": 0.05 },
       "note": "12-12 형석 결정: 연간 예상 혜택(연회비 제외) 중 가정분 비중이 이 값 이상인 카드(바우처·마일 위주)는 홈 추천 배너에 올리지 않음. 상품 화면 추천에는 그대로 남음. '가정 비중 높음' 표시(high_assumption_ratio 0.3)와 별개"
+    },
+    {
+      "key": "daily_need_round", "label": "하루 필요 금액 올림 단위",
+      "value": 100, "unit": "원", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 1000 },
+      "note": "12-16 피그마 C1 앤디 팁 '하루 1,600원이면 돼요': 월말 예상 부족액 ÷ 남은 일수를 이 단위로 올림 (김실적 K-패스 25,134 ÷ 16 = 1,571 → 1,600원)"
     },
     {
       "key": "demo_asof", "label": "시연 기준일",
@@ -30865,6 +30924,27 @@ window.COPY = {
     "s3_3.pool_culture": { "text": "문화체육", "where": "S3-3 문턱 순서" },
     "s3_3.pool_market_transit": { "text": "전통시장·대중교통", "where": "S3-3 문턱 순서" },
     "s2_4.demo_note": { "text": "시연용이라 실제로 신청되지 않아요", "where": "S2-4 버튼 아래" },
+    "c1.tip_need": { "text": "하루 {amount}원이면 돼요", "where": "C1 내 카드 실적 앤디 팁 1줄 (피그마 12-16 C1, 부족 예상 카드)" },
+    "c1.tip_need_sub": { "text": "남은 {days}일, 평소 결제에 더해서요", "where": "C1 앤디 팁 2줄" },
+    "c1.tip_met": { "text": "{card}는 이번 달 다 채웠어요", "where": "C1 앤디 팁 1줄 (피그마 C1-T, 채운 카드)" },
+    "c1.tip_met_sub_other": { "text": "남은 결제는 {other}로 하면 더 유리해요", "where": "C1 앤디 팁 2줄 (아직 못 채운 다른 카드가 있을 때)" },
+    "c1.tip_met_sub": { "text": "평소처럼 쓰면 돼요", "where": "C1 앤디 팁 2줄 (다른 카드도 다 채웠을 때)" },
+    "c1.tip_ok": { "text": "{card}는 월말까지 채울 것 같아요", "where": "C1 앤디 팁 1줄 (지금은 못 채웠지만 월말 예상으로 채움)" },
+    "c1.tip_none": { "text": "{card}는 실적 조건이 없어요", "where": "C1 앤디 팁 1줄 (실적 조건 없는 카드)" },
+    "c1.hint_front": { "text": "카드를 누르면 이번 달 실적이 보여요", "where": "C1 맨 아래 회색 안내" },
+    "c1.hint_back": { "text": "카드를 다시 누르면 앞면으로 돌아가요", "where": "C1 뒷면일 때 회색 안내" },
+    "c1.back_sub": { "text": "{month}월 실적 · {day}일 기준", "where": "C1 카드 뒷면 이름 아래" },
+    "c1.ring_short": { "text": "월말 예상 부족", "where": "C1 카드 뒷면 원 가운데 1줄 (부족 예상)" },
+    "c1.ring_met": { "text": "이번 달 실적", "where": "C1 카드 뒷면 원 가운데 1줄 (채움)" },
+    "c1.ring_met_value": { "text": "채웠어요", "where": "C1 카드 뒷면 원 가운데 2줄 (채움)" },
+    "c1.ring_ok": { "text": "월말 예상", "where": "C1 카드 뒷면 원 가운데 1줄 (월말에 채울 예상)" },
+    "c1.now": { "text": "지금 실적", "where": "C1 카드 뒷면 줄" },
+    "c1.forecast": { "text": "월말 예상", "where": "C1 카드 뒷면 줄" },
+    "c1.target": { "text": "목표", "where": "C1 카드 뒷면 줄" },
+    "c1.fill_pre": { "text": "채우면 다음 달 ", "where": "C1 카드 뒷면 맨 아래 (금액 앞)" },
+    "c1.fill_post": { "text": " 할인받아요", "where": "C1 카드 뒷면 맨 아래 (금액 뒤)" },
+    "c1.met_foot": { "text": "다음 달에도 지금 혜택을 그대로 받아요", "where": "C1 카드 뒷면 맨 아래 (채운 카드)" },
+    "c1.slide_label": { "text": "{card} 카드 보기", "where": "C1 옆 카드 누르기 (화면 낭독용)" },
     "s1_1.month_title": { "text": "{month}월 카드 실적", "where": "S1-1 카드 제목 (기획안 14쪽 ①)" },
     "s1_1.gauge_text": { "text": "{recognized}원 / {target}원", "where": "S1-1 게이지 위 큰 숫자" },
     "s1_1.forecast_text": { "text": "평소처럼 쓰면 월말 {forecast}원", "where": "S1-1 게이지 아래" },
@@ -31905,6 +31985,13 @@ window.ICONS = {
     return { tier: tier, certainty: rec.confirmed >= tier.min_prev_month ? "confirmed" : "assumed" };
   }
 
+  // 하루 필요 금액 (피그마 C1 앤디 "하루 1,600원이면 돼요", 12-16): 월말 예상 부족액 ÷ 남은 일수, daily_need_round 단위 올림
+  function dailyNeed(ctx, f) {
+    var unit = aval(ctx, "daily_need_round") || 1;
+    f.daily_need = f.shortfall > 0 && f.days_left > 0 ? Math.ceil(f.shortfall / f.days_left / unit) * unit : 0;
+    return f;
+  }
+
   function forecastFromCore(core, rule, card, txns, month, ctx) {
     var recNow = amtTotal(core.recognized);
     var dim = daysInMonth(month);
@@ -31994,7 +32081,7 @@ window.ICONS = {
         }) },
         pending: core.pending,
         tier: { current_id: cur ? cur.id : null, current_min: cur ? cur.min_prev_month : null, next_id: next ? next.id : null, next_min: next ? next.min_prev_month : null, shortfall: next ? Math.max(0, next.min_prev_month - total) : 0 },
-        forecast: forecast ? { month_end_recognized: forecast.month_end_recognized, shortfall: next ? Math.max(0, next.min_prev_month - forecast.month_end_recognized) : 0, method: forecast.method, certainty: forecast.certainty } : null, // shortfall: 월말 예상으로 본 부족액 (피그마 D-5, 12-16)
+        forecast: forecast ? dailyNeed(ctx, { month_end_recognized: forecast.month_end_recognized, shortfall: next ? Math.max(0, next.min_prev_month - forecast.month_end_recognized) : 0, method: forecast.method, certainty: forecast.certainty, days_left: forecast.days_left }) : null, // shortfall: 월말 예상으로 본 부족액 (피그마 D-5, 12-16)
         state: state,
         basis: b,
         txn_trace: core.trace,
@@ -33577,6 +33664,7 @@ window.ICONS = {
     income_max: 100000000,
     income_step: 1000000,
     toast_ms: 2400,
+    c1_fold_ms: 160,          // C1 카드 뒤집기: 접힘 0.15초 뒤 반대 면으로 바꿈 (피그마 Flip Card 0.15초 EASE_IN + 0.18초 OUT_CUBIC)
     loading_step_ms: 900,     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 = 피그마 Loading/AI Analysis Hero 한 단계 0.9초 (12-16 3차. 보여주기용, 계산은 이미 끝나 있음)
     start: { p1: "home", p2: "rec", p3: "home" }, // 고객별 시작 화면 (step5_plan 1장)
     hero_chip_top: 2,
@@ -33734,6 +33822,30 @@ window.ICONS = {
     return '<button class="flip3d" data-flip="1" aria-label="' + esc(t("s2_3.flip_label")) + '"><span class="flip-in"><span class="flip-front">' + cardFace(code, type, "lg") + "</span>" +
       '<span class="flip-back face lg"><span class="fb-strip"></span><span class="fb-sign"></span><span class="fb-name">' + esc(name) + "</span></span></span></button>";
   }
+  // C1 카드: 가운데 카드 누르기 = 2D 뒤집기(피그마 Flip Card: 0.15초 EASE_IN 접힘 → 0.18초 OUT_CUBIC 펴짐), 옆 카드 누르기 = 그 카드로 넘김
+  function c1Flip(el) {
+    var slide = el.closest(".c1-slide"), car = el.closest(".c1-car");
+    if (!slide.classList.contains("on")) { car.scrollTo({ left: slide.offsetLeft - car.firstElementChild.offsetLeft, behavior: "smooth" }); return; }
+    if (el.classList.contains("folding")) return;
+    el.classList.add("folding");
+    setTimeout(function () {
+      el.classList.toggle("back"); el.classList.remove("folding");
+      var hint = document.querySelector(".c1-hint"); if (hint) hint.textContent = el.classList.contains("back") ? hint.dataset.back : hint.dataset.front;
+    }, DEMO.c1_fold_ms);
+  }
+  function c1Scrolled(car) {
+    var w = car.firstElementChild ? car.firstElementChild.offsetWidth + 16 : 1;
+    var i = Math.round(car.scrollLeft / w);
+    if (i === state.s1.c1idx) return;
+    state.s1.c1idx = i;
+    var root = car.parentNode;
+    Array.prototype.forEach.call(root.querySelectorAll(".c1-slide"), function (x, k) { x.classList.toggle("on", k === i); });
+    Array.prototype.forEach.call(root.querySelectorAll(".c1-dots span"), function (x, k) { x.className = k === i ? "on" : ""; });
+    Array.prototype.forEach.call(root.querySelectorAll(".c1-tip"), function (x, k) { x.classList.toggle("on", k === i); });
+    Array.prototype.forEach.call(root.querySelectorAll(".c1flip.back"), function (x) { x.classList.remove("back"); });
+    var hint = root.querySelector(".c1-hint"); if (hint) hint.textContent = hint.dataset.front;
+  }
+  document.addEventListener("scroll", function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains("c1-car")) c1Scrolled(ev.target); }, true);
   function loadFaceImages(root) {
     Array.prototype.forEach.call(root.querySelectorAll("img[data-img]"), function (im) {
       im.onerror = function () { im.remove(); };   // 파일이 없으면 CSS 앞면으로
@@ -33744,7 +33856,7 @@ window.ICONS = {
   // ---------------------------------------------------------------- 엔진 호출 (실패 시 목업)
   var state = {
     pid: "p1", tab: "home", nav: null, menu: false, sheet: null,
-    s1: { view: "list", card_id: null, form: null, txTab: "rec", applied: null, pending_apply: null, from: "list" },
+    s1: { view: "list", c1idx: 0, card_id: null, form: null, txTab: "rec", applied: null, pending_apply: null, from: "list" },
     s2: { view: "list", code: null, all: false, moreCat: false, from: null },
     s3: { view: "main", income: null },
     cards: { kind: "credit" },
@@ -34167,7 +34279,59 @@ window.ICONS = {
   }
 
   // S1-1 목록: 안내 카드 1개 + 카드 줄(이미지·이름·얇은 게이지·배지·›). 결제 전 비교는 기본 화면에서 뺌 (12-08 회의 S1-e)
+  // 피그마 12-16 C1 내 카드 실적 (기존 개선): 가진 카드를 크게 옆으로 넘김, 누르면 뒤집혀 이번 달 실적, 앤디가 할 일 하나(하루 얼마)
   function renderS11(c, cards) {
+    if (state.s1.applied) return renderS11Old(c, cards); // 결제 전 비교로 옮긴 뒤는 예전 목록(C2-M 반영 전까지)
+    var rows = cards.map(function (card) { return { card: card, p: perfOf(card) }; });
+    rows.sort(function (a, b) { return (b.p.state === "short_expected") - (a.p.state === "short_expected"); }); // 부족 예상 카드 먼저 (피그마 C1: K-패스 먼저)
+    var idx = Math.max(0, Math.min(rows.length - 1, state.s1.c1idx || 0));
+    var slides = rows.map(function (r, i) {
+      return '<div class="c1-slide' + (i === idx ? " on" : "") + '" data-i="' + i + '"><button class="c1flip" data-c1flip="' + i + '" aria-label="' + esc(t("c1.slide_label", { card: r.card.card_name })) + '"><span class="c1f-in">' +
+        '<span class="c1f-front">' + cardFace(r.card.product_code, r.card.type, "vl") + "</span>" + '<span class="c1f-back">' + c1Back(r) + "</span></span></button>" +
+        '<button class="c1-name" data-detail="' + esc(r.card.card_id) + '" data-from="list">' + esc(r.card.card_name) + '<span class="chev">' + ICON.chevron + "</span></button></div>";
+    }).join("");
+    var dots = rows.length > 1 ? '<div class="c1-dots">' + rows.map(function (r, i) { return '<span class="' + (i === idx ? "on" : "") + '"></span>'; }).join("") + "</div>" : "";
+    var tips = rows.map(function (r, i) { return '<div class="c1-tip' + (i === idx ? " on" : "") + '">' + c1Tip(r, rows) + "</div>"; }).join("");
+    var out = '<div class="c1v2"><div class="c1-car" data-c1car="1">' + slides + "</div>" + dots + tips +
+      '<div class="c1-hint t-caption" data-front="' + esc(t("c1.hint_front")) + '" data-back="' + esc(t("c1.hint_back")) + '">' + esc(t("c1.hint_front")) + "</div></div>";
+    if ((c.cards || []).length > cards.length) out += '<div class="t-caption c1-other">' + esc(t("s1_1.other_cards")) + "</div>";
+    return { html: out, title: t("s1_1.title"), hideTitle: true, bg: "white" };
+  }
+  function c1Tip(r, rows) {
+    var p = r.p, nm = r.card.card_name, f = p.forecast;
+    var m1, m2 = "";
+    if (p.state === "short_expected" && f && f.daily_need) { m1 = t("c1.tip_need", { amount: f.daily_need }); m2 = t("c1.tip_need_sub", { days: f.days_left }); }
+    else if (p.state === "met") {
+      var other = rows.filter(function (x) { return x !== r && x.p.state === "short_expected"; })[0];
+      m1 = t("c1.tip_met", { card: String(nm).replace(/^iM\s*/, "").replace(/\s+(?=카드$)/, "") });
+      m2 = other ? t("c1.tip_met_sub_other", { other: shortName(other.card.card_name) }) : t("c1.tip_met_sub");
+    } else if (p.state === "no_requirement" || !targetOf(p)) m1 = t("c1.tip_none", { card: shortName(nm) });
+    else m1 = t("c1.tip_ok", { card: shortName(nm) });
+    return '<div class="tip"><span class="tip-face" aria-hidden="true"></span><div class="tip-bubble"><div class="tip-name">' + esc(m1) + "</div>" + (m2 ? '<div class="tip-msg">' + esc(m2) + "</div>" : "") + "</div></div>";
+  }
+  // 카드 뒷면: 이름·배지, 기준일, 원(인정·월말 예상, 목표 = 한 바퀴), 지금·월말 예상·목표, 채우면 받는 혜택
+  function c1Back(r) {
+    var p = r.p, card = r.card, target = targetOf(p), rec = amtTotal(p.recognized), f = p.forecast;
+    var fc = f ? f.month_end_recognized : null, met = p.state === "met", short = p.state === "short_expected";
+    var out = '<span class="c1b-top"><span class="c1b-name">' + cardFace(card.product_code, card.type, "xs") + "<b>" + esc(card.card_name) + "</b></span>" + perfBadge(p, null) + "</span>" +
+      '<span class="c1b-sub">' + esc(t("c1.back_sub", { month: Number(month().slice(5)), day: Number(DEMO.asof.slice(8, 10)) })) + "</span>";
+    if (!target) return out + '<span class="c1b-none t-caption">' + esc(t("s1_1.no_target")) + "</span>";
+    var R = 70, L = 2 * Math.PI * R, pr = Math.min(1, rec / target), pf = Math.min(1, (fc || 0) / target);
+    var ring = '<svg class="c1b-ring" viewBox="0 0 168 168" aria-hidden="true"><circle cx="84" cy="84" r="' + R + '" class="rg-bg"/>' +
+      (!met && pf > pr ? '<circle cx="84" cy="84" r="' + R + '" class="rg-fc" stroke-dasharray="' + (pf * L).toFixed(1) + " " + L.toFixed(1) + '"/>' : "") +
+      '<circle cx="84" cy="84" r="' + R + '" class="rg-rec' + (met ? " ok" : "") + '" stroke-dasharray="' + (pr * L).toFixed(1) + " " + L.toFixed(1) + '"/></svg>';
+    var c1l = met ? t("c1.ring_met") : short ? t("c1.ring_short") : t("c1.ring_ok"), c2l = met ? t("c1.ring_met_value") : short ? man(f.shortfall) : man(fc || rec);
+    out += '<span class="c1b-ringwrap">' + ring + '<span class="c1b-center"><span class="t-caption">' + esc(c1l) + '</span><b class="' + (met ? "c-ok" : "") + '">' + esc(c2l) + "</b></span></span>";
+    out += '<span class="c1b-rows"><span class="c1kv"><span>' + esc(t("c1.now")) + '</span><b>' + esc(man(rec)) + "</b></span>" +
+      (!met && fc ? '<span class="c1kv"><span>' + esc(t("c1.forecast")) + '</span><b class="c-warn">' + esc(man(fc)) + "</b></span>" : "") +
+      '<span class="c1kv"><span>' + esc(t("c1.target")) + '</span><b>' + esc(man(target)) + "</b></span></span>";
+    var fb = short ? call("calcFillBenefit", [card, txns(state.pid), month(), ctx()], "fill_benefit") : null;
+    if (fb && fb.ok && amtTotal(fb.if_met) > 0) out += '<span class="c1b-foot">' + esc(t("c1.fill_pre")) + '<b class="c-tone">' + esc(won(amtTotal(fb.if_met))) + "</b>" + esc(t("c1.fill_post")) + "</span>";
+    else if (met) out += '<span class="c1b-foot">' + esc(t("c1.met_foot")) + "</span>";
+    return out;
+  }
+  // 예전 C1(카드 목록 + 막대) — 결제 전 비교로 옮긴 뒤에만 씀
+  function renderS11Old(c, cards) {
     var rows = cards.map(function (card) { return { card: card, p: perfOf(card) }; });
     // 맨 위 안내: 옮기기 결과 > 부족 예상 카드 > 모두 충족
     var ap = state.s1.applied, short = rows.filter(function (r) { return r.p.state === "short_expected"; })[0];
@@ -35215,6 +35379,7 @@ window.ICONS = {
     var d = el.dataset || {};
     if (el.id === "sheetBg" || d.close) return closeSheet();
     if (d.flip) { el.classList.toggle("flipped"); return; }
+    if (d.c1flip !== undefined) return c1Flip(el);
     if (d.basis) return openBasis(d.basis);
     if (d.sheet === "taxbasis") return openTaxBasis();
     if (d.sheet === "taxpending") return openTaxPending();

@@ -99,6 +99,7 @@ const url = "file://" + file;
       ["my", ['button[data-tab="home"]', 'button[data-goto="my"]']], ["rec", ['button[data-tab="product"]', 'button[data-goto="cards"]', 'button[data-find]', "wait"]],
       ["tax", ['button[data-tab="home"]', 'button[data-goto="tax"]', "consent"]]]) { // 소비 분석(spend)은 피그마 H0 홈에 진입점이 없어 뺌 (12-16)
       let skip = false;
+      if (!(await pg.isVisible('nav.tabs'))) await toHub(); // C1 내 카드 실적(12-16 피그마)은 하단 탭이 없음
       for (const sel of route) {
         if (sel === 'button[data-goto="my"]' && !(await pg.$(sel))) { skip = true; break; } // 보유 iM 카드가 없으면 홈에 실적 카드가 없음 (피그마 H0)
         if (sel === "wait") { await waitLoading(); continue; }

@@ -248,6 +248,13 @@ window.ASSUMPTIONS = {
       "note": "12-12 형석 결정: 연간 예상 혜택(연회비 제외) 중 가정분 비중이 이 값 이상인 카드(바우처·마일 위주)는 홈 추천 배너에 올리지 않음. 상품 화면 추천에는 그대로 남음. '가정 비중 높음' 표시(high_assumption_ratio 0.3)와 별개"
     },
     {
+      "key": "daily_need_round", "label": "하루 필요 금액 올림 단위",
+      "value": 100, "unit": "원", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 1, "max": 1000 },
+      "note": "12-16 피그마 C1 앤디 팁 '하루 1,600원이면 돼요': 월말 예상 부족액 ÷ 남은 일수를 이 단위로 올림 (김실적 K-패스 25,134 ÷ 16 = 1,571 → 1,600원)"
+    },
+    {
       "key": "demo_asof", "label": "시연 기준일",
       "value": "2026-12-15T23:59:59", "unit": "", "status": "confirmed",
       "editable_by": ["planner"],

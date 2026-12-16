@@ -607,6 +607,7 @@ nav.tabs button.off { opacity: .6; }
     income_max: 100000000,
     income_step: 1000000,
     toast_ms: 2400,
+    c1_fold_ms: 160,          // C1 카드 뒤집기: 접힘 0.15초 뒤 반대 면으로 바꿈 (피그마 Flip Card 0.15초 EASE_IN + 0.18초 OUT_CUBIC)
     loading_step_ms: 900,     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 = 피그마 Loading/AI Analysis Hero 한 단계 0.9초 (12-16 3차. 보여주기용, 계산은 이미 끝나 있음)
     start: { p1: "home", p2: "rec", p3: "home" }, // 고객별 시작 화면 (step5_plan 1장)
     hero_chip_top: 2,
@@ -764,6 +765,30 @@ nav.tabs button.off { opacity: .6; }
     return '<button class="flip3d" data-flip="1" aria-label="' + esc(t("s2_3.flip_label")) + '"><span class="flip-in"><span class="flip-front">' + cardFace(code, type, "lg") + "</span>" +
       '<span class="flip-back face lg"><span class="fb-strip"></span><span class="fb-sign"></span><span class="fb-name">' + esc(name) + "</span></span></span></button>";
   }
+  // C1 카드: 가운데 카드 누르기 = 2D 뒤집기(피그마 Flip Card: 0.15초 EASE_IN 접힘 → 0.18초 OUT_CUBIC 펴짐), 옆 카드 누르기 = 그 카드로 넘김
+  function c1Flip(el) {
+    var slide = el.closest(".c1-slide"), car = el.closest(".c1-car");
+    if (!slide.classList.contains("on")) { car.scrollTo({ left: slide.offsetLeft - car.firstElementChild.offsetLeft, behavior: "smooth" }); return; }
+    if (el.classList.contains("folding")) return;
+    el.classList.add("folding");
+    setTimeout(function () {
+      el.classList.toggle("back"); el.classList.remove("folding");
+      var hint = document.querySelector(".c1-hint"); if (hint) hint.textContent = el.classList.contains("back") ? hint.dataset.back : hint.dataset.front;
+    }, DEMO.c1_fold_ms);
+  }
+  function c1Scrolled(car) {
+    var w = car.firstElementChild ? car.firstElementChild.offsetWidth + 16 : 1;
+    var i = Math.round(car.scrollLeft / w);
+    if (i === state.s1.c1idx) return;
+    state.s1.c1idx = i;
+    var root = car.parentNode;
+    Array.prototype.forEach.call(root.querySelectorAll(".c1-slide"), function (x, k) { x.classList.toggle("on", k === i); });
+    Array.prototype.forEach.call(root.querySelectorAll(".c1-dots span"), function (x, k) { x.className = k === i ? "on" : ""; });
+    Array.prototype.forEach.call(root.querySelectorAll(".c1-tip"), function (x, k) { x.classList.toggle("on", k === i); });
+    Array.prototype.forEach.call(root.querySelectorAll(".c1flip.back"), function (x) { x.classList.remove("back"); });
+    var hint = root.querySelector(".c1-hint"); if (hint) hint.textContent = hint.dataset.front;
+  }
+  document.addEventListener("scroll", function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains("c1-car")) c1Scrolled(ev.target); }, true);
   function loadFaceImages(root) {
     Array.prototype.forEach.call(root.querySelectorAll("img[data-img]"), function (im) {
       im.onerror = function () { im.remove(); };   // 파일이 없으면 CSS 앞면으로
@@ -774,7 +799,7 @@ nav.tabs button.off { opacity: .6; }
   // ---------------------------------------------------------------- 엔진 호출 (실패 시 목업)
   var state = {
     pid: "p1", tab: "home", nav: null, menu: false, sheet: null,
-    s1: { view: "list", card_id: null, form: null, txTab: "rec", applied: null, pending_apply: null, from: "list" },
+    s1: { view: "list", c1idx: 0, card_id: null, form: null, txTab: "rec", applied: null, pending_apply: null, from: "list" },
     s2: { view: "list", code: null, all: false, moreCat: false, from: null },
     s3: { view: "main", income: null },
     cards: { kind: "credit" },
@@ -1197,7 +1222,59 @@ nav.tabs button.off { opacity: .6; }
   }
 
   // S1-1 목록: 안내 카드 1개 + 카드 줄(이미지·이름·얇은 게이지·배지·›). 결제 전 비교는 기본 화면에서 뺌 (12-08 회의 S1-e)
+  // 피그마 12-16 C1 내 카드 실적 (기존 개선): 가진 카드를 크게 옆으로 넘김, 누르면 뒤집혀 이번 달 실적, 앤디가 할 일 하나(하루 얼마)
   function renderS11(c, cards) {
+    if (state.s1.applied) return renderS11Old(c, cards); // 결제 전 비교로 옮긴 뒤는 예전 목록(C2-M 반영 전까지)
+    var rows = cards.map(function (card) { return { card: card, p: perfOf(card) }; });
+    rows.sort(function (a, b) { return (b.p.state === "short_expected") - (a.p.state === "short_expected"); }); // 부족 예상 카드 먼저 (피그마 C1: K-패스 먼저)
+    var idx = Math.max(0, Math.min(rows.length - 1, state.s1.c1idx || 0));
+    var slides = rows.map(function (r, i) {
+      return '<div class="c1-slide' + (i === idx ? " on" : "") + '" data-i="' + i + '"><button class="c1flip" data-c1flip="' + i + '" aria-label="' + esc(t("c1.slide_label", { card: r.card.card_name })) + '"><span class="c1f-in">' +
+        '<span class="c1f-front">' + cardFace(r.card.product_code, r.card.type, "vl") + "</span>" + '<span class="c1f-back">' + c1Back(r) + "</span></span></button>" +
+        '<button class="c1-name" data-detail="' + esc(r.card.card_id) + '" data-from="list">' + esc(r.card.card_name) + '<span class="chev">' + ICON.chevron + "</span></button></div>";
+    }).join("");
+    var dots = rows.length > 1 ? '<div class="c1-dots">' + rows.map(function (r, i) { return '<span class="' + (i === idx ? "on" : "") + '"></span>'; }).join("") + "</div>" : "";
+    var tips = rows.map(function (r, i) { return '<div class="c1-tip' + (i === idx ? " on" : "") + '">' + c1Tip(r, rows) + "</div>"; }).join("");
+    var out = '<div class="c1v2"><div class="c1-car" data-c1car="1">' + slides + "</div>" + dots + tips +
+      '<div class="c1-hint t-caption" data-front="' + esc(t("c1.hint_front")) + '" data-back="' + esc(t("c1.hint_back")) + '">' + esc(t("c1.hint_front")) + "</div></div>";
+    if ((c.cards || []).length > cards.length) out += '<div class="t-caption c1-other">' + esc(t("s1_1.other_cards")) + "</div>";
+    return { html: out, title: t("s1_1.title"), hideTitle: true, bg: "white" };
+  }
+  function c1Tip(r, rows) {
+    var p = r.p, nm = r.card.card_name, f = p.forecast;
+    var m1, m2 = "";
+    if (p.state === "short_expected" && f && f.daily_need) { m1 = t("c1.tip_need", { amount: f.daily_need }); m2 = t("c1.tip_need_sub", { days: f.days_left }); }
+    else if (p.state === "met") {
+      var other = rows.filter(function (x) { return x !== r && x.p.state === "short_expected"; })[0];
+      m1 = t("c1.tip_met", { card: String(nm).replace(/^iM\s*/, "").replace(/\s+(?=카드$)/, "") });
+      m2 = other ? t("c1.tip_met_sub_other", { other: shortName(other.card.card_name) }) : t("c1.tip_met_sub");
+    } else if (p.state === "no_requirement" || !targetOf(p)) m1 = t("c1.tip_none", { card: shortName(nm) });
+    else m1 = t("c1.tip_ok", { card: shortName(nm) });
+    return '<div class="tip"><span class="tip-face" aria-hidden="true"></span><div class="tip-bubble"><div class="tip-name">' + esc(m1) + "</div>" + (m2 ? '<div class="tip-msg">' + esc(m2) + "</div>" : "") + "</div></div>";
+  }
+  // 카드 뒷면: 이름·배지, 기준일, 원(인정·월말 예상, 목표 = 한 바퀴), 지금·월말 예상·목표, 채우면 받는 혜택
+  function c1Back(r) {
+    var p = r.p, card = r.card, target = targetOf(p), rec = amtTotal(p.recognized), f = p.forecast;
+    var fc = f ? f.month_end_recognized : null, met = p.state === "met", short = p.state === "short_expected";
+    var out = '<span class="c1b-top"><span class="c1b-name">' + cardFace(card.product_code, card.type, "xs") + "<b>" + esc(card.card_name) + "</b></span>" + perfBadge(p, null) + "</span>" +
+      '<span class="c1b-sub">' + esc(t("c1.back_sub", { month: Number(month().slice(5)), day: Number(DEMO.asof.slice(8, 10)) })) + "</span>";
+    if (!target) return out + '<span class="c1b-none t-caption">' + esc(t("s1_1.no_target")) + "</span>";
+    var R = 70, L = 2 * Math.PI * R, pr = Math.min(1, rec / target), pf = Math.min(1, (fc || 0) / target);
+    var ring = '<svg class="c1b-ring" viewBox="0 0 168 168" aria-hidden="true"><circle cx="84" cy="84" r="' + R + '" class="rg-bg"/>' +
+      (!met && pf > pr ? '<circle cx="84" cy="84" r="' + R + '" class="rg-fc" stroke-dasharray="' + (pf * L).toFixed(1) + " " + L.toFixed(1) + '"/>' : "") +
+      '<circle cx="84" cy="84" r="' + R + '" class="rg-rec' + (met ? " ok" : "") + '" stroke-dasharray="' + (pr * L).toFixed(1) + " " + L.toFixed(1) + '"/></svg>';
+    var c1l = met ? t("c1.ring_met") : short ? t("c1.ring_short") : t("c1.ring_ok"), c2l = met ? t("c1.ring_met_value") : short ? man(f.shortfall) : man(fc || rec);
+    out += '<span class="c1b-ringwrap">' + ring + '<span class="c1b-center"><span class="t-caption">' + esc(c1l) + '</span><b class="' + (met ? "c-ok" : "") + '">' + esc(c2l) + "</b></span></span>";
+    out += '<span class="c1b-rows"><span class="c1kv"><span>' + esc(t("c1.now")) + '</span><b>' + esc(man(rec)) + "</b></span>" +
+      (!met && fc ? '<span class="c1kv"><span>' + esc(t("c1.forecast")) + '</span><b class="c-warn">' + esc(man(fc)) + "</b></span>" : "") +
+      '<span class="c1kv"><span>' + esc(t("c1.target")) + '</span><b>' + esc(man(target)) + "</b></span></span>";
+    var fb = short ? call("calcFillBenefit", [card, txns(state.pid), month(), ctx()], "fill_benefit") : null;
+    if (fb && fb.ok && amtTotal(fb.if_met) > 0) out += '<span class="c1b-foot">' + esc(t("c1.fill_pre")) + '<b class="c-tone">' + esc(won(amtTotal(fb.if_met))) + "</b>" + esc(t("c1.fill_post")) + "</span>";
+    else if (met) out += '<span class="c1b-foot">' + esc(t("c1.met_foot")) + "</span>";
+    return out;
+  }
+  // 예전 C1(카드 목록 + 막대) — 결제 전 비교로 옮긴 뒤에만 씀
+  function renderS11Old(c, cards) {
     var rows = cards.map(function (card) { return { card: card, p: perfOf(card) }; });
     // 맨 위 안내: 옮기기 결과 > 부족 예상 카드 > 모두 충족
     var ap = state.s1.applied, short = rows.filter(function (r) { return r.p.state === "short_expected"; })[0];
@@ -2245,6 +2322,7 @@ nav.tabs button.off { opacity: .6; }
     var d = el.dataset || {};
     if (el.id === "sheetBg" || d.close) return closeSheet();
     if (d.flip) { el.classList.toggle("flipped"); return; }
+    if (d.c1flip !== undefined) return c1Flip(el);
     if (d.basis) return openBasis(d.basis);
     if (d.sheet === "taxbasis") return openTaxBasis();
     if (d.sheet === "taxpending") return openTaxPending();
