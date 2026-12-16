@@ -167,6 +167,28 @@ const url = "file://" + file;
   await click('#main button[data-s2][data-from="cards"]'); await check("카드 상품 목록 → 상세");
   await click("button[data-back]");
   if (!(await pg.$('button[data-ckind]'))) errs.push("상세에서 뒤로 가면 카드 상품 목록으로 돌아와야 함");
+  // 피그마 12-16 X: 카드 상품몰 → X1 트래블 상세 → 신청 확인 시트 → X3 상품설명서 → 뒤로 뒤로 → 상품몰
+  await click('button[data-ckind="credit"]'); await click('#main button[data-x="card"][data-code="IM_TRAVEL"]'); await check("X1 트래블 상세");
+  await click('#cta button[data-xapply]'); await check("X 신청 확인 시트 트래블"); await closeSheet();
+  await click('#main button[data-x="doc"]'); await check("X3 상품설명서");
+  await click("button[data-back]"); await click("button[data-back]");
+  if (!(await pg.$('button[data-ckind]'))) errs.push("X1에서 뒤로 가면 카드 상품 목록으로 돌아와야 함");
+  await click('button[data-ckind="premium"]'); await click('#main button[data-x="card"][data-code="IM_ZENITH"]'); await check("X2 ZENITH 상세"); await click("button[data-back]");
+  // X5 전체메뉴 · X6 검색 (이소비: iM 카드 없음 → 실적충족현황은 다른 카드사 소비 불러오기 시트)
+  await click('nav.tabs button[data-x="menu"]'); await check("X5 전체메뉴 이소비");
+  await click('#main button[data-sheet="import"]'); await check("X5 → 다른 카드사 소비 불러오기"); await closeSheet();
+  await click('#main button[data-x="search"]'); await check("X6 검색");
+  await click('button[data-xdel="tax"]'); if (await pg.$('button[data-xdel="tax"]')) errs.push("X6 최근검색어 지우기가 안 됨");
+  await click("button[data-back]"); await click("button[data-back]");
+  if (!(await pg.$('button[data-ckind]'))) errs.push("X5에서 뒤로 가면 원래 화면으로 돌아와야 함");
+  // 김실적: 상단 바 메뉴 아이콘 → X5 → 이용내역조회(X4) → 기간·구분·카드 바꾸기
+  await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p1"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]');
+  await click('nav.tabs button[data-x="menu"]'); await click('#main button[data-x="usage"]'); await check("X4 카드 이용내역 조회");
+  if (!(await pg.$$(".x-tx")).length) errs.push("X4 이용내역이 비어 있음");
+  for (const k of ["w1", "m6"]) await click('button[data-xper="' + k + '"]');
+  await click('button[data-xkind="inst"]'); await click('button[data-xkind="all"]'); await click("button[data-xgo]");
+  await click('button[data-sheet="xcard"]'); await click("#sheet button[data-xucard]:last-child"); await check("X4 카드 바꾸기");
+  await click('.appbar button[data-x="search"]'); await click('#main button[data-goto="my"]'); await check("X6 → 카드 실적");
   // 박연말: 슬라이더 + 계산 기준
   await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p3"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]'); await acceptConsent();
   // 12-16 새 피그마: 심플 삭제 → B3(기존 개선) 한 화면 + 내 상태 카드

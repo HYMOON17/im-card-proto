@@ -517,3 +517,57 @@ button.b1-card { cursor: default; }
 .biz-push-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--label-neutral, #757575); }
 .biz-push-top b { font-weight: var(--fw-medium, 500); }
 .biz-push-top .h0-im { width: 22px; height: 22px; border-radius: 6px; font-size: 10px; }
+/* 피그마 12-16 X. 기존 iM뱅크 화면 (연결용) */
+.x-bar-top { gap: 8px; }
+.x-bar-title { font-size: 19px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.x-menu { padding: 4px 0 24px; }
+.x-searchbox { display: flex; align-items: center; gap: 8px; width: 100%; height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: #F0F3F3; font-family: inherit; font-size: 15px; color: #9EA4A6; text-align: left; margin-bottom: 16px; }
+.x-searchbox svg { width: 16px; height: 16px; }
+.x-sec { font-size: 13px; color: var(--label-neutral, #757575); padding: 18px 0 4px; border-top: 1px solid #F1F3F4; margin-top: 8px; }
+.x-sec.em { color: var(--primary-normal); font-weight: var(--fw-bold); border-top: 0; margin-top: 0; }
+.x-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 14px 0; border: 0; background: none; font-family: inherit; font-size: 16px; color: var(--label-strong); text-align: left; cursor: pointer; }
+.x-new { font-size: 11px; font-weight: var(--fw-bold); color: var(--primary-normal); background: #E5F6F3; border-radius: 10px; padding: 2px 8px; }
+.x-h { font-size: 16px; font-weight: var(--fw-bold); color: var(--label-strong); padding: 16px 0 8px; }
+.x-recent { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.x-rmain { flex: 1; padding: 12px 0; border: 0; background: none; font-family: inherit; font-size: 15px; color: var(--label-strong); text-align: left; cursor: pointer; }
+.x-rdate { font-size: 13px; color: #B0B5B7; }
+.x-rdel { border: 0; background: none; padding: 4px; color: #B0B5B7; cursor: pointer; }
+.x-rdel svg { width: 14px; height: 14px; }
+.x-empty { padding: 12px 0; }
+.x-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.x-tag { padding: 9px 16px; border: 1px solid #E5E8EA; border-radius: 20px; background: #fff; font-family: inherit; font-size: 14px; color: var(--label-neutral, #757575); cursor: pointer; }
+.x-card { padding-bottom: 24px; }
+.x-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 16px; border-radius: 20px; background: #F0F3F3; margin-bottom: 12px; text-align: center; }
+.x-hero .face.md { width: 132px; margin-bottom: 10px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+.x-name { font-size: 22px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.x-kv .kv { border-bottom: 0; padding: 10px 0; }
+.x-kv .kv > span:first-child { color: var(--label-neutral, #757575); }
+.x-ben { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border: 1px solid #F1F3F4; border-radius: 14px; margin-bottom: 12px; }
+.x-ben .li-main { display: flex; flex-direction: column; gap: 4px; }
+.x-ben b { font-size: 16px; color: var(--label-strong); }
+.x-ben-v { font-size: 17px; font-weight: var(--fw-bold); color: var(--primary-normal); white-space: nowrap; }
+.x-notes { margin: 0; padding: 0 0 0 2px; list-style: none; font-size: 13px; line-height: 1.6; color: #9EA4A6; }
+.x-notes li::before { content: "· "; }
+.x-docs { display: flex; gap: 8px; margin-top: 20px; }
+.x-docs button { flex: 1; background: #fff; border: 1px solid #F1F3F4; }
+.x-title { font-size: 20px; font-weight: var(--fw-bold); color: var(--label-strong); padding: 4px 0 20px; }
+.x-dsec { display: flex; flex-direction: column; gap: 8px; padding: 16px 22px 24px; }
+.x-dsec b { font-size: 14px; color: var(--label-strong); margin-bottom: 4px; }
+.x-bar { display: block; height: 6px; border-radius: 3px; background: #EEF0F1; }
+.x-bar.s { width: 80%; }
+.x-pdf { width: 100%; height: 52px; margin-top: 24px; border: 0; border-radius: 12px; background: #E5F6F3; color: var(--primary-normal); font-family: inherit; font-size: 16px; font-weight: var(--fw-bold); }
+.x-select { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 54px; padding: 0 16px; border: 1px solid #F1F3F4; border-radius: 12px; background: #fff; font-family: inherit; font-size: 15px; font-weight: var(--fw-medium, 500); color: var(--label-strong); cursor: pointer; }
+.x-select svg { width: 14px; height: 14px; color: #9EA4A6; }
+.x-lbl { font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); padding: 20px 0 8px; }
+.x-seg button { font-size: 13px; }
+.x-go { margin-top: 20px; }
+.x-sum { display: flex; justify-content: space-between; align-items: center; padding: 20px 0 8px; }
+.x-sum b { font-size: 16px; color: var(--label-strong); }
+.x-tx { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.x-tx .li-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.x-tdate { font-size: 13px; color: #B0B5B7; width: 34px; }
+.x-tx b { font-size: 15px; color: var(--label-strong); white-space: nowrap; }
+.x-foot { padding-top: 16px; }
+.seg.x-seg { margin: 0; border: 0; border-radius: 12px; background: #F0F3F3; padding: 4px; }
+.seg.x-seg button { border-radius: 8px; color: #9EA4A6; }
+.seg.x-seg button.on { background: #fff; color: var(--label-strong); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
