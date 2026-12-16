@@ -57,7 +57,9 @@ im-card-proto/
 ├─ copy/copy.js            화면 문구 전체 (상태 코드 → 문장)
 ├─ ui/card_faces.js       화면 전용 카드 앞면 색·짧은 이름 (rules와 분리, docs/ui_guide.md)
 ├─ assets/cards/          (선택) <product_code>.png 카드 이미지. build.py가 base64로 넣음
-├─ ai/outputs.js           AI 결과 (업종 매핑, 월말 예측, 익월 예측)
+├─ ai/outputs.js           AI 결과 (업종 매핑, 월말 예측). tools/ai_build.js가 만듦 (손으로 고치지 않음)
+│  ├─ llm_labels.json      키워드에 안 걸린 가맹점의 언어 모델 업종 라벨 (사람이 검수)
+│  └─ ai_report.md         AI 결과 근거 (정기결제·요일·월급일 패턴, 분류 비교)
 ├─ engine/engine.js        계산 엔진 (순수 함수)
 ├─ tests/tests.html        계산식 / 규칙 / 통합 테스트
 ├─ tools/
@@ -148,7 +150,7 @@ python tools/generate_data.py
 ```powershell
 node tools/validate.js
 ```
-생성기를 다시 돌린 뒤에는 `node tools/validate.js --write`로 엔진 의존 기대값(P2-RANK, 월별 인정 실적)을 다시 채운다.
+생성기를 다시 돌린 뒤에는 `node tools/ai_build.js`(AI 결과 다시 만들기) 다음에 `node tools/validate.js --write`로 엔진 의존 기대값(P2-RANK, 월별 인정 실적)을 다시 채운다.
 ```powershell
 python tools/build.py
 ```

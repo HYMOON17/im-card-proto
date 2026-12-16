@@ -95,6 +95,7 @@ window.COPY = {
 
   "forecast_method": {
     "ai": { "text": "AI 예측", "where": "근거 보기" },
+    "recurring+weekday+payday": { "text": "AI 예측 (정기결제·요일·월급일 패턴)", "where": "근거 보기" },
     "daily_avg": { "text": "일평균 × 남은 일수 (단순 추정)", "where": "근거 보기" },
     "avg_3m": { "text": "최근 3개월 평균 (단순 추정)", "where": "근거 보기" }
   },

@@ -21,7 +21,7 @@
 | `rules/assumptions.js` | `ASSUMPTIONS` | 가정값 (1-5) | 사람 |
 | `rules/tax.js` | `TAX_RULES` | 소득공제 설정 (1-6) | 사람 |
 | `rules/tax_categories.js` | `TAX_CATEGORIES` | 소득공제 분류·전통시장 분류표 (1-7) | 사람 |
-| `ai/outputs.js` | `AI_OUTPUTS` | AI 결과 (1-8) | Python |
+| `ai/outputs.js` | `AI_OUTPUTS` | AI 결과 (1-8) | `node tools/ai_build.js` (12-16) |
 | `copy/copy.js` | `COPY` | 상태·근거 코드 → 문장 | 사람 |
 | `engine/engine.js` | `Engine` | 계산 함수 (2장) | 코드 |
 
@@ -288,6 +288,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 - 파일이 없거나 항목이 빠지면: 업종은 `keyword_rules`, 월말은 일평균 × 남은 일수, 익월은 최근 3개월 같은 카드·업종 평균. 결과에 `method`를 남겨 화면이 "단순 추정"을 표시한다.
 - `CATEGORIES`에 없는 코드, `confidence < category_confidence_min` → 미분류(`UNCLASSIFIED`).
 - `forecast.expected_total`은 승인액 기준 예측이다. 인정 실적 예측은 엔진이 실적 제외 업종을 빼서 만든다.
+- 12-16: `tools/ai_build.js`가 만든다(형식 변경 없음, schema_version 1.0 그대로). 월말 `method` = `recurring+weekday+payday`(정기결제 찾기 + 요일별 하루 소비 × 월급일 뒤 배수 × 이번 달 속도 보정). 업종은 키워드에 안 걸린 가맹점만, `ai/llm_labels.json`(언어 모델 라벨, 검수 전)에서 `method: "llm"`. 근거는 `ai/ai_report.md`. `forecast_next_month`는 아직 만들지 않음(엔진은 지난 달 평균으로 계산).
 
 ---
 

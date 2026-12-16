@@ -1192,6 +1192,43 @@
       t.eq("지금 추세", r.if_trend.assumed, 0);
       t.eq("A 체크", t.E.calcFillBenefit(byId(c.cards, "product_code", "IM_A_CHECK"), txns, "2026-12", ctx).state, "no_next_tier");
     } },
+    { id: "INT-AI-FORECAST", title: "AI 결과(tools/ai_build.js) 월말 예측: 김실적 K-패스는 정기결제·요일·월급일 방식, 21일 SKT 통신요금을 정기결제로 찾음, 월말 예상 25~28만이라 그대로 부족 예상(fill_needed)", fn: function (t, cache) {
+      t.needRule("IM_KPASS_CREDIT");
+      if (!t.env.ai || !t.env.ai.forecast) t.skip("ai/outputs.js 없음 (node tools/ai_build.js)");
+      var c = custOf(t.env, cache, "p1");
+      var ctx = t.ctx();
+      var card = byId(c.cards, "product_code", "IM_KPASS_CREDIT");
+      var f = t.E.forecastMonthEnd(card, t.txns(c, ctx), ctx);
+      t.eq("방식", f.method, "recurring+weekday+payday");
+      t.eq("단순 추정 아님", f.simple_estimate, false);
+      t.range("월말 예상", f.month_end_recognized, 250000, 280000);
+      var row = t.env.ai.forecast.filter(function (x) { return x.card_id === card.card_id; })[0];
+      var perf = t.E.calcPerformance(card, t.txns(c, ctx), "2026-12", ctx);
+      t.ok("남은 정기결제·패턴만큼 승인 예상이 지금보다 큼", row && row.expected_total > perf.approved_total, row && row.expected_total);
+      t.eq("채우기 상태", t.E.calcFillBenefit(card, t.txns(c, ctx), "2026-12", ctx).state, "fill_needed");
+    } },
+    { id: "INT-AI-CATEGORY", title: "AI 가맹점 분류: 키워드에 없는 노브랜드버거 → 패스트푸드(가정), 신뢰도 0.6인 효자청과는 미분류 유지, 키워드로 분류되는 가맹점은 AI 결과에 없음", fn: function (t, cache) {
+      if (!t.env.ai || !t.env.ai.merchant_category) t.skip("ai/outputs.js 없음 (node tools/ai_build.js)");
+      var ctx = t.ctx();
+      var a = t.E.categorize("노브랜드버거 수성못점", ctx);
+      t.eq("노브랜드버거", [a.code, a.source, a.certainty], ["FASTFOOD", "ai", "assumed"]);
+      var b = t.E.categorize("효자청과", ctx);
+      t.eq("효자청과", [b.code, b.certainty], ["UNCLASSIFIED", "unknown"]);
+      var kw = t.env.ai.merchant_category.filter(function (m) { return t.E.categorize(m.merchant_name, t.ctx({ ai: null })).source === "keyword"; });
+      t.eq("키워드 가맹점 덮어쓰기 없음", kw.length, 0);
+    } },
+    { id: "INT-AI-SCENES", title: "AI 결과를 켜도 핵심 장면 그대로: 이소비 트래블 269,150원 1위, 박연말 분류 못한 결제 2건(효자청과 등)·소득공제 결과는 AI 없을 때와 같음", fn: function (t, cache) {
+      if (!t.env.ai) t.skip("ai/outputs.js 없음 (node tools/ai_build.js)");
+      var on = t.ctx(), off = t.ctx({ ai: null });
+      var r = t.E.recommendCards(custOf(t.env, cache, "p2"), on);
+      var top = (r.ranking || [])[0];
+      t.eq("이소비 1위", top && [top.product_code, top.annual_net.confirmed + top.annual_net.assumed], ["IM_TRAVEL", 269150]);
+      var p3 = custOf(t.env, cache, "p3");
+      var y1 = t.E.calcYearEndTax(p3, on), y0 = t.E.calcYearEndTax(p3, off);
+      t.eq("박연말 판단 보류", y1.pending && [y1.pending.count, y1.pending.amount], y0.pending && [y0.pending.count, y0.pending.amount]);
+      t.eq("박연말 판단 보류 건수", y1.pending && y1.pending.count, 2);
+      t.eq("박연말 공제 결과 같음", JSON.stringify(y1.deduction || y1.result || null), JSON.stringify(y0.deduction || y0.result || null));
+    } },
     { id: "INT-P2-OCT-TIER", title: "이소비 9월 고액 소비 → K-패스 신용 10월 60만 구간 (V3 2-4 C)", fn: function (t, cache) {
       t.needRule("IM_KPASS_CREDIT");
       var c = custOf(t.env, cache, "p2");
