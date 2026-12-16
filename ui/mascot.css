@@ -61,21 +61,27 @@
 .a1-hero { position: relative; height: 330px; flex: 0 0 auto; background: linear-gradient(180deg, #E9F6EF 0%, #F6FBF8 70%, #fff 100%); overflow: hidden; }
 .a1-stage { position: absolute; left: 50%; top: 52%; width: 0; height: 0; }
 /* 궤도 선: 납작하게 기운 원(진짜 3D 회전, 다른 요소와 겹치지 않게 따로) */
-.a1-orbit { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; transform-style: preserve-3d; animation: a1Orbit 6s linear infinite; z-index: 0; }
+.a1-orbit { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; transform-style: preserve-3d; animation: a1Orbit 9s linear infinite; z-index: 0; }
 .a1-ring { position: absolute; border-radius: 50%; }
-.a1-ring.dash { inset: -10px; border: 1.5px dashed #BFD6EE; }
-.a1-ring.arc { inset: 24px; border: 3px solid #C9DCF5; border-top-color: var(--primary-normal); border-right-color: var(--primary-normal); }
-@keyframes a1Orbit { from { transform: rotateX(68deg) rotateZ(0deg); } to { transform: rotateX(68deg) rotateZ(360deg); } }
-/* 칩: 타원을 돌며 앞(아래)에 오면 크고 앤디 앞에, 뒤(위)로 가면 작고 흐리게 앤디 뒤로 → 입체로 도는 느낌 */
-.a1-slot { position: absolute; left: 0; top: 0; animation: a1Y 3s ease-in-out infinite alternate; }
-.a1-slot > .a1-chip { animation: a1X 3s ease-in-out infinite alternate; }
-.a1-slot.s0, .a1-slot.s0 > .a1-chip { animation-delay: 0s, 0s; } .a1-slot.s0 > .a1-chip { animation-delay: -1.5s; }
-.a1-slot.s1 { animation-delay: -1.5s; } .a1-slot.s1 > .a1-chip { animation-delay: -3s; }
-.a1-slot.s2 { animation-delay: -3s; } .a1-slot.s2 > .a1-chip { animation-delay: -4.5s; }
-.a1-slot.s3 { animation-delay: -4.5s; } .a1-slot.s3 > .a1-chip { animation-delay: -6s; }
-@keyframes a1Y { from { transform: translateY(-88px) scale(.8); opacity: .7; z-index: 1; } to { transform: translateY(70px) scale(1.05); opacity: 1; z-index: 9; } }
-@keyframes a1X { from { transform: translate(calc(-50% - 130px), -50%); } to { transform: translate(calc(-50% + 130px), -50%); } }
-.a1-chip { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 8px 14px 8px 10px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(26,51,51,.10); font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); }
+.a1-ring.dash { inset: -6px; border: 1.5px dashed #BFD6EE; }
+.a1-dot { position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: var(--primary-normal); }
+@keyframes a1Orbit { from { transform: rotateX(58deg) rotateZ(0deg); } to { transform: rotateX(58deg) rotateZ(360deg); } }
+.a1-prog { position: absolute; left: -120px; top: -120px; width: 240px; height: 240px; transform: rotate(-90deg); z-index: 3; }
+.a1-prog circle { fill: none; stroke-width: 5; }
+.a1-prog .bg { stroke: #DDE8F3; }
+.a1-prog .fg { stroke: var(--primary-normal); stroke-linecap: round; stroke-dasharray: 716.3; stroke-dashoffset: 716.3; animation: a1Fill 3s linear forwards; }
+@keyframes a1Fill { to { stroke-dashoffset: 0; } }
+/* 칩 자리: 피그마 A1 (왼쪽 위·오른쪽 위·왼쪽 아래·오른쪽 아래). 히어로 안 퍼센트 자리라 화면 너비가 달라도 넘치지 않음 */
+.a1-slot { position: absolute; z-index: 7; animation: a1In .5s cubic-bezier(0.2, 0, 0, 1) backwards; }
+.a1-slot.s0 { left: 14px; top: 20%; animation-delay: .1s; }
+.a1-slot.s1 { right: 14px; top: 27%; animation-delay: .35s; }
+.a1-slot.s2 { left: 10px; top: 66%; animation-delay: .6s; }
+.a1-slot.s3 { right: 10px; top: 73%; animation-delay: .85s; }
+.a1-slot > .a1-chip { animation: a1Float 2.4s ease-in-out infinite alternate; }
+.a1-slot.s1 > .a1-chip { animation-delay: -.8s; } .a1-slot.s2 > .a1-chip { animation-delay: -1.6s; } .a1-slot.s3 > .a1-chip { animation-delay: -1.2s; }
+@keyframes a1In { from { opacity: 0; transform: perspective(400px) rotateY(-60deg) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes a1Float { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+.a1-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 8px 14px 8px 10px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(26,51,51,.10); font-size: 14px; font-weight: var(--fw-bold); color: var(--label-strong); }
 .a1-chip .cat-tile { flex: 0 0 22px; width: 22px; height: 22px; background: none; border-radius: 0; color: var(--primary-normal); }
 .a1-chip .cat-tile svg { width: 20px; height: 20px; }
 .a1-chip.on { background: var(--primary-normal); color: #fff; }
@@ -96,7 +102,7 @@
 .a1-step.now { color: var(--primary-normal); font-weight: var(--fw-bold); }
 .a1-step.now .a1-ic { color: var(--primary-normal); }
 .a1-step:not(.done):not(.now) .a1-ic { border: 2px solid #CDD2D4; border-right-color: transparent; border-radius: 50%; width: 18px; height: 18px; animation: ldSpin .9s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .a1-orbit, .a1-slot, .a1-slot > .a1-chip, .a1-andy { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .a1-orbit, .a1-slot > .a1-chip, .a1-andy { animation-play-state: paused; } }
 /* 피그마 A3 추천 카드 상세 (12-16) */
 .product-hero .hero-chips { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
 .product-hero .hero-chip { padding: 5px 12px; border-radius: 999px; background: #fff; font-size: 13px; color: var(--label-normal); }
@@ -286,14 +292,15 @@ button.b1-card { cursor: default; }
 .bg-h2 #main, .bg-h2 .screen { background: linear-gradient(180deg, #DDF3EA 0, #EAF7F2 420px, #F4F7F6 520px); }
 .bg-h2 .screen { padding-bottom: 0; }
 .h2-hero { position: relative; margin: 0 calc(-1 * var(--screen-pad)); padding: 12px 0 28px; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
-.h2-peek { position: absolute; top: 48px; width: 32px; height: 222px; border-radius: 14px; }
+.h2-peek { position: absolute; top: 60px; width: 32px; height: 252px; border-radius: 14px; }
 .h2-peek.l { left: 0; border-radius: 0 14px 14px 0; width: 18px; background: linear-gradient(180deg, #333, #666); }
 .h2-peek.r { right: 0; border-radius: 14px 0 0 14px; width: 18px; background: linear-gradient(180deg, #ED4080, #F780A6); }
-.h2-promo { position: relative; display: flex; flex-direction: column; width: 220px; height: 296px; padding: 28px 20px 14px; border: 0; border-radius: 16px; background: linear-gradient(160deg, #12A27F 0%, #0B9C79 60%, #0A8F70 100%); box-shadow: 0 8px 20px rgba(0, 77, 51, .15); color: #fff; text-align: left; font-family: inherit; cursor: pointer; }
+.h2-promo { position: relative; display: flex; flex-direction: column; width: 236px; height: 340px; padding: 24px 20px 14px; border: 0; border-radius: 16px; background: linear-gradient(160deg, #12A27F 0%, #0B9C79 60%, #0A8F70 100%); box-shadow: 0 8px 20px rgba(0, 77, 51, .15); color: #fff; text-align: left; font-family: inherit; cursor: pointer; }
 .h2-pname { font-size: 11px; line-height: 1.4; opacity: .9; }
 .h2-phead { margin-top: 8px; font-size: 17px; line-height: 1.5; font-weight: var(--fw-bold); max-width: 150px; }
 .h2-pface { flex: 1; display: flex; align-items: center; justify-content: center; }
-.h2-pface .face { transform: rotate(-8deg); box-shadow: 0 6px 14px rgba(0, 0, 0, .18); }
+.h2-pface { padding: 6px 0 10px; }
+.h2-pface .face.md { width: 106px; border-radius: 8px; transform: rotate(-10deg); box-shadow: 0 10px 22px rgba(0, 0, 0, .22); }
 .h2-ptags { display: flex; align-items: center; justify-content: space-between; font-size: 11px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .25); }
 .h2-ptags svg { width: 14px; height: 14px; }
 .h2-find { display: flex; align-items: center; gap: 8px; margin-top: 28px; padding: 13px 16px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 2px 10px rgba(0, 51, 38, .08); font-family: inherit; font-size: 15px; color: var(--label-strong); cursor: pointer; }
@@ -312,3 +319,8 @@ button.b1-card { cursor: default; }
 .h2-heart { flex: 0 0 auto; width: 52px; height: 52px; border: 0; background: none; color: var(--label-strong); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .h2-heart svg { width: 22px; height: 22px; }
 .bg-h2 #top, .bg-h2 .appbar { background: #DDF3EA; }
+
+/* 연말정산 심플/상세 토글 (12-16 형석) */
+.tax-tog { display: flex; width: fit-content; margin: 4px 0 12px auto; padding: 3px; border-radius: 999px; background: #F0F2F3; }
+.tax-tog button { padding: 6px 16px; border: 0; border-radius: 999px; background: none; font-family: inherit; font-size: 13px; font-weight: var(--fw-bold); color: var(--label-alternative); cursor: pointer; }
+.tax-tog button.on { background: #fff; color: var(--label-strong); box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }

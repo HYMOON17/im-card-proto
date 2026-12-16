@@ -147,6 +147,11 @@ const url = "file://" + file;
   if (!(await pg.$('button[data-ckind]'))) errs.push("상세에서 뒤로 가면 카드 상품 목록으로 돌아와야 함");
   // 박연말: 슬라이더 + 계산 기준
   await toHub(); await click("button[data-menu]"); await click('#menu button[data-pid="p3"]'); await click('button[data-tab="home"]'); await click('button[data-goto="tax"]'); await acceptConsent();
+  // 심플/상세 토글 (12-16): 상세(B3) → 배너로 B4 → 뒤로 → 심플
+  await click('button[data-s3mode="detail"]'); await check("연말정산 상세(B3)");
+  if (!(await pg.$(".b3-chart"))) errs.push("상세 토글에 기준금액 막대(B3)가 없음");
+  await click(".b3-banner"); await check("B3 → B4"); await click("button[data-back]");
+  await click('button[data-s3mode="simple"]');
   await click('button[data-s3="scenario"]');
   // 총급여 슬라이더 (6단계 N4): 6,000만이면 문턱 전 → 단계 줄이 바뀌어야 함
   await pg.$eval("#s3slider", (el) => { el.value = 60000000; el.dispatchEvent(new Event("input", { bubbles: true })); });
