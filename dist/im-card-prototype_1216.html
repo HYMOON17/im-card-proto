@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · 1f5d797+수정중 -->
+<!-- iM뱅크 카드 서비스 프로토타입 전달본 · 빌드 2026-12-16 · e7ddc3b+수정중 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -609,6 +609,9 @@ button.tip.tip-go { width: 100%; border: 0; font-family: inherit; text-align: le
 .c3g-bar i { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; background: var(--label-strong); }
 .c3g-note { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #F5F7F7; font-size: 13px; line-height: 1.5; color: var(--label-neutral, #757575); }
 .c3g-foot { margin-top: 16px; }
+.cap-rate { font-size: 13px; font-weight: 400; color: var(--label-alternative); margin-left: 4px; }
+.tg-fill.warn { background: #FFA51F; }
+.tg-fill.ok { background: var(--primary-normal); }
 
 </style>
 <style>
@@ -31394,6 +31397,11 @@ window.COPY = {
     "c3g.al_card": {"text": "알림 받을 카드", "where": "UI팀 수정 요청 12-16 실적 알림 시트 줄"},
     "c3g.al_again": {"text": "한 번 더 알림", "where": "UI팀 수정 요청 12-16 실적 알림 시트 줄"},
     "c3g.al_again_v": {"text": "월말 3일 전", "where": "UI팀 수정 요청 12-16 실적 알림 시트 값"},
+    "caps.sub": {"text": "이번 달 할인을 영역별로 얼마나 받았는지 보여줘요", "where": "UI팀 수정 요청 12-16 04 혜택 영역별 한도 시트 설명"},
+    "caps.got": {"text": "이번 달 받은 할인", "where": "UI팀 수정 요청 12-16 04 혜택 영역별 한도 시트 맨 위 줄 (calcBenefit.total)"},
+    "caps.grp": {"text": "{count}개 영역 통합", "where": "UI팀 수정 요청 12-16 04 혜택 영역별 한도 시트 통합 한도 줄 (이름 없는 그룹)"},
+    "caps.grp.LIFE": {"text": "생활업종 7곳 통합", "where": "UI팀 수정 요청 12-16 04 혜택 영역별 한도 시트 K-패스 LIFE 그룹 (피그마 원문)"},
+    "caps.grp_note": {"text": "{names} {count}곳이 한도 하나를 같이 써요.", "where": "UI팀 수정 요청 12-16 04 혜택 영역별 한도 시트 통합 한도 설명"},
     "c1.tip_need": { "text": "하루 {amount}원이면 돼요", "where": "C1 내 카드 실적 앤디 팁 1줄 (피그마 12-16 C1, 부족 예상 카드)" },
     "c1.tip_need_sub": { "text": "남은 {days}일, 평소 결제에 더해서요", "where": "C1 앤디 팁 2줄" },
     "c1.tip_met": { "text": "{card}는 이번 달 다 채웠어요", "where": "C1 앤디 팁 1줄 (피그마 C1-T, 채운 카드)" },
@@ -35967,40 +35975,30 @@ window.ICONS = {
       '<div class="kv sh total-tone"><span>' + esc(t("s1_2.ex_total")) + '</span><span class="r">' + esc(won(ex.amount)) + "</span></div>" + sheetClose());
   }
   // 시트: 혜택 영역별 한도 (피그마: 지금 실적이면 / 채우면 → 이어서 영역별 한도 막대)
+  // UI팀 12-16 (04) 혜택 영역별 한도 시트: 맨 위 '이번 달 받은 할인' + 한도가 있는 영역·통합 한도만 (0원 영역 나열은 뺌). 값은 엔진 calcBenefit 그대로
   function openCaps() {
     var card = curPerfCard(); if (!card) return;
-    var p = perfOf(card), b = benOf(card), a = applied(card.card_id), target = targetOf(p);
-    var met = p.state === "met" && !a;
-    var fb = target && !met && !a ? call("calcFillBenefit", [card, txns(state.pid), month(), ctx()], "fill_benefit") : null;
-    var out = sheetHeadX(t("s1_2.caps_title"), fb && fb.ok && fb.state === "fill_needed" ? t("s1_2.caps_sub_fill") : t("s1_2.caps_sub"));
-    if (fb && fb.ok && fb.state === "fill_needed") {
-      out += '<div class="kv sh"><span>' + esc(t("s1_2.caps_now")) + '</span><span class="r b">' + esc(won(amtTotal(fb.if_trend))) + "</span></div>" +
-        '<div class="kv sh"><span>' + esc(t("s1_2.caps_if_met", { target: man(target) })) + '</span><span class="r b">' + esc(won(amtTotal(fb.if_met))) + "</span></div>";
-    }
-    out += '<div class="kv sh"><span>' + esc(t("s1_2.benefit_title")) + '</span><span class="r b">' + esc(won(amtTotal(b.total))) + "</span></div>";
-    var areas = b.by_benefit || [];
-    if (areas.length) {
-      out += '<div class="caps-list">';
-      areas.forEach(function (x) {
-        var used = amtTotal(x.amount);
-        var inGroup = !x.cap && benefitRule(card.product_code, x.benefit_id) && benefitRule(card.product_code, x.benefit_id).cap_group;
-        out += '<div class="cap-row"><div class="cap-top"><span>' + esc(benefitLabel(card.product_code, x.benefit_id)) + (x.cap_hit ? " " + badge(t("badge.cap_hit"), "warn") : "") + '</span><span class="t-caption num">' +
-          esc(x.cap ? t("s1_2.cap_value", { used: used, cap: x.cap }) : inGroup ? t("s1_2.cap_in_group", { used: used }) : t("s1_2.cap_none", { used: used })) + "</span></div>" +
-          (x.cap ? '<div class="tgauge"><span class="tg-fill' + (x.cap_hit ? " hit" : "") + '" style="width:' + pct(used, x.cap) + '%"></span></div>' : "") + "</div>";
-      });
-      (b.by_group || []).forEach(function (g) {
-        var used = amtTotal(g.amount);
-        out += '<div class="cap-row"><div class="cap-top"><span>' + esc(t("s1_2.group_cap", { group: groupLabel(card.product_code, g.group_id) })) + '</span><span class="t-caption num">' + esc(g.cap ? t("s1_2.cap_value", { used: used, cap: g.cap }) : t("s1_2.cap_none", { used: used })) + "</span></div>" +
-          (g.cap ? '<div class="tgauge"><span class="tg-fill' + (g.cap_hit ? " hit" : "") + '" style="width:' + pct(used, g.cap) + '%"></span></div>' : "") + "</div>";
-      });
-      if (b.card_cap && b.card_cap.cap) {
-        var tot = amtTotal(b.total);
-        out += '<div class="cap-row"><div class="cap-top"><span class="b">' + esc(t("s1_2.card_cap")) + '</span><span class="t-caption num">' + esc(t("s1_2.cap_value", { used: tot, cap: b.card_cap.cap })) + "</span></div>" +
-          '<div class="tgauge"><span class="tg-fill' + (b.card_cap.hit ? " hit" : "") + '" style="width:' + pct(tot, b.card_cap.cap) + '%"></span></div></div>';
-      }
-      out += "</div>";
-    }
-    showSheet(out + '<div class="sheet-note">' + esc(t("s1_2.caps_note")) + "</div>" + sheetClose());
+    var b = benOf(card), rule = ruleOf(card.product_code) || { benefits: [] };
+    var rateOf = function (ids) { var rs = rule.benefits.filter(function (x) { return ids.indexOf(x.id) >= 0 && x.rate; }).map(function (x) { return x.rate; }); return rs.length && rs.every(function (r) { return r === rs[0]; }) ? rateText(rs[0]) : ""; };
+    var row = function (label, rate, used, cap, hit, cls) {
+      return '<div class="cap-row"><div class="cap-top"><span><b>' + esc(label) + "</b>" + (rate ? ' <span class="cap-rate">' + esc(rate) + "</span>" : "") + '</span><span class="t-caption num">' + esc(t("s1_2.cap_value", { used: used, cap: cap })) + "</span></div>" +
+        '<div class="tgauge"><span class="tg-fill ' + cls + (hit ? " hit" : "") + '" style="width:' + pct(used, cap) + '%"></span></div></div>';
+    };
+    var out = sheetHeadX(t("s1_2.caps_title"), t("caps.sub")) + '<div class="kv sh"><span>' + esc(t("caps.got")) + '</span><span class="r b">' + esc(won(amtTotal(b.total))) + "</span></div>";
+    out += '<div class="caps-list">';
+    (b.by_benefit || []).forEach(function (x) { if (x.cap) out += row(benefitLabel(card.product_code, x.benefit_id), rateOf([x.benefit_id]), amtTotal(x.amount), x.cap, x.cap_hit, "warn"); });
+    var notes = [];
+    (b.by_group || []).forEach(function (g) {
+      var ids = rule.benefits.filter(function (x) { return x.cap_group === g.group_id; }).map(function (x) { return x.id; });
+      var names = []; ids.forEach(function (id) { var n = benefitLabel(card.product_code, id); if (names.indexOf(n) < 0) names.push(n); });
+      var key = "caps.grp." + g.group_id;
+      var label = C.ui[key] ? t(key) : t("caps.grp", { count: names.length });
+      if (g.cap) out += row(label, rateOf(ids), amtTotal(g.amount), g.cap, g.cap_hit, "ok");
+      notes.push(t("caps.grp_note", { names: names.join("·"), count: names.length }));
+    });
+    if (b.card_cap && b.card_cap.cap) out += row(t("s1_2.card_cap"), "", amtTotal(b.total), b.card_cap.cap, b.card_cap.hit, "ok");
+    out += "</div>";
+    showSheet(out + (notes.length ? '<div class="sheet-note">' + esc(notes.join(" ")) + "</div>" : "") + sheetClose());
   }
   // 카드 규칙의 혜택 영역 이름 (중복 없이, 규칙 순서)
   function benefitAreas(code) {

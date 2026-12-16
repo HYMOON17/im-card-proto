@@ -593,3 +593,6 @@ button.tip.tip-go { width: 100%; border: 0; font-family: inherit; text-align: le
 .c3g-bar i { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; background: var(--label-strong); }
 .c3g-note { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #F5F7F7; font-size: 13px; line-height: 1.5; color: var(--label-neutral, #757575); }
 .c3g-foot { margin-top: 16px; }
+.cap-rate { font-size: 13px; font-weight: 400; color: var(--label-alternative); margin-left: 4px; }
+.tg-fill.warn { background: #FFA51F; }
+.tg-fill.ok { background: var(--primary-normal); }
