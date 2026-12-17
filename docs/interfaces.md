@@ -104,6 +104,7 @@ V3 0-4·0-8의 CSV 헤더를 그대로 키로 쓴다(마이데이터 필드명, 
   "profile": {
     "annual_income": 42000000,
     "children": 0,
+    "business_owner": false,
     "inputs": { "mile_value_krw": null, "zenith_voucher_include": null, "lounge_visits_per_year": null, "lounge_value_krw_per_visit": null }
   },
   "cards": [{
@@ -152,6 +153,8 @@ V3 0-4·0-8의 CSV 헤더를 그대로 키로 쓴다(마이데이터 필드명, 
 | `performance.cancel_basis` | `"cancel_month"` \| `"original_month"` | **보완.** 취소분을 어느 달 실적에서 빼는지 (A 체크: 취소전표 접수월) |
 | `performance.excluded_categories` | CategoryCode[] | |
 | `performance.excluded_flags` | 거래 플래그[] (2-2) | **보완.** 무이자할부 등 업종이 아닌 제외 사유 |
+| `performance.excluded_benefits` | benefit id[] (선택) | **12-17 보완(대표님 카드).** 이 혜택 영역에 걸리는 거래는 실적에서 뺀다(reason `BENEFIT_TARGET`). 설명서 "할인·적립 대상 매출은 실적 제외"를 보수적으로 읽음 |
+| `eligibility` | `{ profile_flag }` (선택) | **12-17 보완.** 고객 `profile[profile_flag]`가 참일 때만 추천(예 `business_owner`). 아니면 `not_eligible` (2-6) |
 | `tiers[]` | `{ id, min_prev_month: Money, total_cap: Money\|null }` | 구간 없음(Z 체크)은 `min_prev_month: 0` |
 | `cap_groups[]` | `{ id, cap: { "<tier_id>": Money }, count_limit?: { per, max } }` | `count_limit`은 그룹 안 혜택끼리 공유하는 횟수 (그린 아침커피·점심 통합 월 2회) |
 | `card_count_limit` | `{ per: "day"\|"month", max, applies_to: benefit_id[] }` \| `null` | 통합 횟수. 없으면 `null` |
@@ -462,6 +465,8 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 - `simulateCard`는 같은 구조의 카드 한 장 결과(`ranking[]` 원소 + `monthly`)를 돌려준다.
 - `groups`(12-09 보완, 12-08 회의 "유형별 맞춤 추천", 선택 필드라 1.0 유지): `RecommendResult.groups = [ { group_id, product_codes, best } ]`. 묶음 기준은 가정값 `recommend_groups`(기본 신용·체크). `product_codes`는 `ranking`과 같은 순서(연간 예상 순혜택 큰 순)이고 계산 실패 카드는 넣지 않는다. `best`는 첫 카드(없으면 null). 화면은 순위 숫자 대신 이 묶음으로 "신용카드 중 / 체크카드 중 소비에 맞는 카드"를 보여 준다. `ranking[].rank`는 그대로 남지만 화면에 순위로 표시하지 않는다(12-08 회의).
 - `groups[].explain`(12-17 보완, 피그마 V3-3 "추천 근거 보이기", 선택 필드라 1.0 유지): `{ best, best_net, runner_up: { product_code, net, diff } | null, conditions: [ { code, amount, params } ], without: { code, best_net, winner, winner_net, margin } | null }`. `conditions`의 code = `REC_MILEAGE`(params miles·mile_value_krw) · `REC_AUTOPAY` · `REC_VOUCHER` · `REC_ASSUMED_OTHER`(params ai_used, 나머지 가정분). 자동이체·바우처는 가정값 `recommend_explain_conditions`의 off 값으로 그 카드를 다시 계산한 차이, `without` = 그 조건을 같은 유형 카드 모두에서 뺐을 때 1위가 바뀌는 첫 조건. `simulateCard` 결과 `items.mileage_miles`(1년 환산 마일)도 추가. 문장은 copy.js(`basis.REC_*`, `rec.*`).
+- `groups[].explain.close_call`(12-17 AI·고객층 줄, 선택 필드라 1.0 유지): 1·2위 차이가 `max(recommend_close_margin.krw, 1위 순혜택 × ratio)` 이하일 때만 `{ margin, diff, factors: [ { code, best, runner_up, favors } ], leans }`, 아니면 null. code = `CLOSE_CONFIRMED`(확정분 큰 쪽) · `CLOSE_ANNUAL_FEE`(연회비 작은 쪽) · `CLOSE_REQUIREMENT`(첫 구간 전월 실적 조건 작은 쪽), favors·leans = `best` | `runner_up` | `same`. **순위는 바꾸지 않는다**(근거로만 씀).
+- `not_eligible`(12-17, 선택 필드): 카드 규칙 `eligibility.profile_flag`(예 `business_owner`)가 고객 `profile`에 참이 아니면 추천 대상에서 빼고 `[ { product_code, reason_code: "NOT_ELIGIBLE", params } ]`에 남긴다.
 - `next_month`(12-09 보완, 12-08 회의 "다음 달 예상 혜택", 선택 필드): `{ month, amount: Amt, basis_months: [YYYY-MM], method: "avg_recent_months" }`. `amount` = 시뮬레이션 최근 N개월(`next_month_avg_months`, 기본 3) 월 혜택 + 마일 환산의 평균(버림). **이 카드로 계속 결제한다고 가정한 값이라 전부 `assumed`.** 연회비·바우처·라운지(연 단위)는 넣지 않는다. 새로 발급한 첫 달의 전월 실적 조건·신규 발급 혜택은 반영하지 않는다(화면에 "계속 결제한다고 가정" 표시). `month`는 기준일(`ctx.asof`)의 다음 달(시연 2027-01).
 - `by_category`(12-08 보완, S2-3 업종별 막대·S2-2 한 줄 이유): `[ { category, amount: Amt } ]`. 혜택 영역(`benefits[].category`, 없으면 `"ALL"` = 전 가맹점)별로 한도까지 적용된 월 혜택을 모아 `monthly_benefit`과 같은 방식(× 12/개월 수, 버림)으로 연간 환산. 큰 순서로 정렬하고 0원은 뺀다. 마일 적립은 `items.mileage`에만 있다. 업종별 버림 때문에 합계가 `monthly_benefit`보다 몇 원 작을 수 있다.
 
@@ -483,6 +488,7 @@ SP 1-3 형식(`key, label, value, unit, status, editable_by, ui, note`). 이번�
 }
 ```
 
+- 근로소득이 없으면(`profile.annual_income`이 0·없음, 12-17 최대표 개인사업자) `{ ok: false, error_code: "NO_WAGE_INCOME" }`. 카드 소득공제는 근로소득자 제도라 계산하지 않는다(사업소득은 종합소득세, 화면 B-2).
 - `usage_eligible`(12-08, 3단계 문턱 게이지용): 공제 대상 사용액 합계(제외·미확정 빼고). 화면이 더하지 않도록 엔진이 준다.
 - `threshold_passed`(12-08 보완): `usage_eligible >= threshold`. 화면은 비교하지 않고 이 값으로 "공제 문턱 넘었어요" 배지를 정한다.
 - `pending_items`(12-08 보완): 판단 보류 거래 목록 `[ { approval_id, card_id, dtime, merchant_name, amount, reason_code } ]`(승인일시 순). `reason_code`: `TAX_PAY_TYPE_UNKNOWN`(신용·체크 불명), `TAX_CLASS_UNDETERMINED`(분류표에서 보류). 건수·금액 합은 `pending`과 같다. 12-16: 항목에 `pay_type`, `assigned`(고객이 고른 값, 없으면 null)를 더함. 고른 항목도 목록에는 남지만 `pending` 합에서는 빠진다.

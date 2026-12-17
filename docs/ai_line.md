@@ -26,6 +26,12 @@
 | `ai/outputs.js`, `ai/ai_report.md`, `ai/llm_labels.json` (새) | AI 결과·근거·언어 모델 라벨 | 엔진이 대체 계산으로 돌아감 |
 | `copy/copy.js` | forecast_method에 `recurring+weekday+payday` 문구 한 줄 | 근거 창에 방식 코드가 그대로 보일 수 있음 |
 | `tests/cases.js` | INT-AI-FORECAST·INT-AI-CATEGORY·INT-AI-SCENES, INT-EXPLAIN-P3 AI 켬 값 | AI 파일 없으면 skip |
+| `rules/cards.js`, `rules/categories.js`, `rules/assumptions.js` | iM 대표님 카드(IM_CEO, 검수 전 draft) 규칙, 업종 RENTAL·키워드, BC 법인 포인트 가치·차이 작음 기준·추천 후보 | 추천 후보에서 대표님 카드만 빠짐 |
+| `engine/engine.js` | 실적에서 혜택 대상 매출 빼기(`excluded_benefits`), 발급 대상(`eligibility`), 근로소득 없음(`NO_WAGE_INCOME`), 1·2위 차이 작을 때 근거(`close_call`, 순위 안 바뀜) | 새 필드가 없는 카드·고객은 결과 같음 |
+| `data/adapter.js`, `tools/generate_data.py`, `data/generated/*`, `data/personas.js` | 새 고객 p4 최대표(개인사업자)·p5 정새내(대학생). 별도 난수라 p1~p3 CSV는 그대로 | 고객 고르기에서 두 명만 빠짐 |
+| `index.html`, `tools/check_dist.js` | 고객 고르기 5명, 근로소득 없음 표시 | — |
+| `tools/population.js`, `docs/population_report.md` (새) | 72명 가상 집단 추천 분포 (화면 안 나옴) | 영향 없음 |
+| `docs/data_composition.md` (새) | 데이터별 출처(마이데이터 API)·공개 통계·사업소득 가정 | — |
 | `docs/` (interfaces 1-8, decisions, qa_prep Q5, 이 문서), `CLAUDE.md` 폴더·명령 | 문서 | — |
 
 ## 숫자 전후 (AI 없음 → AI 켬, 기준일 2026-12-15)
@@ -37,8 +43,14 @@
 | 김실적 A 체크 월말 예상 | 800,626 | 648,998 (구간 T30 그대로) |
 | 박연말 ZENITH 연간 순혜택 / 2위와 차이 | 240,710 / 7,170 | 242,060 / 8,520 |
 | 이소비 트래블 269,150, 박연말 판단 보류 2건·소득공제 | 같음 | 같음 |
+| 이소비 SKYPASS 연간 순혜택 (P2-RANK-30) | 226,060 | 228,580 (AI 라벨로 노브랜드버거 등 분류) |
+| 박연말 신용 1·2위 (ZENITH vs 트래블) | — | 차이 8,520 → `close_call`, 세 기준 모두 트래블 쪽 (순위는 그대로) |
+| 새 고객 최대표 | 없음 | 신용 ZENITH 361,132 vs 대표님 336,696(차이 작음), 체크 Z 체크, 소득공제 근로소득 없음 |
+| 새 고객 정새내 | 없음 | 신용 트래블, 체크 A 체크 vs 똑디 차이 23,240(차이 작음) |
+| 테스트 (PR 24 첫 묶음 → 지금) | 140 | 148 (규칙 CEO1~5, 통합 P4·P5·CLOSE-CALL) |
 
 ## 변경 기록
 
 - 12-16 | PR 24 | AI 결과 파일 (정기결제·요일/월급일·가맹점 분류), 테스트 3건
 - 12-17 | PR 24 | 줄 분리: `line/ai-persona`(시작점 0f0919e = temp3), main 합침(충돌: decisions.md 끝 → 둘 다 남김, INT-EXPLAIN-P3 → AI 없음·켬 값 둘 다), 빌드 `dist/ai/im-card-prototype_ai_1217.html`
+- 12-17 | PR 24 | 자료 묶음 한 번에: 대표님 카드, 새 고객 2명, 차이 작을 때 근거, 데이터 구성표·72명 분포, 웹툰 카드 제외(카드 없음). 빌드 `dist/ai/im-card-prototype_ai_1217.html` 다시 만듦(main `dist/im-card-prototype_1217.html`은 main 그대로)
