@@ -1323,6 +1323,812 @@ window.CARD_RULES = {
         "service_start": { "page": 5, "section": "출시일 (cards_rules_spec ⑪)" }
       },
       "source": { "doc": "docs/source/iM ZENITH 카드.pdf", "approval": "미확인 (15쪽 안내서에서 심의필 번호를 찾지 못함, 형석 확인 필요)", "page": 9, "approval_page": 15 }
+    },
+    {
+      "product_code": "IM_CEO",
+      "name": "iM 대표님 카드",
+      "type": "credit",
+      "brand": [
+        "BC_DOMESTIC",
+        "MASTERCARD"
+      ],
+      "annual_fee": {
+        "BC_DOMESTIC": 30000,
+        "MASTERCARD": 30000
+      },
+      "status": "draft",
+      "service_start": "2026-09-18",
+      "eligibility": {
+        "profile_flag": "business_owner",
+        "note": "발급대상 개인사업자(공용 및 지정)"
+      },
+      "performance": {
+        "basis": "approval_date",
+        "no_approval_basis": "receipt_date",
+        "cancel_basis": "cancel_month",
+        "excluded_categories": [
+          "TAX",
+          "UTILITY",
+          "APT_MGMT",
+          "SOCIAL_INS",
+          "TUITION",
+          "PREPAID",
+          "GIFT_CARD",
+          "FEE",
+          "TRANSIT",
+          "TOLL"
+        ],
+        "excluded_flags": [
+          "INSTALLMENT_FREE"
+        ],
+        "excluded_benefits": [
+          "BIZ_SOCIAL",
+          "BIZ_ENERGY",
+          "BIZ_ONLINE",
+          "BIZ_RENTAL",
+          "BIZ_TELECOM",
+          "BIZ_INSURANCE",
+          "BIZ_GUARANTEE"
+        ],
+        "source": {
+          "page": 5,
+          "section": "서비스 제공기준 및 유의사항 > 전월 이용금액 산정기준·제외 대상",
+          "note": "국내외 일시불+할부, 승인일 기준. [사업경비 5%] 혜택 받은 매출 전체 제외 → 엔진은 5% 대상과 일치하는 결제를 제외(한도 초과로 실제 적립이 0이어도 제외, 보수적 가정)"
+        }
+      },
+      "tiers": [
+        {
+          "id": "T50",
+          "min_prev_month": 500000,
+          "total_cap": null,
+          "source": {
+            "page": 6,
+            "section": "사업경비 5% 월간 적립한도 표 (50만원 이상 100만원 미만 1만 포인트) · 국내 1% '전월 50만원 이상'"
+          }
+        },
+        {
+          "id": "T100",
+          "min_prev_month": 1000000,
+          "total_cap": null,
+          "source": {
+            "page": 6,
+            "section": "월간 적립한도 표 (100만원 이상 150만원 미만 2만 포인트)"
+          }
+        },
+        {
+          "id": "T150",
+          "min_prev_month": 1500000,
+          "total_cap": null,
+          "source": {
+            "page": 6,
+            "section": "월간 적립한도 표 (150만원 이상 3만 포인트)"
+          }
+        }
+      ],
+      "cap_groups": [
+        {
+          "id": "BIZ",
+          "cap": {
+            "T50": 10000,
+            "T100": 20000,
+            "T150": 30000
+          },
+          "source": {
+            "page": 6,
+            "section": "'사업경비 이용금액 5% 포인트 적립' 월간 적립한도"
+          }
+        }
+      ],
+      "card_count_limit": null,
+      "benefits": [
+        {
+          "id": "BIZ_SOCIAL",
+          "category": "SOCIAL_INS",
+          "merchants": [
+            "국민연금",
+            "고용보험",
+            "산재보험",
+            "건강보험"
+          ],
+          "benefit_type": "point",
+          "point_value_key": "bc_corp_point_value_krw",
+          "rate": 0.05,
+          "min_txn": 0,
+          "cap_group": "BIZ",
+          "source": {
+            "page": 6,
+            "section": "사업경비 이용금액 5% 포인트 적립 > 대상 사업경비: 4대보험"
+          }
+        },
+        {
+          "id": "BIZ_ENERGY",
+          "category": "UTILITY",
+          "merchants": [
+            "한국전력",
+            "도시가스"
+          ],
+          "benefit_type": "point",
+          "point_value_key": "bc_corp_point_value_krw",
+          "rate": 0.05,
+          "min_txn": 0,
+          "cap_group": "BIZ",
+          "note": "주택용(아파트·빌라 등 일반 가정) 요금은 제외 → 사업장 요금 여부는 판단하지 않고 사업장 요금으로 가정 (unmodeled)",
+          "source": {
+            "page": 6,
+            "section": "사업경비 이용금액 5% 포인트 적립 > 대상 사업경비: 전기/도시가스 (한국전력, 지역 도시가스사업자)"
+          }
+        },
+        {
+          "id": "BIZ_ONLINE",
+          "category": "ONLINE_SHOPPING",
+          "merchants": [
+            "네이버플러스",
+            "쿠팡",
+            "11번가",
+            "G마켓",
+            "옥션"
+          ],
+          "benefit_type": "point",
+          "point_value_key": "bc_corp_point_value_krw",
+          "rate": 0.05,
+          "min_txn": 0,
+          "cap_group": "BIZ",
+          "channel": "online_official",
+          "merchant_excludes": [
+            "쿠팡이츠",
+            "쿠팡플레이"
+          ],
+          "note": "공식 사이트·앱 결제만, 간편결제·PG 가맹점명이면 대상 아님",
+          "source": {
+            "page": 6,
+            "section": "사업경비 이용금액 5% 포인트 적립 > 대상 사업경비: 온라인쇼핑"
+          }
+        },
+        {
+          "id": "BIZ_RENTAL",
+          "category": "RENTAL",
+          "merchants": [
+            "코웨이",
+            "청호나이스",
+            "SK매직",
+            "쿠쿠홈시스",
+            "세스코"
+          ],
+          "benefit_type": "point",
+          "point_value_key": "bc_corp_point_value_krw",
+          "rate": 0.05,
+          "min_txn": 0,
+          "cap_group": "BIZ",
+          "source": {
+            "page": 6,
+            "section": "사업경비 이용금액 5% 포인트 적립 > 대상 사업경비: 렌탈/방역 (일반제품 구매·서비스 구매 제외)"
+          }
+        },
+        {
+          "id": "BIZ_TELECOM",
+          "category": "TELECOM",
+          "merchants": [
+            "SKT",
+            "LG U+",
+            "KT"
+          ],
+          "benefit_type": "point",
+          "point_value_key": "bc_corp_point_value_krw",
+          "rate": 0.05,
+          "min_txn": 0,
+          "cap_group": "BIZ",
+          "requires_autopay": true,
+          "source": {
+            "page": 6,
+            "section": "사업경비 이용금액 5% 포인트 적립 > 대상 사업경비: 통신요금 (자동납부 건만)"
+          }
+        },
+        {
+          "id": "BIZ_INSURANCE",
+          "category": "INSURANCE",
+          "merchants": [
+            "삼성화재",
+            "DB손해보험",
+            "메리츠화재",
+            "현대해상",
+            "KB손해보험"
+          ],
+          "benefit_type": "point",
+          "point_value_key": "bc_corp_point_value_krw",
+          "rate": 0.05,
+          "min_txn": 0,
+          "cap_group": "BIZ",
+          "source": {
+            "page": 6,
+            "section": "사업경비 이용금액 5% 포인트 적립 > 대상 사업경비: 손해보험"
+          }
+        },
+        {
+          "id": "BIZ_GUARANTEE",
+          "category": "INSURANCE",
+          "merchants": [
+            "신용보증재단",
+            "신용보증기금",
+            "기술보증기금"
+          ],
+          "benefit_type": "point",
+          "point_value_key": "bc_corp_point_value_krw",
+          "rate": 0.05,
+          "min_txn": 0,
+          "cap_group": "BIZ",
+          "source": {
+            "page": 6,
+            "section": "사업경비 이용금액 5% 포인트 적립 > 대상 사업경비: 보증보험"
+          }
+        },
+        {
+          "id": "BASE_1",
+          "benefit_type": "point",
+          "point_value_key": "bc_corp_point_value_krw",
+          "rate": 0.01,
+          "min_txn": 10000,
+          "merchant_excludes": [
+            "상하수도",
+            "수도요금"
+          ],
+          "source": {
+            "page": 6,
+            "section": "국내 및 해외 이용금액 포인트 적립 > 국내 가맹점 1.0% (전월 50만원 이상, 국내 건당 1만원 이상, 적립한도 없음)"
+          },
+          "note": "사업경비 5% 대상 결제는 1% 대상에서 제외(엔진 matchBenefits: 같은 종류면 지정 혜택만). 해외 2%는 국내 데이터만 써서 계산 안 함"
+        }
+      ],
+      "discount_excluded": [
+        "TAX",
+        "APT_MGMT",
+        "TUITION",
+        "GIFT_CARD",
+        "PREPAID",
+        "FEE",
+        "TRANSIT",
+        "TOLL",
+        "INSTALLMENT_FREE",
+        "CANCELLED"
+      ],
+      "annual_benefits": [],
+      "uses_assumptions": [
+        "bc_corp_point_value_krw",
+        "autopay_inference",
+        "channel_unknown_policy",
+        "installment_default",
+        "rounding"
+      ],
+      "unmodeled": [
+        "해외 이용 2% 적립(국내 데이터만 사용)",
+        "국세 2~3개월 무이자 할부",
+        "부가세환급지원서비스(택스다이어트, 금액 아님)",
+        "신규 발급 특례(첫 달·다음 달 전월 실적 무관)",
+        "전기·도시가스 주택용 여부(사업장 요금으로 가정)",
+        "간편결제로 결제한 실제 구매처"
+      ],
+      "sources": {
+        "annual_fee": {
+          "page": 6,
+          "section": "연회비 > 국내전용(BC)·해외겸용(Mastercard) 총연회비 30,000원 (기본 0원 + 제휴 30,000원)"
+        },
+        "discount_excluded": {
+          "page": 5,
+          "section": "포인트 적립 제외 대상 (국세·지방세·전기/가스 외 공과금·아파트관리비·등록금·기프트/선불카드·상품권·후불교통·후불하이패스·제수수료·이자·무이자할부·매출취소)"
+        },
+        "service_start": {
+          "page": 5,
+          "section": "유의사항 > 카드 신규 출시(2026년 9월 18일)"
+        }
+      },
+      "source": {
+        "doc": "docs/source/iM 대표님 카드.pdf",
+        "approval": "준법감시인 심의필 제26-2276호(2026.10.17~2028.10.16), 여신금융협회 심의필 제2026-C1a-13927호(2026.09.10)",
+        "page": 6,
+        "approval_page": 5
+      }
+    },
+    {
+      "product_code": "IM_GREEN_ANYWHERE",
+      "name": "iM 어디로든 그린카드",
+      "type": "credit",
+      "brand": [
+        "BC_DOMESTIC",
+        "MASTERCARD"
+      ],
+      "annual_fee": {
+        "BC_DOMESTIC": 15000,
+        "MASTERCARD": 15000
+      },
+      "status": "draft",
+      "service_start": "2023-11-07",
+      "performance": {
+        "basis": "approval_date",
+        "no_approval_basis": "receipt_date",
+        "cancel_basis": "cancel_month",
+        "excluded_categories": [
+          "FEE",
+          "TAX",
+          "UTILITY",
+          "APT_MGMT",
+          "SOCIAL_INS",
+          "TUITION",
+          "PREPAID",
+          "GIFT_CARD"
+        ],
+        "excluded_flags": [
+          "INSTALLMENT_FREE"
+        ],
+        "source": {
+          "page": 6,
+          "section": "전월 이용금액 기준 > 산정기준·합산 제외 대상",
+          "note": "국내외 일시불+할부, 승인일 기준(무승인 가맹점·대중교통은 매출전표 접수일). 현금서비스·카드론·연회비·제수수료·이자, 제세공과금(세금·상하수도·전기·도시가스·범칙금·벌과금·과태료), 아파트 관리비, 국민연금·건강보험·고용보험·산재보험, 사립유치원 자동납부, 초중고 납입금·대학 등록금, 기프트·선불카드 구매·충전, 상품권, 무이자 할부, 매출 취소 제외. 대중교통은 제외 대상이 아님"
+        }
+      },
+      "tiers": [
+        {
+          "id": "T30",
+          "min_prev_month": 300000,
+          "total_cap": 30000,
+          "source": {
+            "page": 6,
+            "section": "통합 적립한도 (30만원 이상~60만원 미만 3만 포인트)"
+          }
+        },
+        {
+          "id": "T60",
+          "min_prev_month": 600000,
+          "total_cap": 40000,
+          "source": {
+            "page": 6,
+            "section": "통합 적립한도 (60만원 이상 4만 포인트)"
+          }
+        }
+      ],
+      "cap_groups": [],
+      "card_count_limit": null,
+      "benefits": [
+        {
+          "id": "EV",
+          "category": "EV_CHARGING",
+          "merchants": [],
+          "benefit_type": "point",
+          "rate_by_tier": {
+            "T30": 0.2,
+            "T60": 0.4
+          },
+          "point_value_key": "eco_point_value_krw",
+          "min_txn": 0,
+          "channel": "any",
+          "cap": {
+            "T30": 20000,
+            "T60": 20000
+          },
+          "source": {
+            "page": 6,
+            "section": "전기차/수소차 충전 20%·40%, 월 2만 포인트 (그린카드 홈페이지 대상 충전소, 관리비 합산 충전요금 제외)"
+          }
+        },
+        {
+          "id": "MOBILITY",
+          "category": "SHARED_MOBILITY",
+          "merchants": [
+            "쏘카",
+            "투루카",
+            "카카오T바이크",
+            "따릉이",
+            "누비자",
+            "어울링"
+          ],
+          "benefit_type": "point",
+          "rate": 0.1,
+          "point_value_key": "eco_point_value_krw",
+          "min_txn": 0,
+          "channel": "any",
+          "cap": {
+            "T30": 5000,
+            "T60": 5000
+          },
+          "source": {
+            "page": 6,
+            "section": "공유 모빌리티 10%, 월 5천 포인트 (공식 앱·홈페이지·대상 가맹점 현장 결제만)"
+          }
+        },
+        {
+          "id": "TRANSIT",
+          "category": "TRANSIT",
+          "merchants": [
+            "후불교통(버스)",
+            "후불교통(지하철)"
+          ],
+          "benefit_type": "point",
+          "rate": 0.1,
+          "point_value_key": "eco_point_value_krw",
+          "min_txn": 0,
+          "channel": "any",
+          "cap": {
+            "T30": 5000,
+            "T60": 5000
+          },
+          "source": {
+            "page": 6,
+            "section": "버스/지하철 10%, 월 5천 포인트 (전국 후불교통, 공항리무진·고속·시외버스·통행료 제외)"
+          }
+        },
+        {
+          "id": "EXPRESS_BUS",
+          "category": "INTERCITY",
+          "merchants": [
+            "고속버스"
+          ],
+          "benefit_type": "point",
+          "rate": 0.1,
+          "point_value_key": "eco_point_value_krw",
+          "min_txn": 0,
+          "channel": "any",
+          "cap": {
+            "T30": 5000,
+            "T60": 5000
+          },
+          "source": {
+            "page": 6,
+            "section": "고속버스 10%, 월 5천 포인트 (터미널 매표소·공식 온라인·공식 앱)"
+          }
+        },
+        {
+          "id": "COFFEE",
+          "category": "CAFE",
+          "merchants": [
+            "스타벅스",
+            "폴바셋",
+            "이디야"
+          ],
+          "merchant_excludes": [
+            "백화점",
+            "할인점",
+            "쇼핑몰",
+            "아울렛",
+            "이마트점",
+            "홈플러스점",
+            "롯데마트점"
+          ],
+          "benefit_type": "point",
+          "rate": 0.1,
+          "point_value_key": "eco_point_value_krw",
+          "min_txn": 0,
+          "channel": "any",
+          "cap": {
+            "T30": 5000,
+            "T60": 5000
+          },
+          "source": {
+            "page": 6,
+            "section": "커피 전문점 10%, 월 5천 포인트 (스타벅스·폴바셋·이디야 공식 앱 결제, 임대매장·상품권·충전 제외)"
+          },
+          "note": "설명서는 '공식 앱 결제 건'만 적립. 승인내역으로는 앱 결제인지 알 수 없어 매장 결제도 대상으로 봄(가정, docs/decisions.md 12/17)"
+        },
+        {
+          "id": "BASE",
+          "benefit_type": "point",
+          "rate": 0.002,
+          "point_value_key": "eco_point_value_krw",
+          "min_txn": 0,
+          "channel": "any",
+          "cap": {
+            "T30": 30000,
+            "T60": 40000
+          },
+          "source": {
+            "page": 6,
+            "section": "국내 가맹점 0.2%, 월 3만/4만 포인트 (위 다섯 영역과 실적 제외 대상은 0.2% 적립 제외)"
+          },
+          "note": "다섯 영역 결제는 엔진 matchBenefits가 지정 혜택만 남겨 0.2%에서 빠짐. 실적 제외 대상은 discount_excluded로 뺌"
+        }
+      ],
+      "discount_excluded": [
+        "FEE",
+        "TAX",
+        "UTILITY",
+        "APT_MGMT",
+        "SOCIAL_INS",
+        "TUITION",
+        "PREPAID",
+        "GIFT_CARD",
+        "INSTALLMENT_FREE",
+        "CANCELLED"
+      ],
+      "annual_benefits": [],
+      "uses_assumptions": [
+        "eco_point_value_krw",
+        "installment_default",
+        "rounding"
+      ],
+      "unmodeled": [
+        "신규 발급 특례(수령월 포함 다음 달까지 30만원 미만도 30만원 구간)",
+        "해외 이용분 실적(국내 데이터만 사용)",
+        "그린서비스(공공시설 할인·그린카드 제휴 가맹점 추가 적립)",
+        "공식 앱 결제 여부(커피·공유 모빌리티)"
+      ],
+      "sources": {
+        "annual_fee": {
+          "page": 6,
+          "section": "카드 발급 및 연회비 안내 > 본인 15,000원(기본 0 + 제휴 15,000), 국내전용·국내외겸용 같음, 가족카드 불가, 후불교통 기본 탑재, 만 19세 이상"
+        },
+        "service_start": {
+          "page": 5,
+          "section": "유의사항 > 카드 신규 출시(2023.11.07)"
+        }
+      },
+      "source": {
+        "doc": "docs/source/iM 어디로든 그린카드.pdf",
+        "approval": "준법감시인 심의필 제23-1292호(2023.10.16), 여신금융협회 심의필 제2023-C1a-11930호(2023.11.01). 자료실 게시본 2026-10-23",
+        "page": 6,
+        "approval_page": 5
+      }
+    },
+    {
+      "product_code": "IM_HYUNDAI_DEPT_CHECK",
+      "name": "iM NEW 현대백화점 체크카드",
+      "type": "check",
+      "brand": [
+        "BC_GLOBAL"
+      ],
+      "annual_fee": {
+        "BC_GLOBAL": 0
+      },
+      "status": "draft",
+      "service_start": "2017-09-01",
+      "performance": {
+        "basis": "approval_date",
+        "no_approval_basis": "receipt_date",
+        "cancel_basis": "cancel_month",
+        "excluded_categories": [
+          "TRANSIT",
+          "TAX",
+          "UTILITY",
+          "TUITION"
+        ],
+        "excluded_flags": [],
+        "excluded_benefits": [
+          "FUEL"
+        ],
+        "source": {
+          "page": 6,
+          "section": "서비스 제공 조건 · 월간 통합 할인한도 ※",
+          "note": "전월 1일~말일 국내가맹점 이용실적(승인 기준). 해외 이용금액, 현대오일뱅크 이용액, 후불교통, 제세공과금, 대학등록금 제외. 발급 다음다음 달까지 20만 원 실적 인정(신규 특례, 계산 안 함)"
+        }
+      },
+      "tiers": [
+        {
+          "id": "T0",
+          "min_prev_month": 0,
+          "total_cap": null,
+          "source": {
+            "page": 6,
+            "section": "주요 서비스: 현대백화점 5%·진에어 5%는 전월실적과 관계없이 제공"
+          }
+        },
+        {
+          "id": "T20",
+          "min_prev_month": 200000,
+          "total_cap": null,
+          "source": {
+            "page": 6,
+            "section": "월간 통합 할인한도 20만원 이상 50만원 미만 1만원"
+          }
+        },
+        {
+          "id": "T50",
+          "min_prev_month": 500000,
+          "total_cap": null,
+          "source": {
+            "page": 6,
+            "section": "월간 통합 할인한도 50만원 이상 100만원 미만 3만원"
+          }
+        },
+        {
+          "id": "T100",
+          "min_prev_month": 1000000,
+          "total_cap": null,
+          "source": {
+            "page": 6,
+            "section": "월간 통합 할인한도 100만원 이상 제한 없음"
+          }
+        }
+      ],
+      "cap_groups": [
+        {
+          "id": "INTEG",
+          "cap": {
+            "T0": 0,
+            "T20": 10000,
+            "T50": 30000,
+            "T100": null
+          },
+          "source": {
+            "page": 6,
+            "section": "월간 통합 할인한도 (적용 대상: 현대아울렛 할인 및 부가 서비스 전체)"
+          }
+        }
+      ],
+      "card_count_limit": null,
+      "benefits": [
+        {
+          "id": "DEPT",
+          "category": "DEPARTMENT",
+          "merchants": [
+            "현대백화점"
+          ],
+          "benefit_type": "discount",
+          "rate": 0.05,
+          "min_txn": 0,
+          "channel": "offline",
+          "count_limit": {
+            "per": "month",
+            "scope": "benefit",
+            "max": 3
+          },
+          "source": {
+            "page": 6,
+            "section": "현대백화점 5% 현장할인 (월 3회, 이용금액·전월실적 조건 없음, 명품·식당가·식품매장 등 일부 매장 제외)"
+          },
+          "note": "명품·식당가·식품매장 여부는 승인내역으로 알 수 없어 할인 대상으로 봄(가정)"
+        },
+        {
+          "id": "OUTLET",
+          "category": "DEPARTMENT",
+          "merchants": [
+            "현대프리미엄아울렛",
+            "현대시티아울렛",
+            "현대아울렛"
+          ],
+          "benefit_type": "cashback",
+          "rate_by_tier": {
+            "T0": 0,
+            "T20": 0.05,
+            "T50": 0.05,
+            "T100": 0.05
+          },
+          "min_txn": 0,
+          "channel": "any",
+          "count_limit": {
+            "per": "month",
+            "scope": "benefit",
+            "max": 3
+          },
+          "cap": {
+            "T0": 0,
+            "T20": 5000,
+            "T50": 10000,
+            "T100": 10000
+          },
+          "cap_group": "INTEG",
+          "source": {
+            "page": 6,
+            "section": "현대아울렛 5% 캐시백 (월 3회, 전월 20만~50만 미만 5,000원 / 50만 이상 10,000원)"
+          }
+        },
+        {
+          "id": "JINAIR",
+          "category": "AIRLINE",
+          "merchants": [
+            "진에어"
+          ],
+          "benefit_type": "cashback",
+          "rate": 0.05,
+          "min_txn": 0,
+          "channel": "online_official",
+          "source": {
+            "page": 6,
+            "section": "진에어 항공권 5% 캐시백 (홈페이지·모바일 결제, 한도·횟수·전월실적 조건 없음, 특별 할인 행사기간 제외)"
+          }
+        },
+        {
+          "id": "FUEL",
+          "category": "FUEL",
+          "merchants": [
+            "현대오일뱅크"
+          ],
+          "benefit_type": "per_liter",
+          "per_liter": 40,
+          "max_txn_base": 100000,
+          "min_txn": 50000,
+          "channel": "any",
+          "count_limit": {
+            "per": "month",
+            "scope": "benefit",
+            "max": 4
+          },
+          "cap": {
+            "T0": 0,
+            "T20": null,
+            "T50": null,
+            "T100": null
+          },
+          "cap_group": "INTEG",
+          "source": {
+            "page": 6,
+            "section": "현대오일뱅크 리터당 40원 캐시백 (건당 5만원 이상, 1일 1회·월 4회, 건당 10만원까지, 전월 20만원 이상)"
+          },
+          "note": "1일 1회는 데이터상 하루 1건이라 따로 두지 않음. 전월 20만 미만(T0)은 rate가 없어 cap 0으로 막음"
+        },
+        {
+          "id": "COFFEE",
+          "category": "CAFE",
+          "merchants": [
+            "스타벅스",
+            "커피빈",
+            "엔제리너스"
+          ],
+          "merchant_excludes": [
+            "이마트",
+            "홈플러스",
+            "롯데마트",
+            "백화점",
+            "역사",
+            "쇼핑몰",
+            "아울렛"
+          ],
+          "benefit_type": "cashback",
+          "rate_by_tier": {
+            "T0": 0,
+            "T20": 0.1,
+            "T50": 0.1,
+            "T100": 0.1
+          },
+          "min_txn": 0,
+          "channel": "any",
+          "count_limit": {
+            "per": "month",
+            "scope": "benefit",
+            "max": 2
+          },
+          "cap": {
+            "T0": 0,
+            "T20": 3000,
+            "T50": 3000,
+            "T100": 3000
+          },
+          "cap_group": "INTEG",
+          "source": {
+            "page": 6,
+            "section": "스타벅스·커피빈·엔제리너스 10% 캐시백 (1일 1회, 월 2회, 월 3천원까지, 대형마트·백화점·역사·쇼핑몰 입점 제외, 상품권 제외, 전월 20만원 이상)"
+          }
+        }
+      ],
+      "discount_excluded": [
+        "GIFT_CARD",
+        "PREPAID",
+        "CANCELLED"
+      ],
+      "annual_benefits": [],
+      "uses_assumptions": [
+        "fuel_price_krw_per_liter",
+        "rounding"
+      ],
+      "unmodeled": [
+        "CGV 3천~6천원 캐시백(연 6회, 연 단위 횟수 제한 미지원)",
+        "교보문고·토익 2천원 캐시백(연 4회)",
+        "외식 5만원 이상 1만원 할인(월 1회·연 4회, 업종 표기 판독 불가)",
+        "연간 보너스 캐시백(연 국내외 1천만원 이상 3만원)",
+        "신규 발급 실적 특례",
+        "판매 여부(2026-12 iM 자료실 목록에 없음, 심의 기간 2026-10-16 종료)"
+      ],
+      "sources": {
+        "annual_fee": {
+          "page": 5,
+          "section": "연회비 없음(체크카드), BC 글로벌 체크"
+        },
+        "service_start": {
+          "page": 5,
+          "section": "기타 안내 사항 > 신규 출시(2017.09)"
+        }
+      },
+      "source": {
+        "doc": "docs/source/iM NEW 현대백화점 체크카드.pdf",
+        "approval": "준법감시인 심의필 제24-1779호(2024.10.17~2026.10.16), 리플렛 2025-05-09. 형석 12-17 제공, 판매 확인 필요",
+        "page": 6,
+        "approval_page": 1
+      }
     }
   ]
 };

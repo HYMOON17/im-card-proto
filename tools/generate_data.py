@@ -311,6 +311,13 @@ PROFILES = [
     {"persona_id": "p2", "name": "이소비", "age": 28, "job": "사회초년생", "annual_income": 36000000, "children": 0},
     {"persona_id": "p3", "name": "박연말", "age": 35, "job": "직장인", "annual_income": 48000000, "children": 0},
     {"persona_id": "p9", "name": "미동의 테스트", "age": 30, "job": "직장인", "annual_income": 40000000, "children": 0},
+    # 12-17 AI·고객층 줄 (docs/ai_line.md): 고객층이 다른 두 명. 기존 세 고객 데이터는 바꾸지 않는다(별도 난수, 카드 id C94x·C95x)
+    {"persona_id": "p4", "name": "최대표", "age": 41, "job": "개인사업자", "annual_income": 0, "children": 1, "business_owner": "Y"},
+    {"persona_id": "p5", "name": "정새내", "age": 23, "job": "대학생", "annual_income": 6000000, "children": 0},
+    # 12-17 밤: 어디로든 그린카드 고객. 정새내 = 차 없이 따릉이·쏘카·버스로 다니는 대학생(위), 한충전 = 전기차 출퇴근 직장인
+    {"persona_id": "p6", "name": "한충전", "age": 34, "job": "직장인", "annual_income": 52000000, "children": 0},
+    # 12-17 밤: iM NEW 현대백화점 체크카드 고객. 체크카드만 쓰는 백화점·아울렛 단골
+    {"persona_id": "p7", "name": "오쇼핑", "age": 32, "job": "직장인", "annual_income": 46000000, "children": 0},
 ]
 
 CARDS = {
@@ -335,6 +342,21 @@ CARDS = {
     "C901": {"card_id": "C901", "persona_id": "p9", "org_code": "ORG_OTHER_C", "card_name": "타사 신용카드 C",
              "type": "credit", "product_code": "", "brand": "MASTERCARD", "annual_fee": 10000,
              "issue_date": dt.date(2024, 1, 8), "trans": False, "consent": False},
+    "C941": {"card_id": "C941", "persona_id": "p4", "org_code": "ORG_OTHER_A", "card_name": "타사 신용카드 A",
+             "type": "credit", "product_code": "", "brand": "VISA", "annual_fee": 20000,
+             "issue_date": dt.date(2021, 4, 12), "trans": False, "consent": True, "new_line": True},
+    "C942": {"card_id": "C942", "persona_id": "p4", "org_code": "ORG_OTHER_B", "card_name": "타사 체크카드 B",
+             "type": "check", "product_code": "", "brand": "MASTERCARD", "annual_fee": 0,
+             "issue_date": dt.date(2019, 2, 3), "trans": True, "consent": True, "new_line": True},
+    "C951": {"card_id": "C951", "persona_id": "p5", "org_code": "ORG_OTHER_B", "card_name": "타사 체크카드 B",
+             "type": "check", "product_code": "", "brand": "MASTERCARD", "annual_fee": 0,
+             "issue_date": dt.date(2024, 3, 2), "trans": True, "consent": True, "new_line": True},
+    "C961": {"card_id": "C961", "persona_id": "p6", "org_code": "ORG_OTHER_A", "card_name": "타사 신용카드 A",
+             "type": "credit", "product_code": "", "brand": "VISA", "annual_fee": 15000,
+             "issue_date": dt.date(2022, 8, 17), "trans": True, "consent": True, "new_line": True},
+    "C971": {"card_id": "C971", "persona_id": "p7", "org_code": "ORG_OTHER_B", "card_name": "타사 체크카드 B",
+             "type": "check", "product_code": "", "brand": "MASTERCARD", "annual_fee": 0,
+             "issue_date": dt.date(2021, 11, 9), "trans": True, "consent": True, "new_line": True},
 }
 
 PERIODS = {  # 관측 기간 (이 밖의 관측 거래 금지)
@@ -342,6 +364,10 @@ PERIODS = {  # 관측 기간 (이 밖의 관측 거래 금지)
     "p2": (dt.datetime(2026, 5, 1), dt.datetime(2026, 11, 30, 23, 59, 59)),
     "p3": (dt.datetime(2026, 1, 1), ASOF),
     "p9": (dt.datetime(2026, 11, 1), dt.datetime(2026, 11, 30, 23, 59, 59)),
+    "p4": (dt.datetime(2026, 5, 1), ASOF),
+    "p5": (dt.datetime(2026, 5, 1), ASOF),
+    "p6": (dt.datetime(2026, 5, 1), ASOF),
+    "p7": (dt.datetime(2026, 5, 1), ASOF),
 }
 
 SCENARIOS = []  # 박연말 12/16~31 가정 소비
@@ -649,6 +675,281 @@ def gen_p9():
 
 
 # =============================================================================
+# 생성: 12-17 새 고객 (AI·고객층 줄). 별도 난수 NEW_RNG를 쓴다 → 기존 세 고객 CSV는 그대로
+#   p4 최대표: 대구 카페 운영 개인사업자. 사업경비(4대보험·전기·가스·온라인 소모품·렌탈·통신·화재보험·보증료) + 식자재·주유·생활
+#   p5 정새내: 대학생(아르바이트). 편의점·저가 커피·배달·온라인 의류·OTT·대중교통 중심, 월 40만 원대
+# 금액은 공개 통계(docs/data_composition.md)와 업종 상식에서 고른 값이며, 카드 규칙을 보고 맞추지 않았다.
+# =============================================================================
+
+NEW_RNG = random.Random(SEED + 417)
+NEW_SEQ = {}
+
+CEO = {
+    "months": ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"],
+    "social": [("국민연금공단", 382000, 10), ("국민건강보험공단", 291000, 10), ("근로복지공단 고용·산재보험", 61000, 10)],
+    "power": (170000, 260000, 18),          # 한국전력공사 (상가 전기, 여름 높음)
+    "gas": (45000, 160000, 20),             # 대성에너지 도시가스 (겨울 높음)
+    "online_month": (280000, 480000),       # 원두·컵·소모품 (쿠팡·네이버플러스 스토어·11번가)
+    "rental": [("코웨이 정수기 렌탈", 39900, 25), ("세스코 방역", 66000, 27)],
+    "telecom": ("KT 통신요금", 77000, 22),   # 인터넷+전화, 자동납부
+    "fire_ins": ("삼성화재 화재보험", 45000, 15),
+    "guarantee": ("2026-09-08 10:30", "대구신용보증재단 보증료", 320000),
+    "mart_month": (700000, 950000),         # 식자재 (트레이더스·이마트)
+    "fuel_month": (110000, 170000),         # 배달용 차량 주유
+    "life_month": (180000, 260000),         # 본인 식사·카페·편의점
+}
+
+STUDENT = {
+    "months": CEO["months"],
+    "month_total": (240000, 300000),        # 교통·공유 모빌리티·커피 밖의 생활 소비
+    "weights": {"CVS": 18, "DELIVERY": 18, "RESTAURANT": 22, "ONLINE": 20, "BEAUTY": 10, "MOVIE": 6, "ETC": 6},
+    # 12-17 밤: 차 없이 다니는 대학생 (어디로든 그린카드 고객)
+    "bike": [("따릉이", 1000, 2000, (8, 14)), ("카카오T바이크", 1800, 4800, (5, 9))],   # (이름, 최소, 최대, 월 횟수)
+    "carshare": [("쏘카", 22000, 68000), ("투루카", 18000, 45000)],                    # 월 1~2회 (MT·장보기)
+    "express_bus": [("서울경부 고속버스터미널", 23900), ("동대구 고속버스터미널", 23900)],  # 본가 왕복, 월 1회
+    "coffee": [("스타벅스", 4500, 7800, 3), ("이디야커피", 3200, 5500, 2)],            # 공식 앱 결제 가정, 가중치
+    "coffee_month": (32000, 46000),
+    "subs": [("유튜브 프리미엄", 14900, 6), ("티빙", 9500, 19)],
+    "telecom": ("KT 통신요금", 33000, 24),   # 알뜰 요금제, 자동납부
+}
+
+
+def _with_new_rng(fn):
+    """새 고객 생성 동안만 전역 rng를 NEW_RNG로 바꾼다 (도구 함수가 전역 rng를 쓰므로)."""
+    global rng
+    saved = rng
+    rng = NEW_RNG
+    try:
+        fn()
+    finally:
+        rng = saved
+
+
+def _month_range(month, pid):
+    days = month_days(month)
+    end = PERIODS[pid][1].date()
+    return [d for d in days if d <= end]
+
+
+def gen_ceo():
+    pid, c, b = "p4", CARDS["C941"], CARDS["C942"]
+    for month in CEO["months"]:
+        days = _month_range(month, pid)
+        if not days:
+            continue
+        y, m = map(int, month.split("-"))
+        last = days[-1].day
+        def on(day):
+            return day <= last
+        for name, amt, day in CEO["social"]:
+            if on(day):
+                add(pid, c, dt.datetime(y, m, day, 9, 0, 0), name, amt, "SOCIAL_INS", tags={"biz"})
+        lo, hi, day = CEO["power"]
+        if on(day):
+            summer = m in (7, 8)
+            add(pid, c, dt.datetime(y, m, day, 6, 0, 0), "한국전력공사 전기요금", round_amt(rng.uniform(hi * 0.85, hi) if summer else rng.uniform(lo, lo * 1.2), 10), "UTILITY", status="no_approval", tags={"biz", "autopay"})
+        lo, hi, day = CEO["gas"]
+        if on(day):
+            winter = m in (11, 12)
+            add(pid, c, dt.datetime(y, m, day, 6, 0, 0), "대성에너지 도시가스", round_amt(rng.uniform(hi * 0.7, hi) if winter else rng.uniform(lo, lo * 1.3), 10), "UTILITY", status="no_approval", tags={"biz", "autopay"})
+        for name, amt, day in CEO["rental"]:
+            if on(day):
+                add(pid, c, dt.datetime(y, m, day, 7, 0, 0), name, amt, "RENTAL", tags={"biz"})
+        name, amt, day = CEO["telecom"]
+        if on(day):
+            add(pid, c, dt.datetime(y, m, day, 6, 5, 0), name, amt, "TELECOM", status="no_approval", tags={"biz", "autopay"})
+        name, amt, day = CEO["fire_ins"]
+        if on(day):
+            add(pid, c, dt.datetime(y, m, day, 8, 0, 0), name, amt, "INSURANCE", tags={"biz"})
+        scale = len(days) / len(month_days(month))
+        online = round_amt(rng.uniform(*CEO["online_month"]) * scale, 1000)
+        shops = [("쿠팡", 50), ("네이버플러스 스토어", 35), ("11번가", 15)]
+        for when, _n, a in fill_budget(online, "ONLINE", days):
+            shop = rng.choices([x[0] for x in shops], weights=[x[1] for x in shops])[0]
+            add(pid, c, when, shop, a, "ONLINE", tags={"biz"})
+        for when, n, a in fill_budget(round_amt(rng.uniform(*CEO["mart_month"]) * scale, 1000), "MART", days, exclude=("이마트 에브리데이",)):
+            add(pid, c, when, n.replace("이마트 ", "이마트 트레이더스 ") if rng.random() < 0.5 else n, a, "MART")
+        fuel = round_amt(rng.uniform(*CEO["fuel_month"]) * scale, 1000)
+        for part in split_exact(fuel, [1, 1, 1], unit=1000):
+            if part > 0:
+                d = rng.choice(days)
+                add(pid, c, dt.datetime(d.year, d.month, d.day, rng.randint(8, 20), rng.randint(0, 59), 0), rng.choice(["SK에너지 범어주유소", "GS칼텍스 수성주유소"]), part, "FUEL")
+        life = round_amt(rng.uniform(*CEO["life_month"]) * scale, 1000)
+        for intent, part in zip(["RESTAURANT", "CAFE", "CVS"], split_exact(life, [6, 2, 2], unit=100)):
+            for when, n, a in fill_budget(part, intent, days, exclude=("노브랜드버거", "카페 온더코너")):
+                add(pid, b, when, n, a, intent)
+    when, name, amt = CEO["guarantee"]
+    add(pid, c, date_of(when), name, amt, "INSURANCE", tags={"biz", "oneoff"})
+
+
+def gen_student():
+    pid, b = "p5", CARDS["C951"]
+    for when, merchant, amt, _use in transit_rows(use_days_for(dt.date(2026, 5, 1), dt.date(2026, 12, 14), weekday_p=0.7, weekend_p=0.3), rides=(2, 2, 2, 3)):
+        add(pid, b, when, merchant, amt, "TRANSIT", status="no_approval")
+    for month in STUDENT["months"]:
+        days = _month_range(month, pid)
+        if not days:
+            continue
+        y, m = map(int, month.split("-"))
+        last = days[-1].day
+        for name, amt, day in STUDENT["subs"]:
+            if day <= last:
+                add(pid, b, dt.datetime(y, m, day, 3, 0, 0), name, amt, "OTT", tags={"subscription"})
+        name, amt, day = STUDENT["telecom"]
+        if day <= last:
+            add(pid, b, dt.datetime(y, m, day, 6, 5, 0), name, amt, "TELECOM", status="no_approval", tags={"autopay"})
+        scale = len(days) / len(month_days(month))
+        gen_student_mobility(month, pid, b, days, scale)
+        total = round_amt(rng.uniform(*STUDENT["month_total"]) * scale, 1000)
+        ws = STUDENT["weights"]
+        for intent, part in zip(ws.keys(), split_exact(total, list(ws.values()), unit=100)):
+            excl = ("블루보틀", "폴바셋", "커피빈") if intent == "CAFE" else ("스시마루 일식",) if intent == "RESTAURANT" else ()
+            for when, n, a in fill_budget(part, intent, days, exclude=excl):
+                add(pid, b, when, n, a, intent)
+
+
+EV = {
+    "months": CEO["months"],
+    "charge": [("환경부 전기차충전소", 6), ("SK일렉링크 전기차충전", 3), ("차지비 전기차충전", 2), ("E-pit 전기차충전", 1)],
+    "charge_month": (85000, 130000),        # 월 충전요금 (출퇴근 왕복 50km + 주말)
+    "toll_month": (18000, 34000),           # 후불하이패스
+    "coffee": [("스타벅스", 4800, 9800, 4), ("폴바셋", 5500, 9000, 1)],
+    "coffee_month": (30000, 48000),
+    "month_total": (820000, 1020000),       # 그 밖의 생활 소비
+    "weights": {"MART": 30, "RESTAURANT": 20, "ONLINE": 20, "DELIVERY": 10, "ETC": 10, "CVS": 4, "MOVIE": 3, "BEAUTY": 3},
+    "telecom": ("SKT 통신요금", 69000, 21),
+    "subs": [("넷플릭스", 17000, 9), ("티빙", 13500, 14)],
+}
+
+
+def _spread(days, n):
+    return [rng.choice(days) for _ in range(n)]
+
+
+def _at(d, h1, h2):
+    return dt.datetime(d.year, d.month, d.day, rng.randint(h1, h2), rng.randint(0, 59), rng.randint(0, 59))
+
+
+def _coffee(pid, card, cfg, days, scale):
+    total = round_amt(rng.uniform(*cfg["coffee_month"]) * scale, 100)
+    names = cfg["coffee"]
+    while total >= 3000:
+        name, lo, hi, _w = rng.choices(names, weights=[x[3] for x in names])[0]
+        a = min(total, round_amt(rng.uniform(lo, hi), 100))
+        add(pid, card, _at(rng.choice(days), 8, 16), f"{name} {rng.choice(BRANCHES)}", a, "CAFE")
+        total -= a
+
+
+def gen_student_mobility(month, pid, b, days, scale):
+    y, m = map(int, month.split("-"))
+    for name, lo, hi, (n1, n2) in STUDENT["bike"]:
+        for d in _spread(days, max(1, round(rng.randint(n1, n2) * scale))):
+            add(pid, b, _at(d, 8, 21), name, round_amt(rng.uniform(lo, hi), 100), "SHARED_MOBILITY")
+    for _ in range(1 if scale < 0.6 else rng.choice([1, 1, 2])):
+        name, lo, hi = rng.choice(STUDENT["carshare"])
+        add(pid, b, _at(rng.choice(days), 9, 19), name, round_amt(rng.uniform(lo, hi), 100), "SHARED_MOBILITY")
+    if len(days) >= 20:
+        go, back = sorted(rng.sample(days[:-2], 2))
+        for (name, fare), d in zip(STUDENT["express_bus"], (go, back)):
+            add(pid, b, _at(d, 9, 18), name, fare, "INTERCITY")
+    _coffee(pid, b, STUDENT, days, scale)
+
+
+def gen_ev():
+    pid, c = "p6", CARDS["C961"]
+    for when, merchant, amt, _use in transit_rows(use_days_for(dt.date(2026, 5, 1), dt.date(2026, 12, 14), weekday_p=0.08, weekend_p=0.15), rides=(2,)):
+        add(pid, c, when, merchant, amt, "TRANSIT", status="no_approval")
+    for month in EV["months"]:
+        days = _month_range(month, pid)
+        if not days:
+            continue
+        y, m = map(int, month.split("-"))
+        last = days[-1].day
+        scale = len(days) / len(month_days(month))
+        charge = round_amt(rng.uniform(*EV["charge_month"]) * scale, 100)
+        names = EV["charge"]
+        while charge >= 5000:
+            name = rng.choices([x[0] for x in names], weights=[x[1] for x in names])[0]
+            a = min(charge, round_amt(rng.uniform(9000, 24000), 10))
+            add(pid, c, _at(rng.choice(days), 7, 22), name, a, "EV_CHARGING")
+            charge -= a
+        toll = round_amt(rng.uniform(*EV["toll_month"]) * scale, 100)
+        for part in split_exact(toll, [1, 1], unit=100):
+            d = rng.choice(days) + dt.timedelta(days=1)
+            if part > 0 and d <= PERIODS[pid][1].date():
+                add(pid, c, dt.datetime(d.year, d.month, d.day, 5, 30, 0), "후불하이패스 통행료", part, "TOLL", status="no_approval")
+        _coffee(pid, c, EV, days, scale)
+        name, amt, day = EV["telecom"]
+        if day <= last:
+            add(pid, c, dt.datetime(y, m, day, 6, 5, 0), name, amt, "TELECOM", status="no_approval", tags={"autopay"})
+        for name, amt, day in EV["subs"]:
+            if day <= last:
+                add(pid, c, dt.datetime(y, m, day, 3, 0, 0), name, amt, "OTT", tags={"subscription"})
+        total = round_amt(rng.uniform(*EV["month_total"]) * scale, 1000)
+        ws = EV["weights"]
+        for intent, part in zip(ws.keys(), split_exact(total, list(ws.values()), unit=100)):
+            excl = ("블루보틀", "폴바셋", "커피빈") if intent == "CAFE" else ()
+            for when, n, a in fill_budget(part, intent, days, exclude=excl):
+                add(pid, c, when, n, a, intent)
+
+
+SHOPPER = {
+    "months": CEO["months"],
+    "dept": [("현대백화점 대구점", 4), ("현대백화점 판교점", 1)],
+    "dept_visits": (2, 4), "dept_amt": (60000, 230000),
+    "outlet": [("현대프리미엄아울렛 대구점", 3), ("현대시티아울렛 동대문점", 1)],
+    "outlet_visits": (1, 2), "outlet_amt": (50000, 160000),
+    "fuel": ("현대오일뱅크 수성주유소", 2, 3, 50000, 75000),     # 이름, 월 최소·최대 횟수, 금액
+    "coffee": [("스타벅스", 4800, 9500, 4), ("커피빈", 5000, 9000, 1)],
+    "coffee_month": (25000, 40000),
+    "jinair": [("2026-06-03 21:10", 238000), ("2026-09-14 22:40", 312000), ("2026-11-27 20:05", 196000)],
+    "month_total": (380000, 480000),
+    "weights": {"RESTAURANT": 26, "ONLINE": 20, "BEAUTY": 16, "DELIVERY": 12, "CVS": 8, "MART": 10, "MOVIE": 4, "ETC": 4},
+    "telecom": ("LG U+ 통신요금", 59000, 25),
+}
+
+
+def gen_shopper():
+    pid, c = "p7", CARDS["C971"]
+    for when, merchant, amt, _use in transit_rows(use_days_for(dt.date(2026, 5, 1), dt.date(2026, 12, 14), weekday_p=0.3, weekend_p=0.1), rides=(2,)):
+        add(pid, c, when, merchant, amt, "TRANSIT", status="no_approval")
+    for when, amt in SHOPPER["jinair"]:
+        add(pid, c, date_of(when), "진에어", amt, "AIRLINE", tags={"oneoff"})
+    for month in SHOPPER["months"]:
+        days = _month_range(month, pid)
+        if not days:
+            continue
+        y, m = map(int, month.split("-"))
+        last = days[-1].day
+        scale = len(days) / len(month_days(month))
+        weekend = [d for d in days if d.weekday() >= 5] or days
+        for key, vkey, akey in (("dept", "dept_visits", "dept_amt"), ("outlet", "outlet_visits", "outlet_amt")):
+            names = SHOPPER[key]
+            for _ in range(max(1 if key == "dept" else 0, round(rng.randint(*SHOPPER[vkey]) * scale))):
+                name = rng.choices([x[0] for x in names], weights=[x[1] for x in names])[0]
+                add(pid, c, _at(rng.choice(weekend), 12, 19), name, round_amt(rng.uniform(*SHOPPER[akey]), 1000), "DEPARTMENT")
+        name, n1, n2, lo, hi = SHOPPER["fuel"]
+        for d in _spread(days, max(1, round(rng.randint(n1, n2) * scale))):
+            add(pid, c, _at(d, 8, 21), name, round_amt(rng.uniform(lo, hi), 1000), "FUEL")
+        _coffee(pid, c, SHOPPER, days, scale)
+        name, amt, day = SHOPPER["telecom"]
+        if day <= last:
+            add(pid, c, dt.datetime(y, m, day, 6, 5, 0), name, amt, "TELECOM", status="no_approval", tags={"autopay"})
+        total = round_amt(rng.uniform(*SHOPPER["month_total"]) * scale, 1000)
+        ws = SHOPPER["weights"]
+        for intent, part in zip(ws.keys(), split_exact(total, list(ws.values()), unit=100)):
+            for when, n, a in fill_budget(part, intent, days):
+                add(pid, c, when, n, a, intent)
+
+
+def gen_new_personas():
+    _with_new_rng(gen_ceo)
+    _with_new_rng(gen_student)
+    _with_new_rng(gen_ev)
+    _with_new_rng(gen_shopper)
+
+
+# =============================================================================
 # 청구 (신용카드만): 청구월 = 이용월 다음 달, 할부는 개월 수로 나눠 청구
 # =============================================================================
 
@@ -678,7 +979,8 @@ def make_bills():
 
 CSV_COLUMNS = {
     "profiles.csv": ["persona_id", "name", "age", "job", "annual_income", "children",
-                     "mile_value_krw", "zenith_voucher_include", "lounge_visits_per_year", "lounge_value_krw_per_visit"],
+                     "mile_value_krw", "zenith_voucher_include", "lounge_visits_per_year", "lounge_value_krw_per_visit",
+                     "business_owner"],
     "cards.csv": ["persona_id", "org_code", "card_id", "card_num", "card_name", "card_member", "card_type", "is_consent", "product_code"],
     "card_info.csv": ["card_id", "annual_fee", "issue_date", "card_brand", "is_trans_payable", "is_cash_card"],
     "approvals.csv": ["card_id", "approved_num", "approved_dtime", "approved_amt", "merchant_name", "merchant_regno",
@@ -709,8 +1011,10 @@ def write_csv(name, rows, columns=None):
 def build_rows():
     rows = {}
     rows["profiles.csv"] = [dict(p) for p in PROFILES]
+    def r_(c):  # 12-17 새 고객 카드는 별도 난수 (기존 고객의 카드번호·승인번호가 바뀌지 않게)
+        return NEW_RNG if c.get("new_line") else rng
     rows["cards.csv"] = [{"persona_id": c["persona_id"], "org_code": c["org_code"], "card_id": c["card_id"],
-                          "card_num": f"{rng.randint(4000, 9999)}-****-****-{rng.randint(1000, 9999)}",
+                          "card_num": f"{r_(c).randint(4000, 9999)}-****-****-{r_(c).randint(1000, 9999)}",
                           "card_name": c["card_name"], "card_member": "1", "card_type": CARD_TYPE[c["type"]],
                           "is_consent": "true" if c["consent"] else "false", "product_code": c["product_code"]}
                          for c in CARDS.values()]
@@ -719,8 +1023,15 @@ def build_rows():
                               "is_cash_card": "true" if c["type"] == "check" else "false"} for c in CARDS.values()]
     ap = []
     for t in sorted(TXNS, key=lambda x: (x["card_id"], x["dtime"])):
-        APPROVAL_SEQ[t["card_id"]] += rng.randint(1, 37)
-        t["approved_num"] = f"{APPROVAL_SEQ[t['card_id']]:08d}"
+        if CARDS[t["card_id"]].get("new_line"):
+            if t["card_id"] not in NEW_SEQ:
+                NEW_SEQ[t["card_id"]] = NEW_RNG.randint(10000000, 60000000)
+            NEW_SEQ[t["card_id"]] += NEW_RNG.randint(1, 37)
+            APPROVAL_SEQ_VAL = NEW_SEQ[t["card_id"]]
+        else:
+            APPROVAL_SEQ[t["card_id"]] += rng.randint(1, 37)
+            APPROVAL_SEQ_VAL = APPROVAL_SEQ[t["card_id"]]
+        t["approved_num"] = f"{APPROVAL_SEQ_VAL:08d}"
         ap.append({"card_id": t["card_id"], "approved_num": t["approved_num"], "approved_dtime": fmt_dt(t["dtime"]),
                    "approved_amt": t["amt"], "merchant_name": t["merchant"], "merchant_regno": "",
                    "status": STATUS[t["status"]], "pay_type": PAY_TYPE[t["card_type"]],
@@ -1105,6 +1416,7 @@ def main():
     gen_lee()
     gen_park()
     gen_p9()
+    gen_new_personas()
     rows = build_rows()
     for name, data in rows.items():
         write_csv(name, data)

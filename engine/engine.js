@@ -387,6 +387,18 @@
         }
         return;
       }
+      // 혜택 대상 매출 실적 제외 (12-17, iM 대표님 카드 "사업경비 5% 혜택 받은 매출 전체 제외"):
+      // performance.excluded_benefits의 혜택과 일치하는 결제는 실적에서 뺀다. 적립 여부(한도 초과 등)는 보지 않는다(보수적).
+      var exBen = perf.excluded_benefits || [];
+      if (exBen.length && cat.certainty !== "unknown") {
+        var hitB = matchBenefits(rule, t).filter(function (b) { return exBen.indexOf(b.id) >= 0; })[0];
+        if (hitB) {
+          out.excluded.amount += a;
+          addReason("B:" + hitB.id, "BENEFIT_TARGET", "benefit_id", hitB.id, a, t.approval_id);
+          out.trace.push({ approval_id: t.approval_id, amount: a, recognized: false, reason_code: "PERF_EXCLUDED_BENEFIT_TARGET", certainty: cat.certainty });
+          return;
+        }
+      }
       // 미분류는 실적에 인정하되 assumed (decisions.md 12/07)
       var cert = cat.certainty === "unknown" ? "assumed" : cat.certainty;
       // 무이자할부 제외 규칙이 있는 카드에서 할부 거래는 "유이자 가정"에 기대어 인정된다
@@ -1310,6 +1322,8 @@
       if (!ty.rules) return err("RULE_UNSUPPORTED", { year: ty.year, file: "TAX_RULES" });
       var yr = ty.rules;
       var income = taxIncome(customer, opts);
+      // 근로소득이 없으면(개인사업자만 등) 신용카드 등 소득공제 대상이 아니다 (12-17, 사업소득은 5월 종합소득세 → 화면 B-2)
+      if (!(income > 0)) return err("NO_WAGE_INCOME", { persona_id: customer.persona_id });
       var children = customer.profile.children || 0;
       var usage = emptyUsage();
       var pending = { count: 0, amount: 0 };
@@ -1704,6 +1718,18 @@
       var months = [];
       for (var i = n - 1; i >= 0; i--) months.push(addMonths(to, -i));
       var pool = aval(ctx, "recommend_pool") || [];
+      // 발급 대상 (12-17, iM 대표님 카드 = 개인사업자): rule.eligibility.profile_flag가 고객 profile에서 참이 아니면 후보에서 뺀다
+      var prof = customer.profile || {};
+      var notEligible = [];
+      pool = pool.filter(function (code) {
+        var rl = ruleOf(ctx, code);
+        var el = rl && rl.eligibility;
+        if (el && el.profile_flag && !prof[el.profile_flag]) {
+          notEligible.push({ product_code: code, reason_code: "NOT_ELIGIBLE", params: { profile_flag: el.profile_flag } });
+          return false;
+        }
+        return true;
+      });
       var ranking = pool.map(function (code) {
         var r = simulateCard(code, txns, months, ctx);
         if (!r.ok) return { product_code: code, rank: null, ok: false, error_code: r.error_code, params: r.params };
@@ -1749,6 +1775,7 @@
         excluded_products: failed.map(function (r) {
           return { product_code: r.product_code, error_code: r.error_code };
         }),
+        not_eligible: notEligible,
         basis: [],
         warnings: schemaWarnings(ctx)
       };
@@ -1811,8 +1838,37 @@
       best: best.product_code, best_net: bestNet,
       runner_up: second ? { product_code: second.product_code, net: netOf(second), diff: bestNet - netOf(second) } : null,
       conditions: conditions,
-      without: without
+      without: without,
+      close_call: second ? closeCall(best, second, ctx) : null
     };
+  }
+
+  // 차이가 작은 1·2위 (12-17, 멘토 "카드별 혜택 차이가 크지 않은데 왜 이 카드?"):
+  // 순위는 연간 예상 순혜택 그대로 두고, 차이가 recommend_close_margin 안이면 함께 볼 기준을 돌려준다.
+  // 기준: 확정분(가정 없이도 받는 금액), 연회비, 첫 혜택 구간의 전월 실적 조건. 각 기준이 어느 카드 편인지(favors).
+  function closeCall(best, second, ctx) {
+    var m = aval(ctx, "recommend_close_margin") || {};
+    var bestNet = netOf(best), diff = bestNet - netOf(second);
+    var lim = Math.max(m.krw || 0, Math.floor(Math.max(0, bestNet) * (m.ratio || 0)));
+    if (diff > lim) return null;
+    function req(r) {
+      var rule = ruleOf(ctx, r.product_code);
+      var t = rule ? firstRequirement(rule) : null;
+      return t ? t.min_prev_month : 0;
+    }
+    function fav(a, b, higherBetter) {
+      if (a === b) return "same";
+      return (higherBetter ? a > b : a < b) ? "best" : "runner_up";
+    }
+    var fb = -(best.items.annual_fee || 0), fs = -(second.items.annual_fee || 0);
+    var factors = [
+      { code: "CLOSE_CONFIRMED", best: best.annual_net.confirmed, runner_up: second.annual_net.confirmed, favors: fav(best.annual_net.confirmed, second.annual_net.confirmed, true) },
+      { code: "CLOSE_ANNUAL_FEE", best: fb, runner_up: fs, favors: fav(fb, fs, false) },
+      { code: "CLOSE_REQUIREMENT", best: req(best), runner_up: req(second), favors: fav(req(best), req(second), false) }
+    ];
+    var nb = factors.filter(function (f) { return f.favors === "best"; }).length;
+    var nr = factors.filter(function (f) { return f.favors === "runner_up"; }).length;
+    return { margin: lim, diff: diff, factors: factors, leans: nb > nr ? "best" : nr > nb ? "runner_up" : "even" };
   }
 
   function notImpl(name) {

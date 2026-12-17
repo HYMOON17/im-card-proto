@@ -1192,6 +1192,95 @@
       t.eq("지금 추세", r.if_trend.assumed, 0);
       t.eq("A 체크", t.E.calcFillBenefit(byId(c.cards, "product_code", "IM_A_CHECK"), txns, "2026-12", ctx).state, "no_next_tier");
     } },
+    { id: "INT-AI-FORECAST", title: "AI 결과(tools/ai_build.js) 월말 예측: 김실적 K-패스는 정기결제·요일·월급일 방식, 21일 SKT 통신요금을 정기결제로 찾음, 월말 예상 25~28만이라 그대로 부족 예상(fill_needed)", fn: function (t, cache) {
+      t.needRule("IM_KPASS_CREDIT");
+      if (!t.env.ai || !t.env.ai.forecast) t.skip("ai/outputs.js 없음 (node tools/ai_build.js)");
+      var c = custOf(t.env, cache, "p1");
+      var ctx = t.ctx();
+      var card = byId(c.cards, "product_code", "IM_KPASS_CREDIT");
+      var f = t.E.forecastMonthEnd(card, t.txns(c, ctx), ctx);
+      t.eq("방식", f.method, "recurring+weekday+payday");
+      t.eq("단순 추정 아님", f.simple_estimate, false);
+      t.range("월말 예상", f.month_end_recognized, 250000, 280000);
+      var row = t.env.ai.forecast.filter(function (x) { return x.card_id === card.card_id; })[0];
+      var perf = t.E.calcPerformance(card, t.txns(c, ctx), "2026-12", ctx);
+      t.ok("남은 정기결제·패턴만큼 승인 예상이 지금보다 큼", row && row.expected_total > perf.approved_total, row && row.expected_total);
+      t.eq("채우기 상태", t.E.calcFillBenefit(card, t.txns(c, ctx), "2026-12", ctx).state, "fill_needed");
+    } },
+    { id: "INT-AI-CATEGORY", title: "AI 가맹점 분류: 키워드에 없는 노브랜드버거 → 패스트푸드(가정), 신뢰도 0.6인 효자청과는 미분류 유지, 키워드로 분류되는 가맹점은 AI 결과에 없음", fn: function (t, cache) {
+      if (!t.env.ai || !t.env.ai.merchant_category) t.skip("ai/outputs.js 없음 (node tools/ai_build.js)");
+      var ctx = t.ctx();
+      var a = t.E.categorize("노브랜드버거 수성못점", ctx);
+      t.eq("노브랜드버거", [a.code, a.source, a.certainty], ["FASTFOOD", "ai", "assumed"]);
+      var b = t.E.categorize("효자청과", ctx);
+      t.eq("효자청과", [b.code, b.certainty], ["UNCLASSIFIED", "unknown"]);
+      var kw = t.env.ai.merchant_category.filter(function (m) { return t.E.categorize(m.merchant_name, t.ctx({ ai: null })).source === "keyword"; });
+      t.eq("키워드 가맹점 덮어쓰기 없음", kw.length, 0);
+    } },
+    { id: "INT-AI-SCENES", title: "AI 결과를 켜도 핵심 장면 그대로: 이소비 트래블 269,150원 1위, 박연말 분류 못한 결제 2건(효자청과 등)·소득공제 결과는 AI 없을 때와 같음", fn: function (t, cache) {
+      if (!t.env.ai) t.skip("ai/outputs.js 없음 (node tools/ai_build.js)");
+      var on = t.ctx(), off = t.ctx({ ai: null });
+      var r = t.E.recommendCards(custOf(t.env, cache, "p2"), on);
+      var top = (r.ranking || [])[0];
+      t.eq("이소비 1위", top && [top.product_code, top.annual_net.confirmed + top.annual_net.assumed], ["IM_TRAVEL", 269150]);
+      var p3 = custOf(t.env, cache, "p3");
+      var y1 = t.E.calcYearEndTax(p3, on), y0 = t.E.calcYearEndTax(p3, off);
+      t.eq("박연말 판단 보류", y1.pending && [y1.pending.count, y1.pending.amount], y0.pending && [y0.pending.count, y0.pending.amount]);
+      t.eq("박연말 판단 보류 건수", y1.pending && y1.pending.count, 2);
+      t.eq("박연말 공제 결과 같음", JSON.stringify(y1.deduction || y1.result || null), JSON.stringify(y0.deduction || y0.result || null));
+    } },
+    { id: "INT-P4-CEO", title: "최대표(개인사업자, 12-17): 대표님 카드가 신용 후보에 들고(발급 대상), ZENITH와 차이가 3만 원 이내라 close_call이 생김. 근로소득이 없어 카드 소득공제 계산은 NO_WAGE_INCOME, 홈 연말정산 배너 없음", fn: function (t, cache) {
+      t.needRule("IM_CEO");
+      var c = custOf(t.env, cache, "p4");
+      var ctx = t.ctx();
+      var r = t.E.recommendCards(c, ctx);
+      var credit = byId(r.groups, "group_id", "credit");
+      t.ok("대표님 카드 신용 후보", credit.product_codes.indexOf("IM_CEO") >= 0 && credit.product_codes.indexOf("IM_CEO") <= 1, credit.product_codes.slice(0, 3));
+      t.eq("not_eligible 없음", (r.not_eligible || []).length, 0);
+      t.ok("1·2위 차이 작음 → close_call", !!credit.explain.close_call, credit.explain.runner_up && credit.explain.runner_up.diff);
+      t.eq("기준 3개", credit.explain.close_call && credit.explain.close_call.factors.map(function (f) { return f.code; }), ["CLOSE_CONFIRMED", "CLOSE_ANNUAL_FEE", "CLOSE_REQUIREMENT"]);
+      var y = t.E.calcYearEndTax(c, ctx);
+      t.eq("소득공제", [y.ok, y.error_code], [false, "NO_WAGE_INCOME"]);
+      t.eq("홈 연말정산 배너", t.E.homeNotices(c, ctx).tax_banner, null);
+    } },
+    { id: "INT-P5-STUDENT", title: "정새내(차 없는 대학생, 12-17): 신용 1위 어디로든 그린(공유 모빌리티·버스·고속버스·커피). 대표님 카드는 발급 대상 아님(not_eligible). 체크 1·2위(A 체크·똑디) 차이가 작아 close_call, 연회비·실적 조건은 같고 확정분은 1위 편", fn: function (t, cache) {
+      t.needRule("IM_GREEN_ANYWHERE");
+      var c = custOf(t.env, cache, "p5");
+      var r = t.E.recommendCards(c, t.ctx());
+      t.eq("신용 1위", byId(r.groups, "group_id", "credit").best, "IM_GREEN_ANYWHERE");
+      t.eq("not_eligible", (r.not_eligible || []).map(function (x) { return x.product_code; }), ["IM_CEO"]);
+      var check = byId(r.groups, "group_id", "check");
+      var cc = check.explain.close_call;
+      t.ok("체크 close_call", !!cc, check.explain.runner_up && check.explain.runner_up.diff);
+      t.eq("기준 편", cc && cc.factors.map(function (f) { return f.code + ":" + f.favors; }), ["CLOSE_CONFIRMED:best", "CLOSE_ANNUAL_FEE:same", "CLOSE_REQUIREMENT:same"]);
+    } },
+    { id: "INT-P6-EV", title: "한충전(전기차 직장인, 12-17): 신용 1위 어디로든 그린이고 2위와 차이가 커서 close_call 없음. 혜택 중 전기차 충전 영역이 가장 큼. 근로소득이 있어 연말정산 계산됨", fn: function (t, cache) {
+      t.needRule("IM_GREEN_ANYWHERE");
+      var c = custOf(t.env, cache, "p6");
+      var ctx = t.ctx();
+      var r = t.E.recommendCards(c, ctx);
+      var credit = byId(r.groups, "group_id", "credit");
+      t.eq("신용 1위·close_call", [credit.best, credit.explain.close_call], ["IM_GREEN_ANYWHERE", null]);
+      var g = byId(r.ranking, "product_code", "IM_GREEN_ANYWHERE");
+      t.eq("가장 큰 혜택 영역", g.by_category && g.by_category[0] && g.by_category[0].category, "EV_CHARGING");
+      t.ok("연말정산 계산", t.E.calcYearEndTax(c, ctx).ok === true);
+    } },
+    { id: "INT-P7-SHOPPER", title: "오쇼핑(백화점 단골·체크카드만, 12-17): 체크 1위 현대백화점 체크이고 가장 큰 혜택 영역은 백화점. 판매 확인 전 카드라 규칙 status draft", fn: function (t, cache) {
+      t.needRule("IM_HYUNDAI_DEPT_CHECK");
+      var c = custOf(t.env, cache, "p7");
+      var r = t.E.recommendCards(c, t.ctx());
+      t.eq("체크 1위", byId(r.groups, "group_id", "check").best, "IM_HYUNDAI_DEPT_CHECK");
+      var h = byId(r.ranking, "product_code", "IM_HYUNDAI_DEPT_CHECK");
+      t.eq("가장 큰 혜택 영역", h.by_category && h.by_category[0] && h.by_category[0].category, "DEPARTMENT");
+    } },
+    { id: "INT-CLOSE-CALL-SCENES", title: "차이 작을 때 기준(12-17)은 순위를 바꾸지 않음: 이소비 신용 트래블 1위(차이 35,090 → close_call 없음), 박연말 신용 ZENITH 1위 그대로이고 close_call 3개 기준은 모두 트래블 편(leans runner_up)", fn: function (t, cache) {
+      var ctx = t.ctx();
+      var p2 = byId(t.E.recommendCards(custOf(t.env, cache, "p2"), ctx).groups, "group_id", "credit").explain;
+      t.eq("이소비", [p2.best, p2.close_call], ["IM_TRAVEL", null]);
+      var p3 = byId(t.E.recommendCards(custOf(t.env, cache, "p3"), ctx).groups, "group_id", "credit").explain;
+      t.eq("박연말 1위", p3.best, "IM_ZENITH");
+      t.eq("박연말 기준", p3.close_call && p3.close_call.leans, "runner_up");
+    } },
     { id: "INT-P2-OCT-TIER", title: "이소비 9월 고액 소비 → K-패스 신용 10월 60만 구간 (V3 2-4 C)", fn: function (t, cache) {
       t.needRule("IM_KPASS_CREDIT");
       var c = custOf(t.env, cache, "p2");
@@ -1273,15 +1362,19 @@
       t.eq("빼면", [ex.without.best_net, ex.without.winner, ex.without.margin], [210850, "IM_UNTACT", 23210]);
       t.eq("체크 A체크 − 똑디", byId(r.groups, "group_id", "check").explain.runner_up.diff, 13938);
     } },
-    { id: "INT-EXPLAIN-P3", title: "추천 근거 박연말 신용: ZENITH 240,710 − 트래블 233,540 = 7,170, 마일 138,030(9,202마일 × 15원)·바우처 100,000, 바우처 빼면 140,710 → 트래블 +92,830. 조건 목록이 비면 빼 보기 없음", fn: function (t, cache) {
+    { id: "INT-EXPLAIN-P3", title: "추천 근거 박연말 신용: ZENITH 240,710 − 트래블 233,540 = 7,170, 마일 138,030(9,202마일 × 15원)·바우처 100,000, 바우처 빼면 140,710 → 트래블 +92,830. 조건 목록이 비면 빼 보기 없음. AI 결과(ai/outputs.js)를 켜면 새로 분류된 가맹점 마일로 ZENITH 242,060·차이 8,520·마일 139,380(9,292마일)·빼면 142,060 → 트래블 +91,480 (AI 줄 12-17)", fn: function (t, cache) {
       var c = custOf(t.env, cache, "p3");
-      var r = t.E.recommendCards(c, t.ctx());
-      var ex = byId(r.groups, "group_id", "credit").explain;
-      t.eq("2위·차이", [ex.runner_up.product_code, ex.runner_up.diff], ["IM_TRAVEL", 7170]);
-      t.eq("조건", ex.conditions.map(function (x) { return x.code + ":" + x.amount; }), ["REC_MILEAGE:138030", "REC_VOUCHER:100000"]);
-      t.eq("마일", [ex.conditions[0].params.miles, ex.conditions[0].params.mile_value_krw], [9202, 15]);
-      t.eq("빼면", [ex.without.code, ex.without.best_net, ex.without.winner, ex.without.margin], ["REC_VOUCHER", 140710, "IM_TRAVEL", 92830]);
-      t.eq("체크 A체크 − 똑디", byId(r.groups, "group_id", "check").explain.runner_up.diff, 39750);
+      var cases = [{ name: "AI 없음 ", ctx: t.ctx({ ai: null }), v: [7170, 138030, 9202, 140710, 92830] }];
+      if (t.env.ai && t.env.ai.merchant_category) cases.push({ name: "AI 켬 ", ctx: t.ctx(), v: [8520, 139380, 9292, 142060, 91480] });
+      cases.forEach(function (k) {
+        var r = t.E.recommendCards(c, k.ctx);
+        var ex = byId(r.groups, "group_id", "credit").explain;
+        t.eq(k.name + "2위·차이", [ex.runner_up.product_code, ex.runner_up.diff], ["IM_TRAVEL", k.v[0]]);
+        t.eq(k.name + "조건", ex.conditions.map(function (x) { return x.code + ":" + x.amount; }), ["REC_MILEAGE:" + k.v[1], "REC_VOUCHER:100000"]);
+        t.eq(k.name + "마일", [ex.conditions[0].params.miles, ex.conditions[0].params.mile_value_krw], [k.v[2], 15]);
+        t.eq(k.name + "빼면", [ex.without.code, ex.without.best_net, ex.without.winner, ex.without.margin], ["REC_VOUCHER", k.v[3], "IM_TRAVEL", k.v[4]]);
+        t.eq(k.name + "체크 A체크 − 똑디", byId(r.groups, "group_id", "check").explain.runner_up.diff, 39750);
+      });
       var r2 = t.E.recommendCards(c, t.withA(t.ctx(), "recommend_explain_conditions", []));
       t.eq("조건 없음 → 빼 보기 없음", byId(r2.groups, "group_id", "credit").explain.without, null);
     } },

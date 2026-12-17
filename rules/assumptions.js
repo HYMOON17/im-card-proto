@@ -17,6 +17,20 @@ window.ASSUMPTIONS = {
       "note": "현금 전환 가능(모두의그린카드 안내)"
     },
     {
+      "key": "recommend_close_margin", "label": "추천 1·2위 차이가 작다고 보는 기준",
+      "value": { "krw": 30000, "ratio": 0.1 }, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "json" },
+      "note": "연간 예상 순혜택 차이가 3만 원 이하이거나 1위 금액의 10% 이하이면 '비슷함'으로 보고 확정분·연회비·실적 조건을 함께 보여 준다. 순위는 바꾸지 않음 (12-17, 멘토 질문 대응)"
+    },
+    {
+      "key": "bc_corp_point_value_krw", "label": "BC 기업포인트 1포인트 가치",
+      "value": 1, "unit": "원", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 2 },
+      "note": "iM 대표님 카드 적립 포인트. 설명서에 원화 가치 없음 → 1원 가정 (BC 기업 홈페이지·영업점에서 사용 신청)"
+    },
+    {
       "key": "top_point_value_krw", "label": "BC TOP포인트 1포인트 가치",
       "value": 1, "unit": "원", "status": "temporary",
       "editable_by": ["planner"],
@@ -75,7 +89,7 @@ window.ASSUMPTIONS = {
     {
       "key": "recommend_pool", "label": "카드 추천 후보",
       "value": ["IM_A_CHECK", "IM_KPASS_CREDIT", "IM_KPASS_CHECK", "IM_TRAVEL", "IM_ZENITH", "IM_Z_CHECK",
-                "IM_LIVING", "IM_UNTACT", "IM_DDOKDI_CHECK", "IM_SKYPASS_V2_GOLD", "IM_MODU_GREEN"],
+                "IM_LIVING", "IM_UNTACT", "IM_DDOKDI_CHECK", "IM_SKYPASS_V2_GOLD", "IM_MODU_GREEN", "IM_CEO", "IM_GREEN_ANYWHERE", "IM_HYUNDAI_DEPT_CHECK"],
       "unit": "", "status": "temporary",
       "editable_by": ["planner"],
       "ui": { "screen": "planner", "control": "multiselect" },
@@ -100,7 +114,7 @@ window.ASSUMPTIONS = {
       "value": {
         "method": "merchant_name",
         "certainty": "confirmed",
-        "online_merchants": ["쿠팡", "컬리", "무신사", "오늘의집", "배달의민족", "요기요", "넷플릭스", "유튜브 프리미엄", "티빙", "디즈니플러스", "디즈니+", "웨이브", "밀리의서재", "멜론", "FLO", "지니뮤직", "G마켓", "11번가", "네이버쇼핑", "NOL", "여기어때"],
+        "online_merchants": ["쿠팡", "컬리", "무신사", "오늘의집", "배달의민족", "요기요", "넷플릭스", "유튜브 프리미엄", "티빙", "디즈니플러스", "디즈니+", "웨이브", "밀리의서재", "멜론", "FLO", "지니뮤직", "G마켓", "11번가", "네이버쇼핑", "NOL", "여기어때", "진에어"],
         "offline_suffixes": ["점"]
       },
       "unit": "", "status": "temporary",

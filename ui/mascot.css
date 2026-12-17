@@ -455,6 +455,7 @@ button.b1-card { cursor: default; }
 .sheet-btns { margin-top: 16px; }
 .pp-row { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--line-normal, #E6E8EA); background: #fff; border-radius: 12px; padding: 16px; margin-top: 10px; font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
 .pp-row.on { border-color: var(--im-primary, #00A88F); }
+.pp-row.pp-compact { padding: 12px 16px; margin-top: 8px; } /* 12-17: 시연 고객 6명 이상이면 닫기 버튼까지 한 화면에 */
 .pp-tag { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--label-alternative); }
 .pp-tag .chev svg { width: 16px; height: 16px; }
 
