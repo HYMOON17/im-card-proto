@@ -328,4 +328,60 @@
     var c = t.cust([t.card("C12", "IM_ZENITH", "credit")], [nov("C12", 550000), ["C12", "2026-12-05T18:00:00", 120000, "SK에너지 성서주유소"]]);
     t.eq("할인분", discountOnly(t.benefit(c, "C12", "2026-12")), 4117);
   });
+
+  // ------------------------------------------------------------ ⑫ iM 대표님 카드 (신용, 개인사업자, 12-17 추가, docs/source/iM 대표님 카드.pdf 5·6쪽)
+  // 전월 50만/100만/150만 구간, 사업경비 5% 포인트(월 한도 1만/2만/3만), 그 외 국내 1%(건당 1만 원 이상, 한도 없음), 1포인트 = 1원 가정
+  function nov6(card) {
+    return [card, "2026-11-10T12:00:00", 600000, "한식당 범어점"];
+  }
+  test("rule", "대표님", "CEO1", "사업경비 5% 월 한도: 전월 60만(T50) → 국민연금 300,000×5% = 15,000 → 한도 10,000, 한식당 50,000×1% = 500 → 합계 10,500", function (t) {
+    t.needRule("IM_CEO");
+    var c = t.cust([t.card("C20", "IM_CEO", "credit")], [
+      nov6("C20"),
+      ["C20", "2026-12-10T09:00:00", 300000, "국민연금공단"],
+      ["C20", "2026-12-11T12:00:00", 50000, "한식당 범어점"]
+    ]);
+    t.eq("합계", sum(t.benefit(c, "C20", "2026-12").total), 10500);
+  });
+  test("rule", "대표님", "CEO2", "5% 대상은 1%와 겹치지 않고, 1%는 건당 1만 원 이상: 쿠팡 100,000×5% = 5,000, GS25 8,000 → 0, 한식당 20,000×1% = 200 → 5,200", function (t) {
+    t.needRule("IM_CEO");
+    var c = t.cust([t.card("C20", "IM_CEO", "credit")], [
+      nov6("C20"),
+      ["C20", "2026-12-05T10:00:00", 100000, "쿠팡"],
+      ["C20", "2026-12-05T12:00:00", 8000, "GS25 범어점"],
+      ["C20", "2026-12-06T12:00:00", 20000, "한식당 범어점"]
+    ]);
+    t.eq("합계", sum(t.benefit(c, "C20", "2026-12").total), 5200);
+  });
+  test("rule", "대표님", "CEO3", "전월 실적에서 5% 대상 매출·4대보험 제외: 11월 한식당 40만 + 쿠팡 20만 + 국민연금 30만 → 인정 40만 → 12월 구간 없음(50만 미만) → 한식당 100,000 적립 0", function (t) {
+    t.needRule("IM_CEO");
+    var c = t.cust([t.card("C20", "IM_CEO", "credit")], [
+      ["C20", "2026-11-03T12:00:00", 400000, "한식당 범어점"],
+      ["C20", "2026-11-04T10:00:00", 200000, "쿠팡"],
+      ["C20", "2026-11-05T09:00:00", 300000, "국민연금공단"],
+      ["C20", "2026-12-03T12:00:00", 100000, "한식당 범어점"]
+    ]);
+    var p = t.perf(c, "C20", "2026-11");
+    t.eq("11월 인정 실적", p.recognized.confirmed + p.recognized.assumed, 400000);
+    t.eq("12월 적립", sum(t.benefit(c, "C20", "2026-12").total), 0);
+  });
+  test("rule", "대표님", "CEO4", "통신요금은 자동납부만 5%: SKT 무승인 매입(자동납부 가정) 55,000×5% = 2,750, 상하수도 요금은 1%에서도 제외 → 2,750", function (t) {
+    t.needRule("IM_CEO");
+    var c = t.cust([t.card("C20", "IM_CEO", "credit")], [
+      nov6("C20"),
+      ["C20", "2026-12-11T06:00:00", 55000, "SKT 통신요금", { status: "no_approval" }],
+      ["C20", "2026-12-12T06:00:00", 30000, "대구 상하수도 요금", { status: "no_approval" }]
+    ]);
+    t.eq("합계", sum(t.benefit(c, "C20", "2026-12").total), 2750);
+  });
+  test("rule", "대표님", "CEO5", "발급 대상: 개인사업자가 아니면 추천 후보에서 빠지고(not_eligible), 개인사업자면 순위에 들어감", function (t) {
+    t.needRule("IM_CEO");
+    var c = t.cust([t.card("C1", "IM_A_CHECK", "check")], [["C1", "2026-10-05T12:00:00", 300000, "한식당 범어점"], ["C1", "2026-11-05T12:00:00", 300000, "한식당 범어점"]]);
+    var r0 = t.E.recommendCards(c, t.ctx({ ai: null }));
+    t.ok("일반 고객: 순위에 없음", !(r0.ranking || []).some(function (x) { return x.product_code === "IM_CEO"; }));
+    t.eq("일반 고객: not_eligible", (r0.not_eligible || []).map(function (x) { return x.product_code + ":" + x.reason_code; }), ["IM_CEO:NOT_ELIGIBLE"]);
+    c.profile.business_owner = true;
+    var r1 = t.E.recommendCards(c, t.ctx({ ai: null }));
+    t.ok("개인사업자: 순위에 있음", (r1.ranking || []).some(function (x) { return x.product_code === "IM_CEO" && x.ok; }));
+  });
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : null));

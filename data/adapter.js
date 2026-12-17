@@ -169,6 +169,7 @@
       profile: {
         annual_income: toInt(profile.annual_income),
         children: toInt(profile.children) || 0,
+        business_owner: profile.business_owner === true || profile.business_owner === "Y", // 개인사업자 여부 (12-17, 고객 입력. 마이데이터 카드 API에는 없음)
         inputs: inputsOf(profile)
       },
       cards: cards,

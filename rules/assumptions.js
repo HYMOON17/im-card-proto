@@ -17,6 +17,13 @@ window.ASSUMPTIONS = {
       "note": "현금 전환 가능(모두의그린카드 안내)"
     },
     {
+      "key": "bc_corp_point_value_krw", "label": "BC 기업포인트 1포인트 가치",
+      "value": 1, "unit": "원", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "number", "min": 0, "max": 2 },
+      "note": "iM 대표님 카드 적립 포인트. 설명서에 원화 가치 없음 → 1원 가정 (BC 기업 홈페이지·영업점에서 사용 신청)"
+    },
+    {
       "key": "top_point_value_krw", "label": "BC TOP포인트 1포인트 가치",
       "value": 1, "unit": "원", "status": "temporary",
       "editable_by": ["planner"],
@@ -75,7 +82,7 @@ window.ASSUMPTIONS = {
     {
       "key": "recommend_pool", "label": "카드 추천 후보",
       "value": ["IM_A_CHECK", "IM_KPASS_CREDIT", "IM_KPASS_CHECK", "IM_TRAVEL", "IM_ZENITH", "IM_Z_CHECK",
-                "IM_LIVING", "IM_UNTACT", "IM_DDOKDI_CHECK", "IM_SKYPASS_V2_GOLD", "IM_MODU_GREEN"],
+                "IM_LIVING", "IM_UNTACT", "IM_DDOKDI_CHECK", "IM_SKYPASS_V2_GOLD", "IM_MODU_GREEN", "IM_CEO"],
       "unit": "", "status": "temporary",
       "editable_by": ["planner"],
       "ui": { "screen": "planner", "control": "multiselect" },

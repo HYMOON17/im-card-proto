@@ -387,6 +387,18 @@
         }
         return;
       }
+      // 혜택 대상 매출 실적 제외 (12-17, iM 대표님 카드 "사업경비 5% 혜택 받은 매출 전체 제외"):
+      // performance.excluded_benefits의 혜택과 일치하는 결제는 실적에서 뺀다. 적립 여부(한도 초과 등)는 보지 않는다(보수적).
+      var exBen = perf.excluded_benefits || [];
+      if (exBen.length && cat.certainty !== "unknown") {
+        var hitB = matchBenefits(rule, t).filter(function (b) { return exBen.indexOf(b.id) >= 0; })[0];
+        if (hitB) {
+          out.excluded.amount += a;
+          addReason("B:" + hitB.id, "BENEFIT_TARGET", "benefit_id", hitB.id, a, t.approval_id);
+          out.trace.push({ approval_id: t.approval_id, amount: a, recognized: false, reason_code: "PERF_EXCLUDED_BENEFIT_TARGET", certainty: cat.certainty });
+          return;
+        }
+      }
       // 미분류는 실적에 인정하되 assumed (decisions.md 12/07)
       var cert = cat.certainty === "unknown" ? "assumed" : cat.certainty;
       // 무이자할부 제외 규칙이 있는 카드에서 할부 거래는 "유이자 가정"에 기대어 인정된다
@@ -1704,6 +1716,18 @@
       var months = [];
       for (var i = n - 1; i >= 0; i--) months.push(addMonths(to, -i));
       var pool = aval(ctx, "recommend_pool") || [];
+      // 발급 대상 (12-17, iM 대표님 카드 = 개인사업자): rule.eligibility.profile_flag가 고객 profile에서 참이 아니면 후보에서 뺀다
+      var prof = customer.profile || {};
+      var notEligible = [];
+      pool = pool.filter(function (code) {
+        var rl = ruleOf(ctx, code);
+        var el = rl && rl.eligibility;
+        if (el && el.profile_flag && !prof[el.profile_flag]) {
+          notEligible.push({ product_code: code, reason_code: "NOT_ELIGIBLE", params: { profile_flag: el.profile_flag } });
+          return false;
+        }
+        return true;
+      });
       var ranking = pool.map(function (code) {
         var r = simulateCard(code, txns, months, ctx);
         if (!r.ok) return { product_code: code, rank: null, ok: false, error_code: r.error_code, params: r.params };
@@ -1749,6 +1773,7 @@
         excluded_products: failed.map(function (r) {
           return { product_code: r.product_code, error_code: r.error_code };
         }),
+        not_eligible: notEligible,
         basis: [],
         warnings: schemaWarnings(ctx)
       };

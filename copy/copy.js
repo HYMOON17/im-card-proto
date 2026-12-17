@@ -12,6 +12,7 @@ window.COPY = {
     "TAX_CLASS_UNDETERMINED": { "text": "공제 분류(전통시장 등)를 확인할 수 없어 보류했어요", "where": "S3-1 판단 보류 목록" },
     "CALC_ERROR": { "text": "이 카드는 지금 계산할 수 없어요. 다른 카드는 정상적으로 계산했어요", "where": "카드 단위 오류" },
     "NO_RULE_FOR_PRODUCT": { "text": "이 카드의 규칙이 아직 준비되지 않았어요", "where": "카드 단위 오류" },
+    "NOT_ELIGIBLE": { "text": "개인사업자만 발급할 수 있는 카드예요", "where": "추천 후보에서 빠진 카드 (발급 대상)" },
     "SCHEMA_MISMATCH": { "text": "데이터 형식 버전이 맞지 않아 마지막으로 정상 확인된 데이터로 보여드려요 ({file})", "where": "상단 경고 배너" },
     "HIGH_ASSUMPTION": { "text": "가정 비중 높음", "where": "S2-2 추천 카드 배지" },
     "SIMPLE_ESTIMATE": { "text": "단순 추정", "where": "예측값 옆 배지" },
@@ -29,6 +30,7 @@ window.COPY = {
     "PERF_RECOGNIZED": { "text": "실적으로 인정된 금액 {value}원 ({count}건)", "where": "근거 보기" },
     "PERF_EXCLUDED_CATEGORY": { "text": "{category} {count}건 {value}원은 이 카드의 실적에서 제외", "where": "근거 보기" },
     "PERF_EXCLUDED_FLAG": { "text": "{flag} {count}건 {value}원은 이 카드의 실적에서 제외", "where": "근거 보기" },
+    "PERF_EXCLUDED_BENEFIT_TARGET": { "text": "혜택 대상 결제는 이 카드의 실적에서 제외", "where": "근거 보기" },
     "PERF_UNCLASSIFIED_ASSUMED": { "text": "업종을 판단하지 못한 {count}건 {value}원은 실적에 넣었어요 (가정)", "where": "근거 보기" },
     "PERF_CANCEL_MOVED": { "text": "{from_month} 승인 건의 취소 {value}원은 {to_month} 실적에서 차감", "where": "근거 보기" },
     "FORECAST_METHOD": { "text": "월말 예상: {method} 방식, 남은 {days_left}일 반영", "where": "근거 보기" },
@@ -139,6 +141,7 @@ window.COPY = {
     "TUITION": { "text": "등록금·납입금" },
     "GIFT_CARD": { "text": "상품권" },
     "PREPAID": { "text": "선불카드 충전" },
+    "RENTAL": { "text": "렌탈·방역" },
     "ETC": { "text": "기타" },
     "UNCLASSIFIED": { "text": "미분류" }
   },
