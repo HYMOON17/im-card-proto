@@ -1934,9 +1934,8 @@ nav.tabs button.off { opacity: .6; }
     var conds = ex.conditions || [];
     if (conds.length) {
       out += '<div class="a3w-box"><div class="a3w-h">' + esc(t("rec.cond_title")) + "</div>" + conds.map(function (c) {
-        var ai = c.code === "REC_ASSUMED_OTHER" && c.params && c.params.ai_used;
-        var title = ai ? t("rec.cond_title_ai") : C.basis[c.code] ? C.basis[c.code].text : c.code;
-        var sub = ai ? t("rec.cond_sub_ai") : t("rec.cond_sub_" + c.code, { miles: (c.params.miles || 0).toLocaleString("ko-KR"), mile_value_krw: c.params.mile_value_krw });
+        var title = C.basis[c.code] ? C.basis[c.code].text : c.code;
+        var sub = t("rec.cond_sub_" + c.code, { miles: (c.params.miles || 0).toLocaleString("ko-KR"), mile_value_krw: c.params.mile_value_krw });
         return '<div class="a3w-c"><span class="li-main"><span>' + esc(title) + '</span><span class="t-caption">' + esc(sub) + '</span></span><b class="num">' + esc(man(c.amount)) + "</b></div>";
       }).join("");
       if (ex.without) out += '<div class="a3w-wo">' + esc(t("rec.without_" + ex.without.code)) + "<br>" + esc(t("rec.without_card", { card: nameOf(ex.without.winner) })) + " <b>" + esc(t("rec.without_amt", { amount: man(ex.without.margin) })) + "</b></div>";
