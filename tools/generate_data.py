@@ -314,6 +314,10 @@ PROFILES = [
     # 12-17 AI·고객층 줄 (docs/ai_line.md): 고객층이 다른 두 명. 기존 세 고객 데이터는 바꾸지 않는다(별도 난수, 카드 id C94x·C95x)
     {"persona_id": "p4", "name": "최대표", "age": 41, "job": "개인사업자", "annual_income": 0, "children": 1, "business_owner": "Y"},
     {"persona_id": "p5", "name": "정새내", "age": 23, "job": "대학생", "annual_income": 6000000, "children": 0},
+    # 12-17 밤: 어디로든 그린카드 고객. 정새내 = 차 없이 따릉이·쏘카·버스로 다니는 대학생(위), 한충전 = 전기차 출퇴근 직장인
+    {"persona_id": "p6", "name": "한충전", "age": 34, "job": "직장인", "annual_income": 52000000, "children": 0},
+    # 12-17 밤: iM NEW 현대백화점 체크카드 고객. 체크카드만 쓰는 백화점·아울렛 단골
+    {"persona_id": "p7", "name": "오쇼핑", "age": 32, "job": "직장인", "annual_income": 46000000, "children": 0},
 ]
 
 CARDS = {
@@ -347,6 +351,12 @@ CARDS = {
     "C951": {"card_id": "C951", "persona_id": "p5", "org_code": "ORG_OTHER_B", "card_name": "타사 체크카드 B",
              "type": "check", "product_code": "", "brand": "MASTERCARD", "annual_fee": 0,
              "issue_date": dt.date(2024, 3, 2), "trans": True, "consent": True, "new_line": True},
+    "C961": {"card_id": "C961", "persona_id": "p6", "org_code": "ORG_OTHER_A", "card_name": "타사 신용카드 A",
+             "type": "credit", "product_code": "", "brand": "VISA", "annual_fee": 15000,
+             "issue_date": dt.date(2022, 8, 17), "trans": True, "consent": True, "new_line": True},
+    "C971": {"card_id": "C971", "persona_id": "p7", "org_code": "ORG_OTHER_B", "card_name": "타사 체크카드 B",
+             "type": "check", "product_code": "", "brand": "MASTERCARD", "annual_fee": 0,
+             "issue_date": dt.date(2021, 11, 9), "trans": True, "consent": True, "new_line": True},
 }
 
 PERIODS = {  # 관측 기간 (이 밖의 관측 거래 금지)
@@ -356,6 +366,8 @@ PERIODS = {  # 관측 기간 (이 밖의 관측 거래 금지)
     "p9": (dt.datetime(2026, 11, 1), dt.datetime(2026, 11, 30, 23, 59, 59)),
     "p4": (dt.datetime(2026, 5, 1), ASOF),
     "p5": (dt.datetime(2026, 5, 1), ASOF),
+    "p6": (dt.datetime(2026, 5, 1), ASOF),
+    "p7": (dt.datetime(2026, 5, 1), ASOF),
 }
 
 SCENARIOS = []  # 박연말 12/16~31 가정 소비
@@ -689,8 +701,14 @@ CEO = {
 
 STUDENT = {
     "months": CEO["months"],
-    "month_total": (380000, 470000),
-    "weights": {"CVS": 14, "CAFE": 10, "DELIVERY": 16, "RESTAURANT": 18, "ONLINE": 16, "BEAUTY": 8, "MOVIE": 4, "ETC": 4},
+    "month_total": (240000, 300000),        # 교통·공유 모빌리티·커피 밖의 생활 소비
+    "weights": {"CVS": 18, "DELIVERY": 18, "RESTAURANT": 22, "ONLINE": 20, "BEAUTY": 10, "MOVIE": 6, "ETC": 6},
+    # 12-17 밤: 차 없이 다니는 대학생 (어디로든 그린카드 고객)
+    "bike": [("따릉이", 1000, 2000, (8, 14)), ("카카오T바이크", 1800, 4800, (5, 9))],   # (이름, 최소, 최대, 월 횟수)
+    "carshare": [("쏘카", 22000, 68000), ("투루카", 18000, 45000)],                    # 월 1~2회 (MT·장보기)
+    "express_bus": [("서울경부 고속버스터미널", 23900), ("동대구 고속버스터미널", 23900)],  # 본가 왕복, 월 1회
+    "coffee": [("스타벅스", 4500, 7800, 3), ("이디야커피", 3200, 5500, 2)],            # 공식 앱 결제 가정, 가중치
+    "coffee_month": (32000, 46000),
     "subs": [("유튜브 프리미엄", 14900, 6), ("티빙", 9500, 19)],
     "telecom": ("KT 통신요금", 33000, 24),   # 알뜰 요금제, 자동납부
 }
@@ -781,6 +799,7 @@ def gen_student():
         if day <= last:
             add(pid, b, dt.datetime(y, m, day, 6, 5, 0), name, amt, "TELECOM", status="no_approval", tags={"autopay"})
         scale = len(days) / len(month_days(month))
+        gen_student_mobility(month, pid, b, days, scale)
         total = round_amt(rng.uniform(*STUDENT["month_total"]) * scale, 1000)
         ws = STUDENT["weights"]
         for intent, part in zip(ws.keys(), split_exact(total, list(ws.values()), unit=100)):
@@ -789,9 +808,145 @@ def gen_student():
                 add(pid, b, when, n, a, intent)
 
 
+EV = {
+    "months": CEO["months"],
+    "charge": [("환경부 전기차충전소", 6), ("SK일렉링크 전기차충전", 3), ("차지비 전기차충전", 2), ("E-pit 전기차충전", 1)],
+    "charge_month": (85000, 130000),        # 월 충전요금 (출퇴근 왕복 50km + 주말)
+    "toll_month": (18000, 34000),           # 후불하이패스
+    "coffee": [("스타벅스", 4800, 9800, 4), ("폴바셋", 5500, 9000, 1)],
+    "coffee_month": (30000, 48000),
+    "month_total": (820000, 1020000),       # 그 밖의 생활 소비
+    "weights": {"MART": 30, "RESTAURANT": 20, "ONLINE": 20, "DELIVERY": 10, "ETC": 10, "CVS": 4, "MOVIE": 3, "BEAUTY": 3},
+    "telecom": ("SKT 통신요금", 69000, 21),
+    "subs": [("넷플릭스", 17000, 9), ("티빙", 13500, 14)],
+}
+
+
+def _spread(days, n):
+    return [rng.choice(days) for _ in range(n)]
+
+
+def _at(d, h1, h2):
+    return dt.datetime(d.year, d.month, d.day, rng.randint(h1, h2), rng.randint(0, 59), rng.randint(0, 59))
+
+
+def _coffee(pid, card, cfg, days, scale):
+    total = round_amt(rng.uniform(*cfg["coffee_month"]) * scale, 100)
+    names = cfg["coffee"]
+    while total >= 3000:
+        name, lo, hi, _w = rng.choices(names, weights=[x[3] for x in names])[0]
+        a = min(total, round_amt(rng.uniform(lo, hi), 100))
+        add(pid, card, _at(rng.choice(days), 8, 16), f"{name} {rng.choice(BRANCHES)}", a, "CAFE")
+        total -= a
+
+
+def gen_student_mobility(month, pid, b, days, scale):
+    y, m = map(int, month.split("-"))
+    for name, lo, hi, (n1, n2) in STUDENT["bike"]:
+        for d in _spread(days, max(1, round(rng.randint(n1, n2) * scale))):
+            add(pid, b, _at(d, 8, 21), name, round_amt(rng.uniform(lo, hi), 100), "SHARED_MOBILITY")
+    for _ in range(1 if scale < 0.6 else rng.choice([1, 1, 2])):
+        name, lo, hi = rng.choice(STUDENT["carshare"])
+        add(pid, b, _at(rng.choice(days), 9, 19), name, round_amt(rng.uniform(lo, hi), 100), "SHARED_MOBILITY")
+    if len(days) >= 20:
+        go, back = sorted(rng.sample(days[:-2], 2))
+        for (name, fare), d in zip(STUDENT["express_bus"], (go, back)):
+            add(pid, b, _at(d, 9, 18), name, fare, "INTERCITY")
+    _coffee(pid, b, STUDENT, days, scale)
+
+
+def gen_ev():
+    pid, c = "p6", CARDS["C961"]
+    for when, merchant, amt, _use in transit_rows(use_days_for(dt.date(2026, 5, 1), dt.date(2026, 12, 14), weekday_p=0.08, weekend_p=0.15), rides=(2,)):
+        add(pid, c, when, merchant, amt, "TRANSIT", status="no_approval")
+    for month in EV["months"]:
+        days = _month_range(month, pid)
+        if not days:
+            continue
+        y, m = map(int, month.split("-"))
+        last = days[-1].day
+        scale = len(days) / len(month_days(month))
+        charge = round_amt(rng.uniform(*EV["charge_month"]) * scale, 100)
+        names = EV["charge"]
+        while charge >= 5000:
+            name = rng.choices([x[0] for x in names], weights=[x[1] for x in names])[0]
+            a = min(charge, round_amt(rng.uniform(9000, 24000), 10))
+            add(pid, c, _at(rng.choice(days), 7, 22), name, a, "EV_CHARGING")
+            charge -= a
+        toll = round_amt(rng.uniform(*EV["toll_month"]) * scale, 100)
+        for part in split_exact(toll, [1, 1], unit=100):
+            d = rng.choice(days) + dt.timedelta(days=1)
+            if part > 0 and d <= PERIODS[pid][1].date():
+                add(pid, c, dt.datetime(d.year, d.month, d.day, 5, 30, 0), "후불하이패스 통행료", part, "TOLL", status="no_approval")
+        _coffee(pid, c, EV, days, scale)
+        name, amt, day = EV["telecom"]
+        if day <= last:
+            add(pid, c, dt.datetime(y, m, day, 6, 5, 0), name, amt, "TELECOM", status="no_approval", tags={"autopay"})
+        for name, amt, day in EV["subs"]:
+            if day <= last:
+                add(pid, c, dt.datetime(y, m, day, 3, 0, 0), name, amt, "OTT", tags={"subscription"})
+        total = round_amt(rng.uniform(*EV["month_total"]) * scale, 1000)
+        ws = EV["weights"]
+        for intent, part in zip(ws.keys(), split_exact(total, list(ws.values()), unit=100)):
+            excl = ("블루보틀", "폴바셋", "커피빈") if intent == "CAFE" else ()
+            for when, n, a in fill_budget(part, intent, days, exclude=excl):
+                add(pid, c, when, n, a, intent)
+
+
+SHOPPER = {
+    "months": CEO["months"],
+    "dept": [("현대백화점 대구점", 4), ("현대백화점 판교점", 1)],
+    "dept_visits": (2, 4), "dept_amt": (60000, 230000),
+    "outlet": [("현대프리미엄아울렛 대구점", 3), ("현대시티아울렛 동대문점", 1)],
+    "outlet_visits": (1, 2), "outlet_amt": (50000, 160000),
+    "fuel": ("현대오일뱅크 수성주유소", 2, 3, 50000, 75000),     # 이름, 월 최소·최대 횟수, 금액
+    "coffee": [("스타벅스", 4800, 9500, 4), ("커피빈", 5000, 9000, 1)],
+    "coffee_month": (25000, 40000),
+    "jinair": [("2026-06-03 21:10", 238000), ("2026-09-14 22:40", 312000), ("2026-11-27 20:05", 196000)],
+    "month_total": (380000, 480000),
+    "weights": {"RESTAURANT": 26, "ONLINE": 20, "BEAUTY": 16, "DELIVERY": 12, "CVS": 8, "MART": 10, "MOVIE": 4, "ETC": 4},
+    "telecom": ("LG U+ 통신요금", 59000, 25),
+}
+
+
+def gen_shopper():
+    pid, c = "p7", CARDS["C971"]
+    for when, merchant, amt, _use in transit_rows(use_days_for(dt.date(2026, 5, 1), dt.date(2026, 12, 14), weekday_p=0.3, weekend_p=0.1), rides=(2,)):
+        add(pid, c, when, merchant, amt, "TRANSIT", status="no_approval")
+    for when, amt in SHOPPER["jinair"]:
+        add(pid, c, date_of(when), "진에어", amt, "AIRLINE", tags={"oneoff"})
+    for month in SHOPPER["months"]:
+        days = _month_range(month, pid)
+        if not days:
+            continue
+        y, m = map(int, month.split("-"))
+        last = days[-1].day
+        scale = len(days) / len(month_days(month))
+        weekend = [d for d in days if d.weekday() >= 5] or days
+        for key, vkey, akey in (("dept", "dept_visits", "dept_amt"), ("outlet", "outlet_visits", "outlet_amt")):
+            names = SHOPPER[key]
+            for _ in range(max(1 if key == "dept" else 0, round(rng.randint(*SHOPPER[vkey]) * scale))):
+                name = rng.choices([x[0] for x in names], weights=[x[1] for x in names])[0]
+                add(pid, c, _at(rng.choice(weekend), 12, 19), name, round_amt(rng.uniform(*SHOPPER[akey]), 1000), "DEPARTMENT")
+        name, n1, n2, lo, hi = SHOPPER["fuel"]
+        for d in _spread(days, max(1, round(rng.randint(n1, n2) * scale))):
+            add(pid, c, _at(d, 8, 21), name, round_amt(rng.uniform(lo, hi), 1000), "FUEL")
+        _coffee(pid, c, SHOPPER, days, scale)
+        name, amt, day = SHOPPER["telecom"]
+        if day <= last:
+            add(pid, c, dt.datetime(y, m, day, 6, 5, 0), name, amt, "TELECOM", status="no_approval", tags={"autopay"})
+        total = round_amt(rng.uniform(*SHOPPER["month_total"]) * scale, 1000)
+        ws = SHOPPER["weights"]
+        for intent, part in zip(ws.keys(), split_exact(total, list(ws.values()), unit=100)):
+            for when, n, a in fill_budget(part, intent, days):
+                add(pid, c, when, n, a, intent)
+
+
 def gen_new_personas():
     _with_new_rng(gen_ceo)
     _with_new_rng(gen_student)
+    _with_new_rng(gen_ev)
+    _with_new_rng(gen_shopper)
 
 
 # =============================================================================

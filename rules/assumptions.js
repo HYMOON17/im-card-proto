@@ -89,7 +89,7 @@ window.ASSUMPTIONS = {
     {
       "key": "recommend_pool", "label": "카드 추천 후보",
       "value": ["IM_A_CHECK", "IM_KPASS_CREDIT", "IM_KPASS_CHECK", "IM_TRAVEL", "IM_ZENITH", "IM_Z_CHECK",
-                "IM_LIVING", "IM_UNTACT", "IM_DDOKDI_CHECK", "IM_SKYPASS_V2_GOLD", "IM_MODU_GREEN", "IM_CEO"],
+                "IM_LIVING", "IM_UNTACT", "IM_DDOKDI_CHECK", "IM_SKYPASS_V2_GOLD", "IM_MODU_GREEN", "IM_CEO", "IM_GREEN_ANYWHERE", "IM_HYUNDAI_DEPT_CHECK"],
       "unit": "", "status": "temporary",
       "editable_by": ["planner"],
       "ui": { "screen": "planner", "control": "multiselect" },
@@ -114,7 +114,7 @@ window.ASSUMPTIONS = {
       "value": {
         "method": "merchant_name",
         "certainty": "confirmed",
-        "online_merchants": ["쿠팡", "컬리", "무신사", "오늘의집", "배달의민족", "요기요", "넷플릭스", "유튜브 프리미엄", "티빙", "디즈니플러스", "디즈니+", "웨이브", "밀리의서재", "멜론", "FLO", "지니뮤직", "G마켓", "11번가", "네이버쇼핑", "NOL", "여기어때"],
+        "online_merchants": ["쿠팡", "컬리", "무신사", "오늘의집", "배달의민족", "요기요", "넷플릭스", "유튜브 프리미엄", "티빙", "디즈니플러스", "디즈니+", "웨이브", "밀리의서재", "멜론", "FLO", "지니뮤직", "G마켓", "11번가", "네이버쇼핑", "NOL", "여기어때", "진에어"],
         "offline_suffixes": ["점"]
       },
       "unit": "", "status": "temporary",

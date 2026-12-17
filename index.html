@@ -594,7 +594,7 @@ nav.tabs button.off { opacity: .6; }
   var DEMO = {
     asof: "2026-12-15T23:59:59",           // 시연 기준일 (assumptions demo_asof와 같음)
     checkout_dtime: "2026-12-16T12:00:00",  // 결제 전 비교의 '지금 결제' 시각
-    personas: ["p1", "p2", "p3", "p4", "p5"], // p4·p5 = 12-17 AI·고객층 줄 (docs/ai_line.md)
+    personas: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"], // p4~p7 = 12-17 AI·고객층 줄 (docs/ai_line.md)
     presets: [
       { merchant_name: "배달의민족", amount: 36000 },
       { merchant_name: "이마트 칠곡점", amount: 40000 },
@@ -610,7 +610,7 @@ nav.tabs button.off { opacity: .6; }
     c1_fold_ms: 160,          // C1 카드 뒤집기: 접힘 0.15초 뒤 반대 면으로 바꿈 (피그마 Flip Card 0.15초 EASE_IN + 0.18초 OUT_CUBIC)
     loading_step_ms: 900,
     tax_loading_step_ms: 875, // B1-3 연말정산 AI 분석 중: 4단계 × 0.875초 = 3.5초 (피그마 D "AI 분석(3.5초)")     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 = 피그마 Loading/AI Analysis Hero 한 단계 0.9초 (12-16 3차. 보여주기용, 계산은 이미 끝나 있음)
-    start: { p1: "home", p2: "rec", p3: "home", p4: "rec", p5: "rec" }, // 고객별 시작 화면 (step5_plan 1장)
+    start: { p1: "home", p2: "rec", p3: "home", p4: "rec", p5: "rec", p6: "rec", p7: "rec" }, // 고객별 시작 화면 (step5_plan 1장)
     hero_chip_top: 2,
     remain_options: [300000, 600000, 900000], // B4 남은 12월 결제할 금액 고르기 (피그마 시트, 보여주기용 선택지)         // A3 카드 이름 아래 혜택 영역 칩 수 (피그마 A3)
     rec_spend_top: 3,         // A2 한 달 평균 소비 블록에 따로 보이는 업종 수 (피그마 A2: 3개 + 기타)
@@ -1226,7 +1226,7 @@ nav.tabs button.off { opacity: .6; }
   function openPersonaPick() {
     showSheet(sheetHeadX(t("ppick.title"), t("ppick.sub")) + DEMO.personas.map(function (p) {
       var c = customer(p);
-      return '<button class="pp-row' + (p === state.pid && !state.intro ? " on" : "") + '" data-pid="' + p + '" data-pflow="1"><span><b>' + esc((c ? c.name : p) + " · " + t("pstart." + p + "_role")) + '</b></span><span class="pp-tag">' + esc(t("pstart." + p + "_tag")) + '<span class="chev">' + ICON.chevron + "</span></span></button>";
+      return '<button class="pp-row' + (DEMO.personas.length > 5 ? " pp-compact" : "") + (p === state.pid && !state.intro ? " on" : "") + '" data-pid="' + p + '" data-pflow="1"><span><b>' + esc((c ? c.name : p) + " · " + t("pstart." + p + "_role")) + '</b></span><span class="pp-tag">' + esc(t("pstart." + p + "_tag")) + '<span class="chev">' + ICON.chevron + "</span></span></button>";
     }).join("") + '<div class="sheet-note">' + esc(t("ppick.note")) + "</div>" + sheetClose());
   }
   function introSeen(v) { try { if (v) localStorage.setItem("imcard_intro_seen", "1"); return localStorage.getItem("imcard_intro_seen") === "1"; } catch (e) { return !!v; } }

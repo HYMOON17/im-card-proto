@@ -107,7 +107,7 @@ const url = "file://" + file;
   // 첫 접속: 0 서비스 소개 → 카드 연결하기 → 시연 고객 고르기 → P1 시작 → 홈 (피그마 12-16 P)
   await check("0 서비스 소개"); await click('button[data-intro="connect"]'); await click('button[data-intro="pick"]');
   await click('#sheet button[data-pid="p1"]'); await check("P1 시작"); await click('button[data-pstart]');
-  for (const pid of ["p1", "p2", "p3", "p4", "p5"]) {
+  for (const pid of ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]) {
     await toHub(); await click("button[data-menu]");
     await click('#sheet button[data-pid="' + pid + '"]'); await click('button[data-pstart]');
     for (const [tab, route] of [["home", ['button[data-tab="home"]']], ["product", ['button[data-tab="product"]']],

@@ -28,6 +28,12 @@ window.AI_OUTPUTS = {
    "method": "llm"
   },
   {
+   "merchant_name": "ABC마트 칠곡점",
+   "category": "ETC",
+   "confidence": 0.85,
+   "method": "llm"
+  },
+  {
    "merchant_name": "GN스토어",
    "category": "ETC",
    "confidence": 0.4,
@@ -64,6 +70,12 @@ window.AI_OUTPUTS = {
    "method": "llm"
   },
   {
+   "merchant_name": "교보문고 범어점",
+   "category": "ETC",
+   "confidence": 0.9,
+   "method": "llm"
+  },
+  {
    "merchant_name": "교보문고 수성못점",
    "category": "ETC",
    "confidence": 0.9,
@@ -88,6 +100,12 @@ window.AI_OUTPUTS = {
    "method": "llm"
   },
   {
+   "merchant_name": "노브랜드버거 반월당점",
+   "category": "FASTFOOD",
+   "confidence": 0.95,
+   "method": "llm"
+  },
+  {
    "merchant_name": "노브랜드버거 범어점",
    "category": "FASTFOOD",
    "confidence": 0.95,
@@ -95,6 +113,12 @@ window.AI_OUTPUTS = {
   },
   {
    "merchant_name": "노브랜드버거 수성못점",
+   "category": "FASTFOOD",
+   "confidence": 0.95,
+   "method": "llm"
+  },
+  {
+   "merchant_name": "노브랜드버거 칠곡점",
    "category": "FASTFOOD",
    "confidence": 0.95,
    "method": "llm"
@@ -121,6 +145,12 @@ window.AI_OUTPUTS = {
    "merchant_name": "다온시장 엄마반찬",
    "category": "ETC",
    "confidence": 0.8,
+   "method": "llm"
+  },
+  {
+   "merchant_name": "미래정형외과의원 경대북문점",
+   "category": "ETC",
+   "confidence": 0.9,
    "method": "llm"
   },
   {
@@ -172,6 +202,18 @@ window.AI_OUTPUTS = {
    "method": "llm"
   },
   {
+   "merchant_name": "온누리약국 경대북문점",
+   "category": "ETC",
+   "confidence": 0.9,
+   "method": "llm"
+  },
+  {
+   "merchant_name": "온누리약국 대구역점",
+   "category": "ETC",
+   "confidence": 0.9,
+   "method": "llm"
+  },
+  {
    "merchant_name": "온누리약국 동성로점",
    "category": "ETC",
    "confidence": 0.9,
@@ -196,13 +238,43 @@ window.AI_OUTPUTS = {
    "method": "llm"
   },
   {
+   "merchant_name": "온누리약국 칠곡점",
+   "category": "ETC",
+   "confidence": 0.9,
+   "method": "llm"
+  },
+  {
    "merchant_name": "유니클로 경대북문점",
    "category": "ETC",
    "confidence": 0.85,
    "method": "llm"
   },
   {
+   "merchant_name": "유니클로 대구역점",
+   "category": "ETC",
+   "confidence": 0.85,
+   "method": "llm"
+  },
+  {
    "merchant_name": "유니클로 동성로점",
+   "category": "ETC",
+   "confidence": 0.85,
+   "method": "llm"
+  },
+  {
+   "merchant_name": "유니클로 반월당점",
+   "category": "ETC",
+   "confidence": 0.85,
+   "method": "llm"
+  },
+  {
+   "merchant_name": "유니클로 범어점",
+   "category": "ETC",
+   "confidence": 0.85,
+   "method": "llm"
+  },
+  {
+   "merchant_name": "유니클로 수성못점",
    "category": "ETC",
    "confidence": 0.85,
    "method": "llm"

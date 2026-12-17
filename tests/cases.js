@@ -1243,14 +1243,35 @@
       t.eq("소득공제", [y.ok, y.error_code], [false, "NO_WAGE_INCOME"]);
       t.eq("홈 연말정산 배너", t.E.homeNotices(c, ctx).tax_banner, null);
     } },
-    { id: "INT-P5-STUDENT", title: "정새내(대학생, 12-17): 대표님 카드는 발급 대상 아님(not_eligible). 체크 1·2위(A 체크·똑디) 차이가 작아 close_call, 연회비·실적 조건은 같고 확정분은 1위 편", fn: function (t, cache) {
+    { id: "INT-P5-STUDENT", title: "정새내(차 없는 대학생, 12-17): 신용 1위 어디로든 그린(공유 모빌리티·버스·고속버스·커피). 대표님 카드는 발급 대상 아님(not_eligible). 체크 1·2위(A 체크·똑디) 차이가 작아 close_call, 연회비·실적 조건은 같고 확정분은 1위 편", fn: function (t, cache) {
+      t.needRule("IM_GREEN_ANYWHERE");
       var c = custOf(t.env, cache, "p5");
       var r = t.E.recommendCards(c, t.ctx());
+      t.eq("신용 1위", byId(r.groups, "group_id", "credit").best, "IM_GREEN_ANYWHERE");
       t.eq("not_eligible", (r.not_eligible || []).map(function (x) { return x.product_code; }), ["IM_CEO"]);
       var check = byId(r.groups, "group_id", "check");
       var cc = check.explain.close_call;
       t.ok("체크 close_call", !!cc, check.explain.runner_up && check.explain.runner_up.diff);
       t.eq("기준 편", cc && cc.factors.map(function (f) { return f.code + ":" + f.favors; }), ["CLOSE_CONFIRMED:best", "CLOSE_ANNUAL_FEE:same", "CLOSE_REQUIREMENT:same"]);
+    } },
+    { id: "INT-P6-EV", title: "한충전(전기차 직장인, 12-17): 신용 1위 어디로든 그린이고 2위와 차이가 커서 close_call 없음. 혜택 중 전기차 충전 영역이 가장 큼. 근로소득이 있어 연말정산 계산됨", fn: function (t, cache) {
+      t.needRule("IM_GREEN_ANYWHERE");
+      var c = custOf(t.env, cache, "p6");
+      var ctx = t.ctx();
+      var r = t.E.recommendCards(c, ctx);
+      var credit = byId(r.groups, "group_id", "credit");
+      t.eq("신용 1위·close_call", [credit.best, credit.explain.close_call], ["IM_GREEN_ANYWHERE", null]);
+      var g = byId(r.ranking, "product_code", "IM_GREEN_ANYWHERE");
+      t.eq("가장 큰 혜택 영역", g.by_category && g.by_category[0] && g.by_category[0].category, "EV_CHARGING");
+      t.ok("연말정산 계산", t.E.calcYearEndTax(c, ctx).ok === true);
+    } },
+    { id: "INT-P7-SHOPPER", title: "오쇼핑(백화점 단골·체크카드만, 12-17): 체크 1위 현대백화점 체크이고 가장 큰 혜택 영역은 백화점. 판매 확인 전 카드라 규칙 status draft", fn: function (t, cache) {
+      t.needRule("IM_HYUNDAI_DEPT_CHECK");
+      var c = custOf(t.env, cache, "p7");
+      var r = t.E.recommendCards(c, t.ctx());
+      t.eq("체크 1위", byId(r.groups, "group_id", "check").best, "IM_HYUNDAI_DEPT_CHECK");
+      var h = byId(r.ranking, "product_code", "IM_HYUNDAI_DEPT_CHECK");
+      t.eq("가장 큰 혜택 영역", h.by_category && h.by_category[0] && h.by_category[0].category, "DEPARTMENT");
     } },
     { id: "INT-CLOSE-CALL-SCENES", title: "차이 작을 때 기준(12-17)은 순위를 바꾸지 않음: 이소비 신용 트래블 1위(차이 35,090 → close_call 없음), 박연말 신용 ZENITH 1위 그대로이고 close_call 3개 기준은 모두 트래블 편(leans runner_up)", fn: function (t, cache) {
       var ctx = t.ctx();

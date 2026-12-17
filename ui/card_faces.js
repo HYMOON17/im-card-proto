@@ -14,6 +14,9 @@ window.CARD_FACES = {
     "IM_Z_CHECK":         { "from": "#22352E", "to": "#4A5D56", "text": "light", "short": "Z CHECK", "image": null },
     "IM_SKYPASS_V2_GOLD": { "from": "#8C6A2F", "to": "#D4AF6A", "text": "light", "short": "SKYPASS GOLD", "image": null, "premium": true },
     "IM_MODU_GREEN":      { "from": "#2D6A4F", "to": "#74C69D", "text": "light", "short": "GREEN", "image": null },
-    "IM_ZENITH":          { "from": "#111614", "to": "#3A4440", "text": "light", "short": "ZENITH", "image": null, "premium": true }
+    "IM_ZENITH":          { "from": "#111614", "to": "#3A4440", "text": "light", "short": "ZENITH", "image": null, "premium": true },
+    "IM_CEO":             { "from": "#2B3A55", "to": "#5C7AA8", "text": "light", "short": "대표님", "image": null },
+    "IM_GREEN_ANYWHERE":  { "from": "#1F9D3A", "to": "#7BD389", "text": "light", "short": "어디로든 GREEN", "image": null },
+    "IM_HYUNDAI_DEPT_CHECK": { "from": "#1F3B34", "to": "#E7B7C8", "text": "light", "short": "THE HYUNDAI", "image": null }
   }
 };
