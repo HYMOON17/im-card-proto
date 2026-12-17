@@ -1322,6 +1322,8 @@
       if (!ty.rules) return err("RULE_UNSUPPORTED", { year: ty.year, file: "TAX_RULES" });
       var yr = ty.rules;
       var income = taxIncome(customer, opts);
+      // 근로소득이 없으면(개인사업자만 등) 신용카드 등 소득공제 대상이 아니다 (12-17, 사업소득은 5월 종합소득세 → 화면 B-2)
+      if (!(income > 0)) return err("NO_WAGE_INCOME", { persona_id: customer.persona_id });
       var children = customer.profile.children || 0;
       var usage = emptyUsage();
       var pending = { count: 0, amount: 0 };
@@ -1836,8 +1838,37 @@
       best: best.product_code, best_net: bestNet,
       runner_up: second ? { product_code: second.product_code, net: netOf(second), diff: bestNet - netOf(second) } : null,
       conditions: conditions,
-      without: without
+      without: without,
+      close_call: second ? closeCall(best, second, ctx) : null
     };
+  }
+
+  // 차이가 작은 1·2위 (12-17, 멘토 "카드별 혜택 차이가 크지 않은데 왜 이 카드?"):
+  // 순위는 연간 예상 순혜택 그대로 두고, 차이가 recommend_close_margin 안이면 함께 볼 기준을 돌려준다.
+  // 기준: 확정분(가정 없이도 받는 금액), 연회비, 첫 혜택 구간의 전월 실적 조건. 각 기준이 어느 카드 편인지(favors).
+  function closeCall(best, second, ctx) {
+    var m = aval(ctx, "recommend_close_margin") || {};
+    var bestNet = netOf(best), diff = bestNet - netOf(second);
+    var lim = Math.max(m.krw || 0, Math.floor(Math.max(0, bestNet) * (m.ratio || 0)));
+    if (diff > lim) return null;
+    function req(r) {
+      var rule = ruleOf(ctx, r.product_code);
+      var t = rule ? firstRequirement(rule) : null;
+      return t ? t.min_prev_month : 0;
+    }
+    function fav(a, b, higherBetter) {
+      if (a === b) return "same";
+      return (higherBetter ? a > b : a < b) ? "best" : "runner_up";
+    }
+    var fb = -(best.items.annual_fee || 0), fs = -(second.items.annual_fee || 0);
+    var factors = [
+      { code: "CLOSE_CONFIRMED", best: best.annual_net.confirmed, runner_up: second.annual_net.confirmed, favors: fav(best.annual_net.confirmed, second.annual_net.confirmed, true) },
+      { code: "CLOSE_ANNUAL_FEE", best: fb, runner_up: fs, favors: fav(fb, fs, false) },
+      { code: "CLOSE_REQUIREMENT", best: req(best), runner_up: req(second), favors: fav(req(best), req(second), false) }
+    ];
+    var nb = factors.filter(function (f) { return f.favors === "best"; }).length;
+    var nr = factors.filter(function (f) { return f.favors === "runner_up"; }).length;
+    return { margin: lim, diff: diff, factors: factors, leans: nb > nr ? "best" : nr > nb ? "runner_up" : "even" };
   }
 
   function notImpl(name) {

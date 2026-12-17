@@ -1229,6 +1229,37 @@
       t.eq("박연말 판단 보류 건수", y1.pending && y1.pending.count, 2);
       t.eq("박연말 공제 결과 같음", JSON.stringify(y1.deduction || y1.result || null), JSON.stringify(y0.deduction || y0.result || null));
     } },
+    { id: "INT-P4-CEO", title: "최대표(개인사업자, 12-17): 대표님 카드가 신용 후보에 들고(발급 대상), ZENITH와 차이가 3만 원 이내라 close_call이 생김. 근로소득이 없어 카드 소득공제 계산은 NO_WAGE_INCOME, 홈 연말정산 배너 없음", fn: function (t, cache) {
+      t.needRule("IM_CEO");
+      var c = custOf(t.env, cache, "p4");
+      var ctx = t.ctx();
+      var r = t.E.recommendCards(c, ctx);
+      var credit = byId(r.groups, "group_id", "credit");
+      t.ok("대표님 카드 신용 후보", credit.product_codes.indexOf("IM_CEO") >= 0 && credit.product_codes.indexOf("IM_CEO") <= 1, credit.product_codes.slice(0, 3));
+      t.eq("not_eligible 없음", (r.not_eligible || []).length, 0);
+      t.ok("1·2위 차이 작음 → close_call", !!credit.explain.close_call, credit.explain.runner_up && credit.explain.runner_up.diff);
+      t.eq("기준 3개", credit.explain.close_call && credit.explain.close_call.factors.map(function (f) { return f.code; }), ["CLOSE_CONFIRMED", "CLOSE_ANNUAL_FEE", "CLOSE_REQUIREMENT"]);
+      var y = t.E.calcYearEndTax(c, ctx);
+      t.eq("소득공제", [y.ok, y.error_code], [false, "NO_WAGE_INCOME"]);
+      t.eq("홈 연말정산 배너", t.E.homeNotices(c, ctx).tax_banner, null);
+    } },
+    { id: "INT-P5-STUDENT", title: "정새내(대학생, 12-17): 대표님 카드는 발급 대상 아님(not_eligible). 체크 1·2위(A 체크·똑디) 차이가 작아 close_call, 연회비·실적 조건은 같고 확정분은 1위 편", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p5");
+      var r = t.E.recommendCards(c, t.ctx());
+      t.eq("not_eligible", (r.not_eligible || []).map(function (x) { return x.product_code; }), ["IM_CEO"]);
+      var check = byId(r.groups, "group_id", "check");
+      var cc = check.explain.close_call;
+      t.ok("체크 close_call", !!cc, check.explain.runner_up && check.explain.runner_up.diff);
+      t.eq("기준 편", cc && cc.factors.map(function (f) { return f.code + ":" + f.favors; }), ["CLOSE_CONFIRMED:best", "CLOSE_ANNUAL_FEE:same", "CLOSE_REQUIREMENT:same"]);
+    } },
+    { id: "INT-CLOSE-CALL-SCENES", title: "차이 작을 때 기준(12-17)은 순위를 바꾸지 않음: 이소비 신용 트래블 1위(차이 35,090 → close_call 없음), 박연말 신용 ZENITH 1위 그대로이고 close_call 3개 기준은 모두 트래블 편(leans runner_up)", fn: function (t, cache) {
+      var ctx = t.ctx();
+      var p2 = byId(t.E.recommendCards(custOf(t.env, cache, "p2"), ctx).groups, "group_id", "credit").explain;
+      t.eq("이소비", [p2.best, p2.close_call], ["IM_TRAVEL", null]);
+      var p3 = byId(t.E.recommendCards(custOf(t.env, cache, "p3"), ctx).groups, "group_id", "credit").explain;
+      t.eq("박연말 1위", p3.best, "IM_ZENITH");
+      t.eq("박연말 기준", p3.close_call && p3.close_call.leans, "runner_up");
+    } },
     { id: "INT-P2-OCT-TIER", title: "이소비 9월 고액 소비 → K-패스 신용 10월 60만 구간 (V3 2-4 C)", fn: function (t, cache) {
       t.needRule("IM_KPASS_CREDIT");
       var c = custOf(t.env, cache, "p2");

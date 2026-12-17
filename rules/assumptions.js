@@ -17,6 +17,13 @@ window.ASSUMPTIONS = {
       "note": "현금 전환 가능(모두의그린카드 안내)"
     },
     {
+      "key": "recommend_close_margin", "label": "추천 1·2위 차이가 작다고 보는 기준",
+      "value": { "krw": 30000, "ratio": 0.1 }, "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "json" },
+      "note": "연간 예상 순혜택 차이가 3만 원 이하이거나 1위 금액의 10% 이하이면 '비슷함'으로 보고 확정분·연회비·실적 조건을 함께 보여 준다. 순위는 바꾸지 않음 (12-17, 멘토 질문 대응)"
+    },
+    {
       "key": "bc_corp_point_value_krw", "label": "BC 기업포인트 1포인트 가치",
       "value": 1, "unit": "원", "status": "temporary",
       "editable_by": ["planner"],

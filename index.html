@@ -594,7 +594,7 @@ nav.tabs button.off { opacity: .6; }
   var DEMO = {
     asof: "2026-12-15T23:59:59",           // 시연 기준일 (assumptions demo_asof와 같음)
     checkout_dtime: "2026-12-16T12:00:00",  // 결제 전 비교의 '지금 결제' 시각
-    personas: ["p1", "p2", "p3"],
+    personas: ["p1", "p2", "p3", "p4", "p5"], // p4·p5 = 12-17 AI·고객층 줄 (docs/ai_line.md)
     presets: [
       { merchant_name: "배달의민족", amount: 36000 },
       { merchant_name: "이마트 칠곡점", amount: 40000 },
@@ -610,7 +610,7 @@ nav.tabs button.off { opacity: .6; }
     c1_fold_ms: 160,          // C1 카드 뒤집기: 접힘 0.15초 뒤 반대 면으로 바꿈 (피그마 Flip Card 0.15초 EASE_IN + 0.18초 OUT_CUBIC)
     loading_step_ms: 900,
     tax_loading_step_ms: 875, // B1-3 연말정산 AI 분석 중: 4단계 × 0.875초 = 3.5초 (피그마 D "AI 분석(3.5초)")     // "내게 맞는 혜택 찾기" 로딩 화면 한 단계 시간 = 피그마 Loading/AI Analysis Hero 한 단계 0.9초 (12-16 3차. 보여주기용, 계산은 이미 끝나 있음)
-    start: { p1: "home", p2: "rec", p3: "home" }, // 고객별 시작 화면 (step5_plan 1장)
+    start: { p1: "home", p2: "rec", p3: "home", p4: "rec", p5: "rec" }, // 고객별 시작 화면 (step5_plan 1장)
     hero_chip_top: 2,
     remain_options: [300000, 600000, 900000], // B4 남은 12월 결제할 금액 고르기 (피그마 시트, 보여주기용 선택지)         // A3 카드 이름 아래 혜택 영역 칩 수 (피그마 A3)
     rec_spend_top: 3,         // A2 한 달 평균 소비 블록에 따로 보이는 업종 수 (피그마 A2: 3개 + 기타)
@@ -1211,7 +1211,7 @@ nav.tabs button.off { opacity: .6; }
         title: "", hideTitle: true, bg: "white", intro: true, cta: '<button class="btn-primary" data-intro="connect">' + esc(t("intro.cta")) + "</button>" };
     }
     var pid = state.pid, n = DEMO.personas.indexOf(pid) + 1, c = customer(pid), prof = (c && c.profile) || {};
-    var kv = [[t("pstart.salary"), t("pstart.salary_v", { amount: man(prof.annual_income || 0) })], [t("pstart.cards"), t("pstart." + pid + "_cards")], [t("pstart." + pid + "_k3"), t("pstart." + pid + "_v3")]];
+    var kv = [[t("pstart.salary"), prof.annual_income > 0 ? t("pstart.salary_v", { amount: man(prof.annual_income) }) : t("pstart.salary_none")], [t("pstart.cards"), t("pstart." + pid + "_cards")], [t("pstart." + pid + "_k3"), t("pstart." + pid + "_v3")]];
     var steps2 = t("pstart." + pid + "_s").split("|").map(function (x, i) { return '<li><span class="in-n">' + (i + 1) + "</span>" + esc(x) + "</li>"; }).join("");
     return { html: '<div class="intro pstart"><span class="in-badge">' + esc(t("pstart.label", { n: n })) + '</span><h1 class="in-title">' + esc(c ? c.name : pid) + '</h1><p class="in-sub">' + esc(t("pstart." + pid + "_who")) + "</p>" +
       '<div class="in-box">' + kv.map(function (r) { return '<div class="in-row"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>"; }).join("") + '</div><div class="in-quote">' + esc(t("pstart." + pid + "_q")) + "</div>" +
