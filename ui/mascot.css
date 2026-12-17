@@ -122,7 +122,7 @@
 /* 피그마 A3 추천 카드 상세 (12-16) */
 .product-hero .hero-chips { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
 .product-hero .hero-chip { padding: 5px 12px; border-radius: 999px; background: #fff; font-size: 13px; color: var(--label-normal); }
-.product-hero .hero-fee { margin-top: 20px; font-size: 14px; color: #E5484D; }
+.product-hero .hero-fee { margin-top: 20px; font-size: 14px; color: #9E9E9E; } /* V3 12-17: 회색 */
 .a3-sum { margin: 0 calc(-1 * var(--screen-pad)); padding: 20px var(--screen-pad); background: var(--background-normal-alternative); border-radius: 0 0 20px 20px; }
 .a3-sum-l { display: flex; align-items: center; gap: 4px; font-size: 15px; color: var(--label-neutral); }
 .a3-sum-v { font-size: 26px; line-height: 1.4; font-weight: var(--fw-bold); color: var(--primary-normal); margin-top: 4px; }
@@ -461,27 +461,29 @@ button.b1-card { cursor: default; }
 /* ---- 피그마 12-16 C2 카드 실적 상세 · C4 결제 내역 · C3 결제 전 비교 ---- */
 .c2v2 { padding-top: 8px; }
 .c2-top { display: flex; align-items: center; gap: 8px; }
-.c2-pick { display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--label-strong); padding: 0; cursor: pointer; }
+.c2-pick { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 700; color: var(--label-strong); padding: 0; cursor: pointer; }
 .c2-pick svg { width: 18px; height: 18px; }
 .c2-top .badge { margin-left: auto; }
-.c2-cap { display: flex; align-items: center; gap: 4px; margin-top: 24px; font-size: 14px; color: var(--label-neutral); }
+.c2-cap { display: flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 15px; color: #9E9E9E; } /* V3 12-17 */
 .c2-big { font-size: 28px; font-weight: 700; margin-top: 4px; color: var(--label-strong); }
-.c2-left { font-size: 14px; color: var(--label-alternative); margin-top: 4px; }
-.c2-scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-alternative); }
-.c2-fill { font-size: 14px; font-weight: 700; color: var(--im-primary, #00A88F); margin-top: 10px; }
-.c2-fc { font-size: 14px; color: #F59A00; margin-top: 6px; }
+.c2-left { font-size: 15px; font-weight: 400; color: #9E9E9E; margin: 2px 0 16px; } /* V3: 전체 회색 Regular 15 */
+.c2-scale { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; font-weight: 400; color: #9E9E9E; }
+.c2-fill { font-size: 15px; font-weight: 700; color: #12A58A; margin-top: 16px; text-align: left; }
+.c2-fc { font-size: 15px; color: #FF9400; margin-top: 6px; text-align: left; }
 .c2-fc.ok { color: var(--im-primary, #00A88F); }
-.c2-use { margin-top: 20px; border: 1px solid var(--line-normal, #E6E8EA); border-radius: 16px; padding: 16px; }
-.c2-use-top { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
-.c2-use-top b { font-size: 20px; }
-.c2-use-row { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 10px 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--label-neutral); cursor: pointer; }
+.c2-use { margin-top: 28px; background: #fff; border: 1px solid #E5E8EB; border-radius: 16px; padding: 20px 24px; }
+.c2-use-top { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+.c2-use-top .t-caption { font-size: 15px; color: #9E9E9E; }
+.c2-use-top b { font-size: 22px; font-weight: 700; color: var(--label-strong); } /* V3: 22 Bold */
+.c2-use-row { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 7px 0; border: 0; background: none; font: inherit; font-size: 14px; color: #9E9E9E; cursor: pointer; }
 .c2-use-row b { display: inline-flex; align-items: center; gap: 2px; color: var(--label-strong); }
 .c2-use-row .chev svg { width: 16px; height: 16px; }
 .c2-use-row i.dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 8px; background: #FFA51F; }
 .c2-use-row i.dot.gray { background: #C9CED3; }
 .c2-tip { display: block; padding: 0; margin-top: 16px; }
 .c2-c3 { display: flex; width: 100%; justify-content: space-between; align-items: center; margin-top: 10px; border: 1px solid var(--im-primary, #00A88F); background: #fff; border-radius: 12px; padding: 14px 16px; font: inherit; font-size: 15px; font-weight: 700; color: var(--im-primary, #00A88F); cursor: pointer; }
-.c2-links { margin-top: 16px; }
+.c2-links { margin-top: 12px; }
+.c2-links .c2-link { margin: 12px 0 0; padding: 18px 20px; border-radius: 16px; background: #EEF1F2; font-size: 15px; font-weight: 700; color: #1A1A1F; } /* V3: 세 줄 회색 둥근 버튼, Bold 15 */
 .c4-head { font-size: 20px; font-weight: 700; margin: 6px 0 16px; }
 .c4-tabs { margin-bottom: 12px; }
 .c4-note { font-size: 13px; color: var(--label-alternative); background: var(--fill-normal, #F4F5F6); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
@@ -617,3 +619,22 @@ button.tip.tip-go { width: 100%; border: 0; font-family: inherit; text-align: le
 .b1-row { align-items: center; margin-top: 8px; }
 .b1-row .b1-cname { font-size: 15px; }
 .a2-held { display: block; margin-bottom: 4px; }
+.b3-src { margin-top: 8px; } /* 피그마 V3 12-17: 올해 카드 사용금액 맨 아래 자료 출처 */
+.a2-vs { display: block; margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #F4F6F6; font-size: 14px; line-height: 1.5; color: var(--label-neutral); text-align: left; } /* 피그마 V3-3 12-17: 2위와 차이 */
+.a2-vs b { color: #12A58A; font-weight: 700; }
+/* 피그마 V3-3 12-17: A3 왜 이 카드를 추천했나요 */
+.a3w-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; font-size: 15px; color: var(--label-alternative); }
+.a3w-row b { font-size: 16px; color: var(--label-neutral); }
+.a3w-row.on { color: var(--label-strong); font-weight: 700; }
+.a3w-row.on b { color: #12A58A; }
+.a3w-bar { height: 8px; border-radius: 4px; background: #F0F3F3; margin-top: 8px; overflow: hidden; }
+.a3w-bar span { display: block; height: 100%; border-radius: 4px; background: #C9CED3; }
+.a3w-row.on + .a3w-bar span { background: #12A58A; }
+.a3w-box { margin-top: 20px; padding: 18px 20px; border-radius: 14px; background: #F4F6F6; }
+.a3w-h { font-size: 15px; font-weight: 700; color: var(--label-strong); margin-bottom: 4px; }
+.a3w-c { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 12px; font-size: 15px; color: var(--label-neutral); }
+.a3w-c .li-main { display: flex; flex-direction: column; gap: 2px; }
+.a3w-c b { font-size: 15px; color: var(--label-strong); white-space: nowrap; }
+.a3w-wo { margin-top: 16px; padding-top: 14px; border-top: 1px solid #E5E8EB; font-size: 15px; line-height: 1.55; color: var(--label-neutral); }
+.a3w-wo b { color: var(--label-strong); }
+.calc-mile { margin: -4px 0 8px; color: #9E9E9E; }

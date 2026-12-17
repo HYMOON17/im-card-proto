@@ -177,7 +177,11 @@ const url = "file://" + file;
   await toHub(); await click("button[data-menu]"); await click('#sheet button[data-pid="p1"]'); await click('button[data-pstart]'); await click('button[data-tab="home"]');
   // A3 가진 카드 → '내 카드 실적 보기' → 실적 상세 → 뒤로 = A3
   await toHub(); await click('button[data-tab="product"]'); await click('button[data-goto="cards"]'); await click("button[data-find]"); await waitLoading();
-  await click('#main button[data-s2="IM_A_CHECK"]'); await check("A3 가진 카드");
+  if ((await pg.$$("#main .a2-vs")).length < 2) errs.push("A2 추천 카드에 2위와 차이 줄이 없음 (V3)");
+  await click('#main button[data-s2="IM_TRAVEL"]'); await check("A3 트래블 추천 근거 (V3)");
+  if (!(await pg.$("#main .a3w-box .a3w-wo"))) errs.push("A3 트래블에 계산에 넣은 조건·조건 빠지면 줄이 없음 (V3)");
+  await click("button[data-back]");
+    await click('#main button[data-s2="IM_A_CHECK"]'); await check("A3 가진 카드");
   if (await pg.$("#main .donut-wrap")) errs.push("A3 업종별 도넛은 뺐어야 함 (12-16)");
   await click('#cta button[data-detail]'); await check("A3 → 내 카드 실적"); await click("button[data-back]");
   if (!(await pg.$('#cta button[data-detail]'))) errs.push("내 카드 실적 → 뒤로 = A3");
@@ -220,11 +224,10 @@ const url = "file://" + file;
   if (!(await pg.$(".b3-state.after"))) errs.push("B3에 내 상태 카드(기준금액 넘음)가 없음");
   for (const k of ["irp", "house"]) { await click('button[data-sheet="' + k + '"]'); await check("시트 " + k); await closeSheet(); }
   await click('button[data-sheet="addcard"]'); await check("다른 카드사 카드 더하기"); await click('#sheet button[data-sheet="addcard_done"]'); await check("카드사 연결 완료"); await closeSheet();
-  // 분류하지 못한 결제 시트 (12-16 3차): 칩을 고르면 엔진이 다시 계산해 "계산에 넣었어요"가 떠야 함, 다시 누르면 취소
-  await click(".b3-pend"); await check("분류 못한 결제 시트");
-  await click(".b3-pchip"); if (!(await pg.$(".sheet .b3-pdone"))) errs.push("분류 못한 결제 칩을 골라도 계산에 넣었다는 줄이 없음");
-  await click(".b3-pchip.on"); if (await pg.$(".sheet .b3-pdone")) errs.push("분류 못한 결제 칩을 다시 눌러도 고르기가 안 풀림");
-  await closeSheet();
+  // 피그마 V3(12-17): 분류하지 못한 결제 줄·시트를 뺐다 (1~9월은 홈택스 자료). 대신 자료 출처 한 줄
+  if (await pg.$(".b3-pend")) errs.push("B3에 분류 못한 결제 줄이 남아 있음 (V3에서 뺌)");
+  if (!(await pg.$(".b3-src"))) errs.push("B3에 1~9월 홈택스 자료 안내 줄이 없음 (V3)");
+  await click('button[data-sheet="taxnotice"]'); await check("안내사항 시트 (V3)"); await closeSheet();
   if (!(await pg.$(".b3-cmp"))) errs.push("B3에 신용/체크 비교 카드가 없음 (UI팀 12-16)");
   await click(".b3-cmp-go"); await check("B3 비교 카드 → B4"); await click("button[data-back]");
   await click('button[data-s3="scenario"]');

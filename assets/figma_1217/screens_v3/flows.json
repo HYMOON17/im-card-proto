@@ -1,0 +1,764 @@
+[
+ {
+  "screen": "V3 · B1 정보 제공 동의",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "654:22",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · B1 정보 제공 동의",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "654:22",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · B1 정보 제공 동의",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "654:22",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈",
+  "motion": "스마트 애니메이트(같은 이름 레이어끼리 움직임) 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B1 정보 제공 동의",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "654:22",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B1 정보 제공 동의",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "654:22",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B1 정보 제공 동의",
+  "layer": "Icon/Chevron Right",
+  "layerId": "654:37",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "V3 · 시트 · 동의 내용 · 국세청",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · B1 정보 제공 동의",
+  "layer": "Secondary Button (Button/Bottom CTA 안)",
+  "layerId": "654:51",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-2 직접 입력",
+  "motion": "스마트 애니메이트(같은 이름 레이어끼리 움직임) 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B1 정보 제공 동의",
+  "layer": "Primary Button (Button/Bottom CTA 안)",
+  "layerId": "654:51",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "B1-1 소득 유형 확인",
+  "motion": "스마트 애니메이트(같은 이름 레이어끼리 움직임) 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · 시트 · 동의 내용 · 국세청",
+  "layer": "Dim (닫기)",
+  "layerId": "654:56",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "V3 · 시트 · 동의 내용 · 국세청",
+  "layer": "Close",
+  "layerId": "654:62",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "V3 · 시트 · 동의 내용 · 국세청",
+  "layer": "Button 확인",
+  "layerId": "654:74",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "V3 · B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "654:80",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "654:80",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "654:80",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "P1 홈 · iM뱅크 홈",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "654:80",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B2 연말정산 · 기준금액 전",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "654:80",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B2 연말정산 · 기준금액 전",
+  "layer": "Frame",
+  "layerId": "654:145",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "V3 · 시트 · 다른 카드사 카드 더하기",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · B2 연말정산 · 기준금액 전",
+  "layer": "안내사항",
+  "layerId": "654:160",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "V3 · 시트 · 안내사항",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "654:169",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "654:169",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "654:169",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "P3 홈 · 박연말",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "654:169",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (박연말)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "654:169",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (박연말)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "Frame",
+  "layerId": "654:273",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "V3 · 시트 · 다른 카드사 카드 더하기",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · B3 연말정산 · 기준금액 넘은 뒤",
+  "layer": "안내사항",
+  "layerId": "654:288",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "V3 · 시트 · 안내사항",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · 시트 · 다른 카드사 카드 더하기",
+  "layer": "Dim (닫기)",
+  "layerId": "654:296",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "V3 · 시트 · 다른 카드사 카드 더하기",
+  "layer": "Close",
+  "layerId": "654:302",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "V3 · 시트 · 다른 카드사 카드 더하기",
+  "layer": "Button 나중에",
+  "layerId": "654:318",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "V3 · 시트 · 안내사항",
+  "layer": "Dim (닫기)",
+  "layerId": "654:325",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "V3 · 시트 · 안내사항",
+  "layer": "Close",
+  "layerId": "654:331",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "V3 · 시트 · 안내사항",
+  "layer": "Button 닫기",
+  "layerId": "654:337",
+  "trig": "누르기",
+  "act": "창 닫기",
+  "dest": "(시트 닫힘)"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · iM 카드 없음 — 추천 체크카드",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "654:343",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · iM 카드 없음 — 추천 체크카드",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "654:343",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · iM 카드 없음 — 추천 체크카드",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "654:343",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "P2 홈 · 이소비 (iM 카드 없음)",
+  "motion": "스마트 애니메이트(같은 이름 레이어끼리 움직임) 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · iM 카드 없음 — 추천 체크카드",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "654:343",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (이소비)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · iM 카드 없음 — 추천 체크카드",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "654:343",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (이소비)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · iM 카드 없음 — 추천 체크카드",
+  "layer": "Frame",
+  "layerId": "654:447",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "V3 · 시트 · 다른 카드사 카드 더하기",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · iM 카드 없음 — 추천 체크카드",
+  "layer": "안내사항",
+  "layerId": "654:462",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "V3 · 시트 · 안내사항",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · 공제 한도 다 채움",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "654:471",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · 공제 한도 다 채움",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "654:471",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · 공제 한도 다 채움",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "654:471",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "P3 홈 · 박연말",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · 공제 한도 다 채움",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "654:471",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (박연말)",
+  "motion": "스마트 애니메이트(같은 이름 레이어끼리 움직임) 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · 공제 한도 다 채움",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "654:471",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (박연말)",
+  "motion": "스마트 애니메이트(같은 이름 레이어끼리 움직임) 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · 공제 한도 다 채움",
+  "layer": "Frame",
+  "layerId": "654:575",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "V3 · 시트 · 다른 카드사 카드 더하기",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · 상황 · 연말정산 · 공제 한도 다 채움",
+  "layer": "안내사항",
+  "layerId": "654:590",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "V3 · 시트 · 안내사항",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (김실적) · 2위와 차이",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "664:4183",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (김실적) · 2위와 차이",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "664:4183",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (김실적) · 2위와 차이",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "664:4183",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈",
+  "motion": "스마트 애니메이트(같은 이름 레이어끼리 움직임) 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (김실적) · 2위와 차이",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "664:4183",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (김실적) · 2위와 차이",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "664:4183",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (김실적) · 2위와 차이",
+  "layer": "Recommend Card",
+  "layerId": "664:4219",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "V3 · A3 추천 카드 상세 · 트래블 (김실적) · 추천 근거",
+  "motion": "바로"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (김실적) · 추천 근거",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "664:4333",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (김실적) · 추천 근거",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "664:4333",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (김실적) · 추천 근거",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "664:4333",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "P1 홈 · iM뱅크 홈",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (김실적) · 추천 근거",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "664:4333",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (김실적) · 추천 근거",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "664:4333",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "664:4433",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "664:4433",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "664:4433",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "P3 홈 · 박연말",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "664:4433",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (박연말)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "664:4433",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (박연말)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "layer": "추가 · 계산 근거",
+  "layerId": "664:4472",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "V3 · 시트 · 예상 혜택 계산 · ZENITH (박연말) · 마일 가치 표시",
+  "motion": "바로"
+ },
+ {
+  "screen": "V3 · 시트 · 예상 혜택 계산 · ZENITH (박연말) · 마일 가치 표시",
+  "layer": "Dim (닫기)",
+  "layerId": "664:4595",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "motion": "바로"
+ },
+ {
+  "screen": "V3 · 시트 · 예상 혜택 계산 · ZENITH (박연말) · 마일 가치 표시",
+  "layer": "Close",
+  "layerId": "664:4601",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "motion": "바로"
+ },
+ {
+  "screen": "V3 · 시트 · 예상 혜택 계산 · ZENITH (박연말) · 마일 가치 표시",
+  "layer": "Button 닫기",
+  "layerId": "664:4624",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "motion": "바로"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (이소비) · 2위와 차이",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "666:517",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (이소비) · 2위와 차이",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "666:517",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (이소비) · 2위와 차이",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "666:517",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "P2 홈 · 이소비 (iM 카드 없음)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (이소비) · 2위와 차이",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "666:517",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (이소비)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (이소비) · 2위와 차이",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "666:517",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (이소비)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (이소비) · 2위와 차이",
+  "layer": "Recommend Card",
+  "layerId": "666:553",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "V3 · A3 추천 카드 상세 · 트래블 (이소비) · 추천 근거",
+  "motion": "바로"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (이소비) · 추천 근거",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "666:663",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (이소비) · 추천 근거",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "666:663",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (이소비) · 추천 근거",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "666:663",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "P2 홈 · 이소비 (iM 카드 없음)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (이소비) · 추천 근거",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "666:663",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (이소비)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A3 추천 카드 상세 · 트래블 (이소비) · 추천 근거",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "666:663",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (이소비)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (박연말) · 2위와 차이",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "670:4492",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (박연말) · 2위와 차이",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "670:4492",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (박연말) · 2위와 차이",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "670:4492",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "H0 iM뱅크 홈",
+  "motion": "스마트 애니메이트(같은 이름 레이어끼리 움직임) 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (박연말) · 2위와 차이",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "670:4492",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (박연말) · 2위와 차이",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "670:4492",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · A2 내 소비에 맞는 카드 (박연말) · 2위와 차이",
+  "layer": "Recommend Card",
+  "layerId": "670:4625",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "V3 · A3 추천 카드 상세 · ZENITH (박연말) · 추천 근거",
+  "motion": "바로"
+ },
+ {
+  "screen": "V3 · C2 카드 실적 상세 (프로토타입 기준)",
+  "layer": "Icon/Arrow Left (Navigation/iM Header 안)",
+  "layerId": "663:426",
+  "trig": "누르기",
+  "act": "뒤로",
+  "dest": "(이전 화면)"
+ },
+ {
+  "screen": "V3 · C2 카드 실적 상세 (프로토타입 기준)",
+  "layer": "Icon/Chatbot (Navigation/iM Header 안)",
+  "layerId": "663:426",
+  "trig": "누르기",
+  "act": "겹쳐 띄우기(시트)",
+  "dest": "시트 · 기존 화면",
+  "motion": "아래에서 올라옴 0.3초 GENTLE_SPRING"
+ },
+ {
+  "screen": "V3 · C2 카드 실적 상세 (프로토타입 기준)",
+  "layer": "Icon/Home (Navigation/iM Header 안)",
+  "layerId": "663:426",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "P1 홈 · iM뱅크 홈",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · C2 카드 실적 상세 (프로토타입 기준)",
+  "layer": "Icon/Search (Navigation/iM Header 안)",
+  "layerId": "663:426",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X6 검색 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ },
+ {
+  "screen": "V3 · C2 카드 실적 상세 (프로토타입 기준)",
+  "layer": "Icon/Menu (Navigation/iM Header 안)",
+  "layerId": "663:426",
+  "trig": "누르기",
+  "act": "화면 이동",
+  "dest": "X5 전체메뉴 (김실적)",
+  "motion": "페이드 0.3초 OUT_CUBIC"
+ }
+]

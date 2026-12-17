@@ -181,6 +181,17 @@ window.ASSUMPTIONS = {
       "note": "S1-3 자주 쓴 가맹점 칩 개수"
     },
     {
+      "key": "recommend_explain_conditions", "label": "추천 근거 · 빼 보는 조건",
+      "value": [
+        { "id": "REC_AUTOPAY", "off": { "autopay_inference": { "categories": [], "when_status": "no_approval" } } },
+        { "id": "REC_VOUCHER", "off": { "zenith_voucher_include": false } }
+      ],
+      "unit": "", "status": "temporary",
+      "editable_by": ["planner"],
+      "ui": { "screen": "planner", "control": "json" },
+      "note": "12-17 피그마 V3-3(추천 근거 보이기): 고객 행동에 달린 가정(통신비 자동이체를 옮김·바우처를 씀). off = 그 조건을 뺄 때 넣는 가정값. 순서대로 빼 보고 1위가 바뀌는 첫 조건을 '이 조건이 빠지면' 비교에 씀. 마일 가치·업종 추정은 빼지 않고 금액만 보여 줌"
+    },
+    {
       "key": "recommend_groups", "label": "카드 추천 유형 묶음",
       "value": [
         { "id": "credit", "types": ["credit"] },

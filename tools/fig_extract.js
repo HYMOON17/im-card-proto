@@ -3,6 +3,7 @@
 //   node tools/fig_extract.js "<파일>.fig"                    글·구조·연결·원본 그림
 //   node tools/fig_extract.js "<파일>.fig" --png <폴더>       + 피그마에서 PNG 2x로 내보낸 섹션 그림을 화면별로 잘라 넣기
 //   ... --out assets/figma_MMDD                              새 버전을 따로 저장 (없으면 assets/figma에 덮어씀)
+//   ... --only "Screens v3"                                  그 페이지 하나만 (부품·아이콘 건너뜀)
 //   섹션 그림이 없으면(8000px 넘는 큰 섹션) 화면 이름과 같은 화면별 PNG를 그대로 쓴다.
 //
 // - 피그마를 다시 열지 않아도 되게: 섹션 설명문·화면 위 메모·화면 안 글(원문)·화면 전환(화살표)·펜슬 메모 위치·"추가" 표시.
@@ -28,11 +29,13 @@ const PAGES = [
   { name: 'Screens – Prototype', folder: 'screens_prototype_1208', images: true },
   { name: 'page1', folder: 'video_page1', images: false }, // 영상 참고(힉스필드) → 그림 안 올림, 글만
   { name: 'Updates', folder: 'updates', images: false },
+  { name: 'Screens v3', folder: 'screens_v3', images: true, onlyOpt: true }, // 12-17 UI팀 V3 (--only "Screens v3"로만)
 ];
 const SCREEN_TYPES = new Set(['FRAME', 'SYMBOL', 'INSTANCE', 'GROUP']);
 const MEMO_NAMES = new Set(['col']);
 const BAD = /[\\/:*?"<>|]/g;
-const safe = s => (s || '').replace(BAD, '_').trim() || '이름없음';
+// 파일 이름 255바이트 제한: 긴 글(수정 메모 문장 등)은 60자에서 자름 (12-17)
+const safe = s => { const t = (s || '').replace(BAD, '_').trim() || '이름없음'; return t.length > 60 ? t.slice(0, 60).trim() + '…' : t; };
 
 // ---------------- zip ----------------
 function unzip(buf) {
@@ -504,10 +507,21 @@ function main() {
   const metaJson = JSON.parse((get('meta.json') || Buffer.from('{}')).toString('utf8'));
   const meta = { date: new Date().toISOString().slice(0, 10), png: [], priv: privateHashes(doc, pages) };
   const res = [];
-  for (const cfg of PAGES) {
+  // --only "<페이지 이름>": 그 페이지만 뽑고 부품·아이콘은 건너뜀 (12-17 Screens v3)
+  const oi = args.indexOf('--only'); const only = oi >= 0 ? args[oi + 1] : null;
+  const use = only ? PAGES.filter(c => c.name === only) : PAGES.filter(c => !c.onlyOpt);
+  if (only && !use.length) { console.error('--only: PAGES에 없는 페이지', only); process.exit(1); }
+  for (const cfg of use) {
     const page = pages.find(p => p.name === cfg.name);
     if (!page) { console.error('페이지 없음:', cfg.name); continue; }
     res.push(doPage(doc, page, cfg, get, pngDir, meta));
+  }
+  if (only) {
+    const log = ['# .fig에서 뽑은 기록', '', `- 파일: ${path.basename(fig)} (피그마 이름 "${metaJson.file_name || ''}")`, `- 뽑은 날: ${meta.date}`, `- --only "${only}": 이 페이지만 뽑음 (부품·아이콘 건너뜀)`, '',
+      '| 폴더 | 섹션 | 화면 | 연결 | 원본 그림 | 펜슬 획 |', '|---|---|---|---|---|---|', ...res.map(r => `| ${r.folder} | ${r.sections} | ${r.screens} | ${r.flows} | ${r.images} | ${r.pencil} |`), ''];
+    if (meta.png.length) log.push('## 잘라 넣은 PNG', '', ...meta.png.map(s => `- ${s}`), '');
+    fs.writeFileSync(path.join(OUT, 'extract_log.md'), log.join('\n'));
+    console.log(res); return;
   }
   // 부품 목록 (변형별 그림·구성표·쓰는 화면)
   const spec = makeSpec(doc, { safe, pngRead, pngWrite, flatten, textOf });
