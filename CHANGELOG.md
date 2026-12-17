@@ -24,3 +24,4 @@
 - 2026-12-16 | dist/im-card-prototype_1216.html = share/temp2/index.html | UI팀 수정 요청(캡처 18장) 반영 | 앤디 팁 '카드 바꾸기'·C3 안내 한 장·실적 알림 시트, 혜택 한도 시트 두 줄, 박연말 바로 실적 상세 → B4, B3 신용/체크 비교 카드, 추천 체크 먼저·보유 중·기타 합침, A3 도넛 삭제·내 카드 실적 보기, 상품 탭 상단·기존 화면 시트. 테스트 134/134, check_dist 클릭 314회 오류 0
 - 2026-12-16 | share/1216/index.html (새로) = 이전 share/index.html (PR 12 화면, 12-16 새벽) | 이 PR | main 공유본을 날짜 주소로 보관 |
 - 2026-12-16 | share/index.html·share/im-card-prototype_1216.html (덮어씀, 1215 첨부본은 이름 바꿈) = dist/im-card-prototype_1216.html = share/temp2/index.html | 이 PR | 피그마 12-16 반영 화면을 공유 사이트 기본 주소로. share/temp2는 그대로 둠 | 클릭 314회 오류 0 (PR 22 때 확인, 그 뒤 dist 그대로)
+- 2026-12-17 | dist/im-card-prototype_1217.html = share/temp3/index.html | 피그마 Screens v3: 연말정산 홈택스 1~9월 문구·분류 못한 결제 줄 삭제, C2 글자·버튼, 추천 근거(A2 2위와 차이, A3 왜 이 카드를 추천했나요, 계산 시트 마일 줄), 박연말 A2 신용 먼저 | 테스트 137/137, check_dist 클릭 314회 오류 0 | share/index.html은 그대로

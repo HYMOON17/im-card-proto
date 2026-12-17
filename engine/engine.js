@@ -1612,6 +1612,7 @@
       var mileValue = 0;
       if (milesSum || (rule.benefits || []).some(function (b) { return b.benefit_type === "mileage"; })) mileValue = used.add(ctx, "mile_value_krw") || 0;
       items.mileage = amt(0, Math.floor(milesSum * factor * mileValue + 1e-9));
+      items.mileage_miles = Math.floor(milesSum * factor + 1e-9); // 1년 환산 마일 (12-17 추천 근거 "1년 ○마일 × 1마일 ○원")
       // 바우처 (별도 모듈: annual_benefits)
       var voucher = 0;
       (rule.annual_benefits || []).forEach(function (ab) {
@@ -1736,6 +1737,10 @@
         });
         return { group_id: g.id, product_codes: codes, best: codes.length ? codes[0] : null };
       });
+      // 추천 근거 (12-17 피그마 V3-3): 유형별 1위마다 2위와 차이·계산에 넣은 조건·조건을 빼면 유리한 카드
+      groups.forEach(function (g) {
+        g.explain = explainGroup(g, okList, customer, ctx, txns, months);
+      });
       return {
         ok: true, feature: "recommend", persona_id: customer.persona_id,
         period: { from: months[0], to: to, prep_month: addMonths(months[0], -1) },
@@ -1750,6 +1755,64 @@
     } catch (e) {
       return err("CALC_ERROR", { message: String(e && e.message) });
     }
+  }
+
+  function netOf(r) {
+    return r && r.ok ? amtTotal(r.annual_net) : null;
+  }
+  // 조건 하나를 뺀 ctx (가정값 off를 고객 입력보다 앞에 둠)
+  function ctxWithout(ctx, cond) {
+    var inp = {};
+    Object.keys(ctx.inputs || {}).forEach(function (k) {
+      inp[k] = ctx.inputs[k];
+    });
+    Object.keys(cond.off || {}).forEach(function (k) {
+      inp[k] = cond.off[k];
+    });
+    return withInputs(ctx, inp);
+  }
+  function explainGroup(g, okList, customer, ctx, txns, months) {
+    var list = okList.filter(function (r) {
+      return g.product_codes.indexOf(r.product_code) >= 0;
+    });
+    if (!list.length) return null;
+    var best = list[0], second = list[1] || null;
+    var bestNet = netOf(best);
+    var conds = aval(ctx, "recommend_explain_conditions") || [];
+    var conditions = [], without = null, named = 0;
+    conds.forEach(function (cond) {
+      var cx = ctxWithout(ctx, cond);
+      var off = simulateCard(best.product_code, normalize(customer, cx).txns, months, cx);
+      if (!off.ok) return;
+      var part = bestNet - netOf(off);
+      if (part <= 0) return;
+      named += part;
+      conditions.push({ code: cond.id, amount: part, params: {} });
+      if (without) return;
+      // 같은 유형 카드를 모두 조건 없이 다시 계산해 1위가 바뀌는지
+      var tx = normalize(customer, cx).txns;
+      var top = null;
+      list.forEach(function (r) {
+        var x = r === best ? off : simulateCard(r.product_code, tx, months, cx);
+        if (x.ok && (!top || netOf(x) > netOf(top))) top = x;
+      });
+      if (top && top.product_code !== best.product_code) {
+        without = { code: cond.id, best_net: netOf(off), winner: top.product_code, winner_net: netOf(top), margin: netOf(top) - netOf(off) };
+      }
+    });
+    if (best.items.mileage && best.items.mileage.assumed > 0) {
+      conditions.unshift({ code: "REC_MILEAGE", amount: best.items.mileage.assumed, params: { miles: best.items.mileage_miles, mile_value_krw: aval(ctx, "mile_value_krw") } });
+      named += best.items.mileage.assumed;
+    }
+    // 나머지 가정분: 업종 추정(AI 결과가 있을 때) 또는 업종 모르는 결제를 실적에 넣음
+    var rest = best.annual_net.assumed - named - (best.items.lounge ? best.items.lounge.assumed : 0);
+    if (rest > 0) conditions.push({ code: "REC_ASSUMED_OTHER", amount: rest, params: { ai_used: !!(ctx.ai && ctx.ai.merchant_category) } });
+    return {
+      best: best.product_code, best_net: bestNet,
+      runner_up: second ? { product_code: second.product_code, net: netOf(second), diff: bestNet - netOf(second) } : null,
+      conditions: conditions,
+      without: without
+    };
   }
 
   function notImpl(name) {
