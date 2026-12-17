@@ -34,7 +34,8 @@ const PAGES = [
 const SCREEN_TYPES = new Set(['FRAME', 'SYMBOL', 'INSTANCE', 'GROUP']);
 const MEMO_NAMES = new Set(['col']);
 const BAD = /[\\/:*?"<>|]/g;
-const safe = s => (s || '').replace(BAD, '_').trim() || '이름없음';
+// 파일 이름 255바이트 제한: 긴 글(수정 메모 문장 등)은 60자에서 자름 (12-17)
+const safe = s => { const t = (s || '').replace(BAD, '_').trim() || '이름없음'; return t.length > 60 ? t.slice(0, 60).trim() + '…' : t; };
 
 // ---------------- zip ----------------
 function unzip(buf) {

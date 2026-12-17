@@ -338,7 +338,9 @@ UI팀 답 (12-16, 질문 번호 = UI팀 문서):
 - 확인 주소 **share/temp2**(새 폴더). share/temp1(심플 포함 화면)과 share/index.html은 그대로.
 - 순서: 11-1 → 11-2 → 11-3 → 11-4 → 11-5 → 11-6 → (11-7).
 
-## 12. 피그마 Screens v3(12-17) 반영 계획 — 형석 OK 대기
+## 12. 피그마 Screens v3(12-17) 반영 계획 — 형석 OK(12-17 17:53 KST), 반영함
+
+- 형석 답: 1 피그마대로(49.7만 유지) 2 상황 화면 보류 3 UI팀 요청대로(CLAUDE.md 6장 예외) 4 섹션 PNG 3장 받음 → 잘라 넣음. 12-16 멘토 회의록: docs/meetings/2026-12-16_mentor_meeting.md
 
 - 자료: **`assets/figma_1217/`** (Screens v3 페이지만, `fig_extract.js --only "Screens v3"`). 바뀐 점 = [`assets/figma_1217/CHANGES.md`](../assets/figma_1217/CHANGES.md). v3에 없는 화면은 `assets/figma_1216/` 그대로.
 - AI 고도화(PR 24)는 보류 중 → 이 작업은 main에서 따로(브랜치 `claude/project-thread-8tja93`). 화면은 엔진 값을 받으므로 PR 24를 나중에 합쳐도 화면 코드는 그대로.

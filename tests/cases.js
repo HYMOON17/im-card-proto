@@ -1252,6 +1252,39 @@
       var r2 = t.E.recommendCards(c, t.withA(t.ctx(), "recommend_groups", [{ id: "check", types: ["check"] }]));
       t.eq("체크만", (r2.groups || []).map(function (x) { return x.group_id + ":" + x.best; }).join(","), "check:IM_A_CHECK");
     } },
+    { id: "INT-EXPLAIN-P1", title: "추천 근거(12-17 피그마 V3-3) 김실적 신용: 트래블 − UntacT = 40,800, 통신비 자동이체 가정 45,000, 자동이체를 빼면 UntacT가 4,200 앞섬", fn: function (t, cache) {
+      var r = t.E.recommendCards(custOf(t.env, cache, "p1"), t.ctx());
+      var ex = byId(r.groups, "group_id", "credit").explain;
+      t.eq("1위", ex.best, "IM_TRAVEL");
+      t.eq("2위·차이", [ex.runner_up.product_code, ex.runner_up.diff], ["IM_UNTACT", 40800]);
+      t.eq("조건", ex.conditions.map(function (c) { return c.code + ":" + c.amount; }), ["REC_AUTOPAY:45000"]);
+      t.eq("빼면", [ex.without.code, ex.without.best_net, ex.without.winner, ex.without.margin], ["REC_AUTOPAY", 153580, "IM_UNTACT", 4200]);
+      var ck = byId(r.groups, "group_id", "check").explain;
+      t.eq("체크 2위·차이", [ck.runner_up.product_code, ck.runner_up.diff], ["IM_KPASS_CHECK", 43982]);
+      t.eq("체크 빼면 없음", ck.without, null);
+    } },
+    { id: "INT-EXPLAIN-P2", title: "추천 근거 이소비 신용: 트래블 269,150 − UntacT 234,060 = 35,090, 가정 = 자동이체 58,300 + 나머지 64,980(합 = 가정분 123,280), 자동이체 빼면 210,850 → UntacT +23,210", fn: function (t, cache) {
+      var r = t.E.recommendCards(custOf(t.env, cache, "p2"), t.ctx());
+      var ex = byId(r.groups, "group_id", "credit").explain;
+      var tr = byId(r.ranking, "product_code", "IM_TRAVEL");
+      t.eq("2위·차이", [ex.runner_up.product_code, ex.runner_up.diff], ["IM_UNTACT", 35090]);
+      t.eq("조건", ex.conditions.map(function (c) { return c.code + ":" + c.amount; }), ["REC_AUTOPAY:58300", "REC_ASSUMED_OTHER:64980"]);
+      t.eq("조건 합 = 가정분", ex.conditions.reduce(function (a, c) { return a + c.amount; }, 0), tr.annual_net.assumed);
+      t.eq("빼면", [ex.without.best_net, ex.without.winner, ex.without.margin], [210850, "IM_UNTACT", 23210]);
+      t.eq("체크 A체크 − 똑디", byId(r.groups, "group_id", "check").explain.runner_up.diff, 13938);
+    } },
+    { id: "INT-EXPLAIN-P3", title: "추천 근거 박연말 신용: ZENITH 240,710 − 트래블 233,540 = 7,170, 마일 138,030(9,202마일 × 15원)·바우처 100,000, 바우처 빼면 140,710 → 트래블 +92,830. 조건 목록이 비면 빼 보기 없음", fn: function (t, cache) {
+      var c = custOf(t.env, cache, "p3");
+      var r = t.E.recommendCards(c, t.ctx());
+      var ex = byId(r.groups, "group_id", "credit").explain;
+      t.eq("2위·차이", [ex.runner_up.product_code, ex.runner_up.diff], ["IM_TRAVEL", 7170]);
+      t.eq("조건", ex.conditions.map(function (x) { return x.code + ":" + x.amount; }), ["REC_MILEAGE:138030", "REC_VOUCHER:100000"]);
+      t.eq("마일", [ex.conditions[0].params.miles, ex.conditions[0].params.mile_value_krw], [9202, 15]);
+      t.eq("빼면", [ex.without.code, ex.without.best_net, ex.without.winner, ex.without.margin], ["REC_VOUCHER", 140710, "IM_TRAVEL", 92830]);
+      t.eq("체크 A체크 − 똑디", byId(r.groups, "group_id", "check").explain.runner_up.diff, 39750);
+      var r2 = t.E.recommendCards(c, t.withA(t.ctx(), "recommend_explain_conditions", []));
+      t.eq("조건 없음 → 빼 보기 없음", byId(r2.groups, "group_id", "credit").explain.without, null);
+    } },
     { id: "INT-P2-NEXT-MONTH", title: "이소비 다음 달 예상 혜택(E2): 대상 2027-01, 근거 6~11월, 값 = 6개월 (월 혜택 + 마일 환산) 평균 버림, 전부 가정분 (12-14 피드백: 3 → 6개월)", fn: function (t, cache) {
       var r = t.E.recommendCards(custOf(t.env, cache, "p2"), t.ctx());
       var tr = byId(r.ranking, "product_code", "IM_TRAVEL");

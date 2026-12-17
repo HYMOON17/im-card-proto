@@ -10,11 +10,11 @@
 | [images/screens_v3/](images/screens_v3/README.md) | 원본 그림 5장(카드 사진·앤디). 실제 앱 아이콘 1장은 안 올림 |
 | [extract_log.md](extract_log.md) | 뽑은 기록 |
 
-- 화면 그림(섹션 PNG 2x)은 아직 없다. 받으면 `--png`로 잘라 넣는다.
+- 화면 그림: 형석이 12-17에 보낸 섹션 PNG 2x 3장(A·B·C)을 화면별로 잘랐다. 0. V3 안내는 그림 없음(글만).
 - 부품·아이콘은 v3에서 새로 만든 것이 없어 뽑지 않았다(`assets/figma_1216/components/` 그대로).
 
 ## 다시 뽑는 법
 
 ```bash
-node --max-old-space-size=8000 tools/fig_extract.js "<파일>.fig" --only "Screens v3" --out assets/figma_1217 [--png /tmp/png_v3]
+node --max-old-space-size=8000 tools/fig_extract.js "<파일>.fig" --only "Screens v3" --out assets/figma_1217 --png /tmp/png_v3   # PNG 파일 이름 = 섹션 이름 그대로
 ```
