@@ -7,7 +7,7 @@
 | 이름 | 뜻 |
 |---|---|
 | `line/ai-persona` | 이 작업 줄의 기준 브랜치. 이 줄의 PR은 모두 여기로 보낸다(main 아님) |
-| 태그 `ai-line-base` | 시작점 = main `0f0919e`(PR 25 합친 temp3). 이 줄의 전체 차이 = `git diff ai-line-base line/ai-persona` |
+| 시작점 `0f0919e` | main에 PR 25(temp3)를 합친 커밋. 이 줄의 전체 차이 = `git diff 0f0919e line/ai-persona`. 태그 `ai-line-base`는 작업 환경에서 태그 푸시가 막혀 형석 PC에서 `git tag ai-line-base 0f0919e && git push origin ai-line-base`로 단다 |
 | main의 `share/ai/index.html` | 이 줄의 빌드 화면만 복사해 두는 곳 (https://hymoon17.github.io/im-card-proto/share/ai/). main 코드에는 영향 없음 |
 | `dist/ai/` | 이 줄의 전달본 (main의 `dist/im-card-prototype_MMDD.html`을 덮어쓰지 않음) |
 
@@ -41,4 +41,4 @@
 ## 변경 기록
 
 - 12-16 | PR 24 | AI 결과 파일 (정기결제·요일/월급일·가맹점 분류), 테스트 3건
-- 12-17 | PR 24 | 줄 분리: `line/ai-persona`·태그 `ai-line-base`(temp3), main 합침(충돌: decisions.md 끝 → 둘 다 남김, INT-EXPLAIN-P3 → AI 없음·켬 값 둘 다), 빌드 `dist/ai/im-card-prototype_ai_1217.html`
+- 12-17 | PR 24 | 줄 분리: `line/ai-persona`(시작점 0f0919e = temp3), main 합침(충돌: decisions.md 끝 → 둘 다 남김, INT-EXPLAIN-P3 → AI 없음·켬 값 둘 다), 빌드 `dist/ai/im-card-prototype_ai_1217.html`
