@@ -25,3 +25,4 @@
 - 2026-12-16 | share/1216/index.html (새로) = 이전 share/index.html (PR 12 화면, 12-16 새벽) | 이 PR | main 공유본을 날짜 주소로 보관 |
 - 2026-12-16 | share/index.html·share/im-card-prototype_1216.html (덮어씀, 1215 첨부본은 이름 바꿈) = dist/im-card-prototype_1216.html = share/temp2/index.html | 이 PR | 피그마 12-16 반영 화면을 공유 사이트 기본 주소로. share/temp2는 그대로 둠 | 클릭 314회 오류 0 (PR 22 때 확인, 그 뒤 dist 그대로)
 - 2026-12-17 | dist/im-card-prototype_1217.html = share/temp3/index.html | 피그마 Screens v3: 연말정산 홈택스 1~9월 문구·분류 못한 결제 줄 삭제, C2 글자·버튼, 추천 근거(A2 2위와 차이, A3 왜 이 카드를 추천했나요, 계산 시트 마일 줄), 박연말 A2 신용 먼저 | 테스트 137/137, check_dist 클릭 314회 오류 0 | share/index.html은 그대로
+- 2026-12-17 | share/ai/index.html (새로) = line/ai-persona의 dist/ai/im-card-prototype_ai_1217.html (PR 24 브랜치 03914c7) | AI·고객층 작업 줄 화면만 따로 공유 (https://hymoon17.github.io/im-card-proto/share/ai/). main 코드는 그대로, 전후 차이는 line/ai-persona의 docs/ai_line.md
