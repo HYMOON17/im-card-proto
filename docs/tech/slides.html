@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<!-- 발표 5장(기술 및 데이터 활용 방안) 슬라이드 초안 그림. tools/render_tech_slides.js가 docs/tech/img/*.png로 찍는다.
+     숫자 출처: line/ai-persona 브랜치 (node tools/validate.js 159건, ai/ai_report.md, docs/data_composition.md) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>5. 기술 및 데이터 활용 방안 — 슬라이드 초안</title>
+<style>
+  :root {
+    --p: #00A18E; --p-strong: #00796A; --p-heavy: #005047; --p-sub: #E8F5F1; --p-tint: #DFF2EC;
+    --ink: #1A1D1F; --ink2: #4A5156; --ink3: #7B848A; --line: #DDE3E6; --bg2: #F4F6F7;
+    --navy: #0E2B2F; --warn: #E8833A; --warn-sub: #FDF1E7; --blue: #1B9EFC; --blue-sub: #EAF6FF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #ccc; color: var(--ink); }
+  .slide { width: 1280px; height: 720px; background: #fff; position: relative; margin: 20px auto; overflow: hidden; padding: 40px 56px 0; }
+  .title { display: flex; align-items: center; gap: 16px; height: 52px; }
+  .title::before { content: ""; width: 6px; height: 44px; background: var(--p); border-radius: 2px; }
+  .title h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+  .title .sec { font-size: 18px; font-weight: 600; color: var(--p-strong); margin-left: 6px; }
+  .sub { margin: 8px 0 0 22px; font-size: 17px; color: var(--ink3); }
+  .key { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; line-height: 64px; background: var(--navy); color: #fff; padding: 0 56px; font-size: 21px; font-weight: 700; letter-spacing: -0.2px; }
+  .key b { color: #63D786; }
+  .pg { position: absolute; right: 24px; bottom: 76px; font-size: 13px; color: var(--ink3); }
+  .src { position: absolute; left: 56px; bottom: 74px; font-size: 13px; color: var(--ink3); }
+
+  /* 공통 박스 */
+  .box { background: var(--bg2); border-radius: 12px; padding: 16px 18px; }
+  .hd { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; margin-bottom: 12px; }
+  .num { width: 30px; height: 30px; border-radius: 50%; background: var(--p); color: #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+  .chip { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--p-tint); color: var(--p-heavy); }
+  .chip.warn { background: var(--warn-sub); color: #B55A16; }
+  .chip.gray { background: #E6EAEC; color: var(--ink2); }
+  .item { background: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 15px; line-height: 1.4; }
+  .item b { font-weight: 700; }
+  .item small { display: block; color: var(--ink3); font-size: 13px; margin-top: 2px; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: var(--p); font-size: 30px; font-weight: 800; }
+
+  /* 5-1 */
+  .flow { display: grid; grid-template-columns: 1.25fr 34px 1fr 34px 1.05fr 34px 1fr; margin-top: 26px; height: 430px; }
+  .flow .box { display: flex; flex-direction: column; }
+  .flow .col-ai .item, .flow .col-eng .item, .flow .col-ui .item { flex: 0 0 auto; }
+  .flow .box { height: 100%; }
+  .col-ai { background: var(--blue-sub); }
+  .col-ai .num { background: var(--blue); }
+  .col-eng { background: var(--p-sub); }
+  .col-ui { background: #fff; border: 2px solid var(--p); }
+  .tag { font-size: 12px; font-weight: 700; color: var(--ink3); margin-left: auto; }
+  .note { margin-top: 14px; font-size: 15px; color: var(--ink2); display: flex; gap: 8px; align-items: center; }
+
+  /* 5-2 */
+  .two { display: grid; grid-template-columns: 1.08fr 1fr; gap: 22px; margin-top: 28px; height: 440px; }
+  .two > .box, .trust > .box { display: flex; flex-direction: column; justify-content: space-between; padding: 20px 22px; }
+  .two > .box > .hd, .trust > .box > .hd { margin-bottom: 4px; }
+  .funnel .step { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; background: #fff; border-radius: 10px; padding: 18px 16px; }
+  .funnel .step .lbl { font-size: 15px; font-weight: 800; }
+  .funnel .step .lbl span { display: block; font-size: 26px; color: var(--p-strong); font-weight: 800; letter-spacing: -0.5px; }
+  .funnel .step .ex { font-size: 15px; line-height: 1.5; color: var(--ink2); }
+  .funnel .step .ex b { color: var(--ink); }
+  .formula { display: flex; align-items: stretch; gap: 6px; margin-bottom: 12px; }
+  .formula .t { flex: 1; background: #fff; border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.35; }
+  .formula .t small { display: block; font-weight: 500; color: var(--ink3); font-size: 12px; margin-top: 3px; }
+  .formula .op { display: flex; align-items: center; font-size: 20px; font-weight: 800; color: var(--blue); }
+  .gauge { background: #fff; border-radius: 10px; padding: 14px 16px; }
+  .bar { position: relative; height: 26px; border-radius: 6px; background: #EEF1F2; margin: 10px 0 6px; }
+  .bar .a { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px 0 0 6px; background: var(--blue); }
+  .bar .b { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, #9CD3FD 0 6px, #C7E6FE 6px 12px); }
+  .bar .goal { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--ink); }
+  .scope { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .scope div { border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+  .scope .do { background: var(--blue-sub); }
+  .scope .dont { background: var(--bg2); }
+  .scope b { display: block; font-size: 15px; margin-bottom: 2px; }
+
+  /* 5-3 */
+  .pipe { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 24px; }
+  .pipe .s { background: var(--p-sub); border-radius: 10px; padding: 18px 10px; text-align: center; position: relative; }
+  .pipe .s .num { margin: 0 auto 6px; }
+  .pipe .s b { display: block; font-size: 16px; font-weight: 800; }
+  .pipe .s small { display: block; font-size: 13.5px; color: var(--ink2); margin-top: 4px; line-height: 1.35; }
+  .pipe .s:not(:last-child)::after { content: "›"; position: absolute; right: -9px; top: 50%; transform: translateY(-55%); color: var(--p); font-size: 24px; font-weight: 800; }
+  .pipenote { margin: 10px 0 0 2px; font-size: 14.5px; color: var(--ink2); }
+  .three { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 16px; margin-top: 22px; height: 268px; }
+  .three > .box { padding: 20px 20px; }
+  .eq { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; margin: 4px 0 12px; }
+  .eq .t { white-space: nowrap; background: #fff; border-radius: 8px; padding: 9px 8px; font-size: 14px; font-weight: 700; text-align: center; line-height: 1.3; flex: 1; }
+  .eq .t small { display: block; font-size: 11.5px; color: var(--ink3); font-weight: 500; margin-top: 2px; }
+  .eq .t.res { background: var(--p); color: #fff; }
+  .eq .op { font-size: 18px; font-weight: 800; color: var(--p-strong); }
+  .big { font-size: 30px; font-weight: 800; color: var(--p-strong); letter-spacing: -0.5px; }
+  .rec { display: flex; gap: 8px; margin: 6px 0 10px; }
+  .rec .c { flex: 1; background: #fff; border-radius: 8px; padding: 10px; text-align: center; font-size: 14px; font-weight: 700; }
+  .rec .c .k { display: inline-block; font-size: 12px; color: #fff; background: var(--p-strong); border-radius: 4px; padding: 1px 6px; margin-bottom: 4px; }
+  .rec .c .k.chk { background: #3D6E8C; }
+  .small { font-size: 14.5px; color: var(--ink2); line-height: 1.5; }
+
+  /* 5-4 */
+  .trust { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 28px; height: 440px; }
+  .tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tri div { border-radius: 8px; padding: 14px 10px; text-align: center; font-size: 13.5px; line-height: 1.35; background: #fff; }
+  .tri div b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .tri .c1 { border-top: 4px solid var(--p); } .tri .c2 { border-top: 4px solid var(--blue); } .tri .c3 { border-top: 4px solid #B9C1C6; }
+  .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat div { background: #fff; border-radius: 8px; padding: 14px 10px; text-align: center; font-size: 13px; color: var(--ink2); }
+  .stat div b { display: block; font-size: 26px; color: var(--p-strong); font-weight: 800; letter-spacing: -0.5px; }
+  .lim { display: grid; grid-template-columns: 1fr 22px 1fr; align-items: center; gap: 4px; background: #fff; border-radius: 8px; padding: 13px 14px; font-size: 15px; line-height: 1.35; }
+  .lim .now { color: var(--ink); } .lim .now b { color: #B55A16; }
+  .lim .go { color: var(--p-heavy); font-weight: 600; }
+  .lim .ar { color: var(--p); font-weight: 800; text-align: center; }
+  .done { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .trust .item { margin-bottom: 0; font-size: 15.5px; padding: 13px 14px; }
+  .done { margin-bottom: 0; }
+  .scope { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<!-- ===================== 5-1 데이터 연계 · 시스템 구조 ===================== -->
+<section class="slide" id="s1">
+  <div class="title"><h1>데이터 연계 · 시스템 구조</h1><span class="sec">5. 기술 및 데이터 활용 방안</span></div>
+  <p class="sub">당행 마이데이터로 받을 수 있는 항목만으로 설계하고, 프로토타입은 같은 형식의 가상 데이터로 동작</p>
+
+  <div class="flow">
+    <div class="box">
+      <div class="hd"><span class="num">1</span>데이터 수집</div>
+      <div class="item"><b>마이데이터 카드 API</b><small>카드-001 보유 카드 · 002 연회비·발급일<br>카드-008 국내 승인내역<br>(가맹점명 · 금액 · 일시 · 취소·정정 · 할부)</small></div>
+      <div class="item"><b>홈택스 간소화 자료</b><small>결제수단별 소득공제 사용액 (연동 가정)</small></div>
+      <div class="item"><b>카드 상품설명서 14종</b><small>실적 구간 · 할인율 · 한도 · 제외 조건 → 규칙 파일</small></div>
+      <div class="item"><b>고객 입력</b><small>총급여 · 자녀 수 · 사업자 여부</small></div>
+    </div>
+    <div class="arrow">›</div>
+    <div class="box col-ai">
+      <div class="hd"><span class="num">2</span>AI 분석</div>
+      <div class="item"><b>가맹점 업종 분류</b><small>승인내역엔 업종 코드가 없어<br>가맹점명으로 업종 판단</small></div>
+      <div class="item"><b>소비 패턴 예측</b><small>정기결제 · 요일 · 월급일 패턴으로<br>월말 실적 · 다음 달 소비 예측</small></div>
+    </div>
+    <div class="arrow">›</div>
+    <div class="box col-eng">
+      <div class="hd"><span class="num">3</span>규칙 계산 엔진</div>
+      <div class="item"><b>카드별 혜택 시뮬레이션</b><small>6개월 실제 소비를 카드 14종에<br>각각 적용해 다시 계산</small></div>
+      <div class="item"><b>실적 · 구간 · 한도</b><small>전월 실적, 월 한도, 횟수 제한</small></div>
+      <div class="item"><b>연말정산 공제 계산</b><small>공제 문턱 · 결제수단별 공제율 · 한도</small></div>
+    </div>
+    <div class="arrow">›</div>
+    <div class="box col-ui">
+      <div class="hd"><span class="num">4</span>고객 화면</div>
+      <div class="item"><b>AI 카드 추천</b><small>신용 1장 + 체크 1장, 연간 순혜택</small></div>
+      <div class="item"><b>카드 실적 관리</b><small>월말 예상 실적 · 부족 금액</small></div>
+      <div class="item"><b>연말정산 안내</b><small>예상 소득공제 · 결제수단별 차이</small></div>
+    </div>
+  </div>
+  <p class="note"><span class="chip warn">설계 포인트</span>마이데이터 규격에는 <b>업종 코드·실제 할인액이 없다</b> → 가맹점명은 AI가 분류하고, 혜택은 상품설명서 규칙으로 직접 계산</p>
+  <div class="src">출처: 금융분야 마이데이터 표준 API 규격 v250526 카드업권(6.3), 12-16 멘토 회의(홈택스 불러오기 가능)</div>
+  <div class="key">AI는 소비를 <b>읽고</b>, 혜택 금액은 규칙 엔진이 <b>계산</b>한다</div>
+</section>
+
+<!-- ===================== 5-2 소비패턴 분석 · 분류 / AI 활용 범위 ===================== -->
+<section class="slide" id="s2">
+  <div class="title"><h1>소비패턴 분석 · 분류와 AI 활용 범위</h1><span class="sec">5. 기술 및 데이터 활용 방안</span></div>
+  <p class="sub">AI는 "어디에 썼는지"와 "앞으로 얼마나 쓸지"를 판단하고, 확신이 낮으면 판단을 보류한다</p>
+
+  <div class="two">
+    <div class="box funnel">
+      <div class="hd"><span class="num">A</span>가맹점 업종 분류 3단계</div>
+      <div class="step"><div class="lbl">① 키워드 규칙<span>144개</span></div><div class="ex"><b>스타벅스 → 카페, 배달의민족 → 배달앱</b><br>이름이 분명한 가맹점은 규칙으로 바로 분류 <span class="chip">확정</span></div></div>
+      <div class="step" style="background:var(--blue-sub)"><div class="lbl">② AI 언어모델<span style="color:var(--blue)">52곳 → 48곳</span></div><div class="ex">규칙에 안 걸린 가맹점만 업종 + <b>신뢰도</b>로 판단<br><b>노브랜드버거 → 패스트푸드 (0.95)</b><br><b>ABC마트 → 대형마트 아님, 신발 매장 (0.85)</b> <span class="chip" style="background:#D6ECFE;color:#0874B2">가정</span></div></div>
+      <div class="step"><div class="lbl">③ 판단 보류<span style="color:var(--ink3)">4곳</span></div><div class="ex">신뢰도 0.7 미만은 억지로 분류하지 않음<br>(주)한빛상사 (0.3) → <b>할인에서 빼고, 실적에는 인정</b> <span class="chip gray">보류</span></div></div>
+    </div>
+
+    <div class="box" style="background:var(--blue-sub)">
+      <div class="hd"><span class="num" style="background:var(--blue)">B</span>월말 실적 예측 (카드 실적 관리)</div>
+      <div class="formula">
+        <div class="t">이번 달 결제<small>지금까지</small></div><div class="op">+</div>
+        <div class="t">남은 정기결제<small>통신비 21일 45,000원</small></div><div class="op">+</div>
+        <div class="t">남은 날 패턴<small>요일별 소비 × 월급일 배수</small></div>
+      </div>
+      <div class="gauge">
+        <div style="font-size:15px;font-weight:700">예시 김실적 · K-패스 신용카드 <span style="color:var(--ink3);font-weight:500">(목표 30만 원)</span></div>
+        <div class="bar"><div class="a" style="width:88.6%"></div><div class="goal" style="left:100%;margin-left:-3px"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink2)"><span><b style="color:var(--ink)">월말 예상 인정 실적 265,927원</b></span><span><b style="color:#B55A16">34,073원 부족 예상</b> → 미리 알림</span></div>
+      </div>
+      <div class="scope">
+        <div class="do"><b>AI가 하는 일</b>가맹점 업종 분류<br>정기결제·요일·월급일 소비 예측</div>
+        <div class="dont"><b>AI가 하지 않는 일</b>혜택 금액 계산 · 순위 결정<br>→ 상품설명서 규칙으로 계산</div>
+      </div>
+    </div>
+  </div>
+  <div class="src">숫자: 가상 고객 데이터, 기준일 2026-12-15 (ai/ai_report.md). 언어모델 라벨은 가맹점명만 사용</div>
+  <div class="key">AI 판단에는 <b>신뢰도</b>를 붙이고, 확신이 낮으면 <b>금액에 넣지 않는다</b></div>
+</section>
+
+<!-- ===================== 5-3 혜택 시뮬레이션 · 추천 방식 ===================== -->
+<section class="slide" id="s3">
+  <div class="title"><h1>카드별 혜택 시뮬레이션 · 추천 방식</h1><span class="sec">5. 기술 및 데이터 활용 방안</span></div>
+  <p class="sub">고객의 실제 6개월 소비를 iM 카드 14종에 하나씩 적용해, 상품설명서 조건대로 다시 계산한다</p>
+
+  <div class="pipe">
+    <div class="s"><span class="num">1</span><b>거래 정리</b><small>취소·정정·할부<br>반영</small></div>
+    <div class="s"><span class="num">2</span><b>전월 실적</b><small>실적 제외 거래 빼고<br>혜택 구간 결정</small></div>
+    <div class="s"><span class="num">3</span><b>혜택 조건</b><small>업종 · 요일 · 최소 금액<br>거래마다 확인</small></div>
+    <div class="s"><span class="num">4</span><b>할인 · 적립</b><small>할인율 · 마일리지<br>원 단위 버림</small></div>
+    <div class="s"><span class="num">5</span><b>한도 적용</b><small>횟수 → 영역 → 그룹<br>→ 카드 전체</small></div>
+    <div class="s"><span class="num">6</span><b>결과 · 근거</b><small>금액 + 계산 근거<br>함께 기록</small></div>
+  </div>
+  <p class="pipenote">카드 14종 모두 <b>같은 6단계</b>를 통과 — 카드별 예외 코드 없이 규칙 파일만 바꿔 새 카드를 추가 (실제로 12-17 새 카드 3종 추가)</p>
+
+  <div class="three">
+    <div class="box">
+      <div class="hd"><span class="num">=</span>연간 순혜택으로 비교</div>
+      <div class="eq">
+        <div class="t">6개월 혜택<small>× 2 (1년 환산)</small></div><div class="op">+</div>
+        <div class="t">마일 · 바우처<small>1마일 = 15원 가정</small></div><div class="op">−</div>
+        <div class="t">연회비</div><div class="op">=</div>
+        <div class="t res">순혜택</div>
+      </div>
+      <div class="small">혜택이 커도 연회비가 크면 순위가 내려간다.<br>"얼마 받는가"가 아니라 <b>"얼마 남는가"</b>로 비교</div>
+    </div>
+    <div class="box">
+      <div class="hd"><span class="num">★</span>유형별 추천</div>
+      <div class="rec"><div class="c"><span class="k">신용</span><br>1위 1장</div><div class="c"><span class="k chk">체크</span><br>1위 1장</div></div>
+      <div class="small">전체 1·2·3위 대신 유형별 1장씩 → 고객이 고름<br>예) 이소비 · iM 트래블 <b style="color:var(--p-strong)">연 269,150원</b></div>
+    </div>
+    <div class="box">
+      <div class="hd"><span class="num">₩</span>연말정산 계산</div>
+      <div class="small" style="font-size:14px">(카드 사용액 − 총급여 25%)<br>× 결제수단별 공제율 → 한도 적용</div>
+      <div class="rec" style="margin-top:8px"><div class="c" style="font-size:13px">신용<br><b style="font-size:18px;color:var(--p-strong)">15%</b></div><div class="c" style="font-size:13px">체크·현금<br><b style="font-size:18px;color:var(--p-strong)">30%</b></div><div class="c" style="font-size:13px">시장·교통<br><b style="font-size:18px;color:var(--p-strong)">40%</b></div></div>
+      <div class="small">같은 소비, 결제수단만 바꾸면 차이 안내</div>
+    </div>
+  </div>
+  <div class="src">근거: 조세특례제한법 제126조의2 · 시행령 제121조의2. 금액은 가상 고객 기준 예시</div>
+  <div class="key">추천 순위는 임의 지정이 아니라 <b>내 소비 × 카드 규칙</b>으로 계산한 순혜택</div>
+</section>
+
+<!-- ===================== 5-4 정확성 · 신뢰 / 구현 범위 · 한계 ===================== -->
+<section class="slide" id="s4">
+  <div class="title"><h1>서비스 정확성 · 신뢰 확보와 구현 범위</h1><span class="sec">5. 기술 및 데이터 활용 방안</span></div>
+  <p class="sub">모르는 것은 추측하지 않고 따로 세고, 모든 계산은 자동 테스트로 검증</p>
+
+  <div class="trust">
+    <div class="box">
+      <div class="hd"><span class="num">✓</span>신뢰 확보 장치</div>
+      <div class="tri">
+        <div class="c1"><b>확정</b>조건이 분명한 거래</div>
+        <div class="c2"><b>가정</b>AI 분류 · 마일 가치 등</div>
+        <div class="c3"><b>판단 보류</b>금액에서 제외</div>
+      </div>
+      <div class="stat">
+        <div><b>159건</b>자동 테스트 모두 통과</div>
+        <div><b>14종</b>카드 규칙 (설명서 쪽수 기록)</div>
+        <div><b>72명</b>가상 고객 추천 분포 점검</div>
+      </div>
+      <div class="item">1·2위 차이가 작으면 <b>확정분 · 연회비 · 실적 조건</b> 3가지로 근거 다시 확인</div>
+      <div class="item">고객 화면: "AI가 지난 6개월 소비 패턴을 분석한 가상 계산" 고지 + 계산 기준 보기</div>
+    </div>
+
+    <div class="box">
+      <div class="hd"><span class="num">⚙</span>구현 범위와 한계</div>
+      <div class="done"><span class="chip">3개 서비스 동작</span><span class="chip">카드 14종 규칙</span><span class="chip">가상 고객 6명 시나리오</span><span class="chip">인터넷 없이 열리는 HTML 1개</span></div>
+      <div class="lim"><div class="now"><b>가상 데이터</b> (마이데이터 필드 그대로)</div><div class="ar">→</div><div class="go">실제 마이데이터 연동</div></div>
+      <div class="lim"><div class="now"><b>국내 승인내역</b>만 사용</div><div class="ar">→</div><div class="go">해외 승인내역(카드-009) 연동</div></div>
+      <div class="lim"><div class="now">업종 코드 없음 → <b>가맹점명 분류</b></div><div class="ar">→</div><div class="go">은행 가맹점 정보와 연계</div></div>
+      <div class="lim"><div class="now"><b>1마일 = 15원</b> 등 가정값</div><div class="ar">→</div><div class="go">고객 입력 · 은행 기준으로 확정</div></div>
+      <div class="lim"><div class="now">홈택스 자료는 <b>연동을 가정</b></div><div class="ar">→</div><div class="go">간소화 자료 실제 연동</div></div>
+    </div>
+  </div>
+  <div class="src">테스트: 계산식 2 · 카드 규칙 100 · 통합 57 (node tools/validate.js). 가상 시나리오 기반 기능 검증 결과이며 실제 성능 수치가 아님</div>
+  <div class="key">계산은 <b>검증 가능하게</b>, 한계는 <b>실서비스 과제</b>로 분명하게</div>
+</section>
+
+</body>
+</html>
