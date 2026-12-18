@@ -12,7 +12,8 @@ const { chromium } = require("playwright");
   await page.evaluate(() => document.fonts.ready);
   const slides = await page.$$("section.slide");
   for (let i = 0; i < slides.length; i++) {
-    const out = path.join(root, "docs/tech/img", "5-" + (i + 1) + ".png");
+    const name = (await slides[i].getAttribute("data-out")) || "5-" + i + ".png";
+    const out = path.join(root, "docs/tech/img", name);
     await slides[i].screenshot({ path: out });
     console.log(out);
   }
