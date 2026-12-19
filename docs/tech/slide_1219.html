@@ -113,6 +113,27 @@
   .b .res .bot { margin-top: 0; }
   .b .res .pill { font-size: 14.5px; padding: 5px 12px; }
   .b .res .eff { font-size: 14px; padding: 6px 13px !important; }
+
+  /* 2장 v2 (연결선) */
+  .b2 .wires { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
+  .b2 .mini { position: absolute; left: 36px; top: 292px; width: 352px; background: var(--g-sub); border-radius: 14px; padding: 14px; z-index: 2; }
+  .b2 .mini table { margin-top: 0; font-size: 13.5px; table-layout: auto; width: 100%; }
+  .b2 .mini th, .b2 .mini td { height: 40px; padding: 0 7px; }
+  .b2 .mini th { height: 44px; font-size: 12.5px; }
+  .b2 .a2 { position: absolute; left: 394px; z-index: 3; top: 352px; color: var(--ink3); font-size: 34px; font-weight: 800; }
+  .b2 .bx { position: absolute; left: 420px; width: 252px; border-radius: 14px; z-index: 0; }
+  .b2 .bx.rule { top: 140px; height: 232px; background: var(--g-sub); border: 2px solid var(--g-tint); }
+  .b2 .bx.ai { top: 386px; height: 250px; background: var(--p-sub); border: 2px solid var(--p-tint); }
+  .b2 .bx .hd2 { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; padding: 14px 16px 0; }
+  .b2 .bx .ico { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  .b2 .bx.rule .ico { background: var(--g); } .b2 .bx.ai .ico { background: var(--p); }
+  .b2 .ch { position: absolute; left: 438px; width: 212px; height: 44px; line-height: 44px; background: #fff; border-radius: 8px; padding: 0 14px; font-size: 16px; font-weight: 700; z-index: 2; border-right: 4px solid var(--g); }
+  .b2 .ch.ai { border-right-color: var(--p); }
+  .b2 .bx.rule { top: 140px; } 
+  .b2 .sv { position: absolute; left: 872px; width: 360px; height: 150px; border: 2px solid var(--line); border-radius: 14px; background: #fff; padding: 18px 24px; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; }
+  .b2 .sv h3 { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
+  .b2 .rs span { display: block; font-size: 15px; color: var(--ink3); font-weight: 600; }
+  .b2 .rs b { font-size: 34px; font-weight: 800; color: var(--p-strong); letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -237,20 +258,21 @@
   <div class="key">표준 규격 그대로, <b>업종 라벨</b>만 추가</div>
 </section>
 
-<section class="slide s2 b" data-out="5-one-v2b.png">
+
+<section class="slide s2 b2" data-out="5-one-v2b.png">
   <div class="title"><h1>기술 및 데이터 활용 방안</h1><span class="sec">② 분류 · 서비스</span><div class="legend"><span><i style="background:var(--p)"></i>AI</span><span><i style="background:var(--g)"></i>규칙 기반</span></div></div>
-  <div class="grid2">
-    <div class="mid">
-      <div class="way rule"><div class="hd2"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>규칙 기반</div><div class="chips"><span>키워드 업종표</span><span>카드 상품설명서</span><span>세법 공제표</span></div></div>
-      <div class="way ai"><div class="hd2"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span>AI 분류 · 예측</div><div class="chips"><span>가맹점 업종</span><span>정기결제</span><span>월말 소비</span></div></div>
-    </div>
-    <div class="arrow">›</div>
-    <div class="out">
-      <div class="res"><h3><span class="no">01</span>카드 추천</h3><div class="bot"><div class="uses"><span class="pill ai">AI 업종 분류</span><span class="pill rule">혜택 계산</span></div><div class="eff">iM뱅크 효과 <b>카드 발급 확대</b></div></div></div>
-      <div class="res"><h3><span class="no">02</span>카드 실적 관리</h3><div class="bot"><div class="uses"><span class="pill ai">AI 소비 예측</span><span class="pill rule">실적 합산</span></div><div class="eff">iM뱅크 효과 <b>카드 이용 활성화</b></div></div></div>
-      <div class="res"><h3><span class="no">03</span>연말정산</h3><div class="bot"><div class="uses"><span class="pill rule">공제 분류</span><span class="pill rule">세법 계산</span></div><div class="eff">iM뱅크 효과 <b>서비스 유입 확대</b></div></div></div>
-    </div>
-  </div>
+  <div class="mini"><table>
+    <tr><th>merchant_name</th><th>approved_amt</th><th class="add">업종 라벨</th></tr>
+    <tr><td>넷플릭스</td><td class="n">13,500</td><td class="lab"><span class="pill rule">OTT</span><span class="pill ai">정기결제</span></td></tr>
+    <tr><td>스타벅스</td><td class="n">10,200</td><td class="lab"><span class="pill rule">카페</span></td></tr>
+    <tr><td>유니클로</td><td class="n">25,200</td><td class="lab"><span class="pill ai">의류</span></td></tr>
+  </table></div>
+  <div class="a2">›</div>
+  <div class="bx rule"><div class="hd2"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>규칙 기반</div></div>
+  <div class="bx ai"><div class="hd2"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span>AI 분류 · 예측</div></div>
+  <div class="ch rule" style="top:200px">키워드 업종표</div><div class="ch rule" style="top:258px">상품설명서</div><div class="ch rule" style="top:316px">세법 공제표</div><div class="ch ai" style="top:450px">가맹점 업종</div><div class="ch ai" style="top:508px">정기결제</div><div class="ch ai" style="top:566px">월말 소비</div>
+  <svg class="wires" width="1280" height="720" viewBox="0 0 1280 720"><defs><marker id="mrule" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A3ACB1"/></marker><marker id="mai" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#00A18E"/></marker></defs><path d="M652 222 C 762 222, 762 199.0, 863 199.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 280 C 762 280, 762 215.0, 863 215.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 222 C 762 222, 762 358.0, 863 358.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 280 C 762 280, 762 374.0, 863 374.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 338 C 762 338, 762 565.0, 863 565.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 472 C 762 472, 762 231.0, 863 231.0" stroke="#00A18E" stroke-width="2.6" fill="none" marker-end="url(#mai)"/><path d="M652 472 C 762 472, 762 390.0, 863 390.0" stroke="#00A18E" stroke-width="2.6" fill="none" marker-end="url(#mai)"/><path d="M652 530 C 762 530, 762 406.0, 863 406.0" stroke="#00A18E" stroke-width="2.6" fill="none" marker-end="url(#mai)"/><path d="M652 588 C 762 588, 762 422.0, 863 422.0" stroke="#00A18E" stroke-width="2.6" fill="none" marker-end="url(#mai)"/></svg>
+  <div class="sv" style="top:140px"><h3>카드 추천</h3><div class="rs"><span>연간 예상 순혜택</span><b>26.9만원</b></div></div><div class="sv" style="top:315px"><h3>카드 실적 관리</h3><div class="rs"><span>월말 예상 실적</span><b>26.6만원</b></div></div><div class="sv" style="top:490px"><h3>연말정산</h3><div class="rs"><span>결제수단별 예상 소득공제 차이</span><b>+9만원</b></div></div>
   <div class="key">은행이 이미 가진 마이데이터 하나로, <b>고객별 맞춤 상품 · 혜택 제안</b>까지</div>
 </section>
 </body>
