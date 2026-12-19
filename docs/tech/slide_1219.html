@@ -134,6 +134,38 @@
   .b2 .sv h3 { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
   .b2 .rs span { display: block; font-size: 15px; color: var(--ink3); font-weight: 600; }
   .b2 .rs b { font-size: 34px; font-weight: 800; color: var(--p-strong); letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+
+  /* 2장 v3 (12-19 형석 초안 배치) */
+  .b3 .abs { position: absolute; }
+  .b3 .md { left: 40px; top: 150px; width: 300px; display: flex; flex-direction: column; align-items: center; }
+  .b3 .md .lb { font-size: 18px; font-weight: 800; margin: 10px 0 12px; }
+  .b3 .acc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+  .b3 .acc div { border: 1.5px solid var(--line); border-radius: 8px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 700; color: var(--ink3); background: #fff; }
+  .b3 .acc div.on { border-color: var(--p); background: var(--p); color: #fff; }
+  .b3 .acc.sub { grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
+  .b3 .acc.sub div { height: 34px; font-size: 12.5px; color: #A3ACB1; border-style: dashed; }
+  .b3 .bx { left: 372px; width: 296px; height: 242px; border-radius: 14px; padding: 14px 14px; }
+  .b3 .bx.rule { top: 140px; background: var(--g-sub); border: 2px solid var(--g-tint); }
+  .b3 .bx.ai { top: 396px; background: var(--p-sub); border: 2px solid var(--p-tint); }
+  .b3 .bx .hd2 { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; margin-bottom: 10px; }
+  .b3 .bx .ico { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  .b3 .bx.rule .ico { background: var(--g); } .b3 .bx.ai .ico { background: var(--p); }
+  .b3 .it { background: #fff; border-radius: 8px; padding: 8px 12px; margin-bottom: 7px; border-left: 4px solid var(--g); }
+  .b3 .ai .it { border-left-color: var(--p); }
+  .b3 .it b { display: block; font-size: 15.5px; font-weight: 800; }
+  .b3 .it span { display: block; font-size: 13px; color: var(--ink2); margin-top: 1px; }
+  .b3 .arw { left: 678px; top: 330px; }
+  .b3 .a1 { left: 344px; top: 356px; color: var(--ink3); font-size: 34px; font-weight: 800; }
+  .b3 .sv { left: 792px; width: 316px; height: 156px; border: 2px solid var(--line); border-radius: 14px; background: #fff; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+  .b3 .sv .top { display: flex; align-items: center; gap: 12px; }
+  .b3 .sv .pic { width: 44px; height: 44px; border-radius: 12px; background: var(--p-sub); display: flex; align-items: center; justify-content: center; flex: none; }
+  .b3 .sv h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+  .b3 .sv .f { white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--ink2); line-height: 1.45; background: var(--g-sub); border-radius: 8px; padding: 8px 10px; }
+  .b3 .sv .f em { font-style: normal; color: var(--p-strong); font-weight: 800; }
+  .b3 .brk { left: 1112px; top: 218px; width: 18px; height: 344px; border: 2.5px solid var(--line); border-left: 0; border-radius: 0 12px 12px 0; }
+  .b3 .fin { left: 1134px; top: 316px; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .b3 .fin .c { width: 84px; height: 84px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; }
+  .b3 .fin b { font-size: 16px; font-weight: 800; text-align: center; line-height: 1.3; }
 </style>
 </head>
 <body>
@@ -259,20 +291,30 @@
 </section>
 
 
-<section class="slide s2 b2" data-out="5-one-v2b.png">
+
+<section class="slide s2 b3" data-out="5-one-v2b.png">
   <div class="title"><h1>기술 및 데이터 활용 방안</h1><span class="sec">② 분류 · 서비스</span><div class="legend"><span><i style="background:var(--p)"></i>AI</span><span><i style="background:var(--g)"></i>규칙 기반</span></div></div>
-  <div class="mini"><table>
-    <tr><th>merchant_name</th><th>approved_amt</th><th class="add">업종 라벨</th></tr>
-    <tr><td>넷플릭스</td><td class="n">13,500</td><td class="lab"><span class="pill rule">OTT</span><span class="pill ai">정기결제</span></td></tr>
-    <tr><td>스타벅스</td><td class="n">10,200</td><td class="lab"><span class="pill rule">카페</span></td></tr>
-    <tr><td>유니클로</td><td class="n">25,200</td><td class="lab"><span class="pill ai">의류</span></td></tr>
-  </table></div>
-  <div class="a2">›</div>
-  <div class="bx rule"><div class="hd2"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>규칙 기반</div></div>
-  <div class="bx ai"><div class="hd2"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span>AI 분류 · 예측</div></div>
-  <div class="ch rule" style="top:200px">키워드 업종표</div><div class="ch rule" style="top:258px">상품설명서</div><div class="ch rule" style="top:316px">세법 공제표</div><div class="ch ai" style="top:450px">가맹점 업종</div><div class="ch ai" style="top:508px">정기결제</div><div class="ch ai" style="top:566px">월말 소비</div>
-  <svg class="wires" width="1280" height="720" viewBox="0 0 1280 720"><defs><marker id="mrule" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A3ACB1"/></marker><marker id="mai" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#00A18E"/></marker></defs><path d="M652 222 C 762 222, 762 199.0, 863 199.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 280 C 762 280, 762 215.0, 863 215.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 222 C 762 222, 762 358.0, 863 358.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 280 C 762 280, 762 374.0, 863 374.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 338 C 762 338, 762 565.0, 863 565.0" stroke="#A3ACB1" stroke-width="2.6" fill="none" marker-end="url(#mrule)"/><path d="M652 472 C 762 472, 762 231.0, 863 231.0" stroke="#00A18E" stroke-width="2.6" fill="none" marker-end="url(#mai)"/><path d="M652 472 C 762 472, 762 390.0, 863 390.0" stroke="#00A18E" stroke-width="2.6" fill="none" marker-end="url(#mai)"/><path d="M652 530 C 762 530, 762 406.0, 863 406.0" stroke="#00A18E" stroke-width="2.6" fill="none" marker-end="url(#mai)"/><path d="M652 588 C 762 588, 762 422.0, 863 422.0" stroke="#00A18E" stroke-width="2.6" fill="none" marker-end="url(#mai)"/></svg>
-  <div class="sv" style="top:140px"><h3>카드 추천</h3><div class="rs"><span>연간 예상 순혜택</span><b>26.9만원</b></div></div><div class="sv" style="top:315px"><h3>카드 실적 관리</h3><div class="rs"><span>월말 예상 실적</span><b>26.6만원</b></div></div><div class="sv" style="top:490px"><h3>연말정산</h3><div class="rs"><span>결제수단별 예상 소득공제 차이</span><b>+9만원</b></div></div>
+  <div class="abs md"><svg width="190" height="200" viewBox="0 0 190 200" fill="none">
+ <rect x="45" y="6" width="100" height="176" rx="14" stroke="#1A1D1F" stroke-width="5"/>
+ <rect x="56" y="30" width="78" height="132" rx="6" fill="#DFF2EC"/>
+ <path d="M83 18h24" stroke="#1A1D1F" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="95" cy="98" r="27" stroke="#1A1D1F" stroke-width="5" fill="#fff"/>
+ <path d="M95 98V71a27 27 0 0 1 27 27z" fill="#00A18E" stroke="#1A1D1F" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M66 136h40M66 148h26" stroke="#00A18E" stroke-width="4" stroke-linecap="round"/>
+ <path d="M20 190h150" stroke="#1A1D1F" stroke-width="5" stroke-linecap="round"/>
+</svg><div class="lb">마이데이터</div>
+    <div class="acc"><div>입출금</div><div>대출</div><div class="on">카드</div><div>증권</div></div>
+    <div class="acc sub"><div>공공기관</div><div>의료</div><div>SNS·위치</div></div>
+  </div>
+  <div class="abs a1">›</div>
+  <div class="abs bx rule"><div class="hd2"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>규칙 기반</div>
+    <div class="it"><b>키워드 업종표</b><span>실적 확인을 위한 소비데이터 분류</span></div><div class="it"><b>상품설명서</b><span>카드별 혜택·실적 조건 확인</span></div><div class="it"><b>세법 공제표</b><span>결제수단별 공제율 확인</span></div></div>
+  <div class="abs bx ai"><div class="hd2"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span>AI 분류 · 예측</div>
+    <div class="it"><b>가맹점 업종</b><span>판단이 필요한 가맹점 분류</span></div><div class="it"><b>정기결제</b><span>반복 소비로 주요 결제 확인</span></div><div class="it"><b>월말 소비</b><span>남은 기간 소비로 실적 달성 예측</span></div></div>
+  <div class="abs arw"><svg width="116" height="120" viewBox="0 0 116 120"><path d="M14 38h46V10l50 50-50 50V82H14z" fill="#C9CFD2" transform="translate(-8,-6)"/><path d="M6 44h46V16l50 50-50 50V88H6z" fill="#00A18E"/></svg></div>
+  <div class="abs sv" style="top:140px"><div class="top"><span class="pic"><svg width="26" height="26" viewBox="0 0 24 24" stroke="#00796A" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></svg></span><h3>카드 추천</h3></div><div class="f">업종별 소비 × 상품설명서 혜택 조건</div></div><div class="abs sv" style="top:311px"><div class="top"><span class="pic"><svg width="26" height="26" viewBox="0 0 24 24" stroke="#00796A" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg></span><h3>카드 실적 관리</h3></div><div class="f">업종별 소비 × 실적 인정 조건 + <em>AI 월말 예측</em></div></div><div class="abs sv" style="top:482px"><div class="top"><span class="pic"><svg width="26" height="26" viewBox="0 0 24 24" stroke="#00796A" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span><h3>연말정산</h3></div><div class="f">결제수단별 사용액 × 세법 공제율</div></div>
+  <div class="abs brk"></div>
+  <div class="abs fin"><div class="c"><svg width="44" height="44" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></div><b>금융 통합<br>서비스</b></div>
   <div class="key">은행이 이미 가진 마이데이터 하나로, <b>고객별 맞춤 상품 · 혜택 제안</b>까지</div>
 </section>
 </body>
