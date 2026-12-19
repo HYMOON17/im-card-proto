@@ -78,6 +78,41 @@
   .res .eff b { color: var(--p-strong); font-weight: 800; }
   .res .stripe { grid-column: 2 / 3; grid-row: 3 / 4; align-self: end; display: flex; gap: 4px; }
   .res .stripe i { width: 26px; height: 8px; border-radius: 4px; display: block; }
+
+  /* 두 장 나눔 (12-19) */
+  .s2 .grid2 { display: grid; margin-top: 30px; height: 528px; }
+  .a .grid2 { grid-template-columns: 1fr 34px 330px; }
+  .a table { font-size: 15.5px; margin-top: 0; }
+  .a th, .a td { height: 60px; padding: 0 10px; }
+  .a th { height: 54px; font-size: 15px; }
+  .a th small { font-size: 12px; }
+  .a tr.grp th { height: 34px; font-size: 13.5px; text-align: center; background: #DDE3E6; color: var(--ink2); }
+  .a tr.grp th.add { background: var(--navy); color: #9FDCC9; }
+  .a .pill { font-size: 14px; padding: 4px 11px; }
+  .a .tbl { background: var(--g-sub); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: center; }
+  .a .tbl .hd { margin-bottom: 14px; }
+  .hbars { background: var(--p-sub); border-radius: 14px; padding: 22px 22px; display: flex; flex-direction: column; }
+  .hbars .hd { margin-bottom: 18px; }
+  .hb { display: grid; grid-template-columns: 70px 1fr 44px; align-items: center; gap: 10px; margin-bottom: 15px; font-size: 15px; font-weight: 700; }
+  .hb .tr { height: 22px; background: #fff; border-radius: 6px; overflow: hidden; }
+  .hb .tr i { display: block; height: 100%; background: var(--p); border-radius: 6px; }
+  .hb .v { text-align: right; color: var(--p-strong); font-variant-numeric: tabular-nums; }
+  .hbars .who { margin-top: auto; font-size: 13.5px; color: var(--ink3); font-weight: 600; }
+  .b .grid2 { grid-template-columns: 400px 60px 1fr; }
+  .b .mid { gap: 20px; }
+  .b .way { padding: 24px 26px; justify-content: center; }
+  .b .way .hd2 { font-size: 24px; }
+  .b .way .ico { width: 44px; height: 44px; }
+  .b .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .b .chips span { background: #fff; border-radius: 8px; padding: 9px 14px; font-size: 16.5px; font-weight: 700; }
+  .b .arrow { font-size: 44px; }
+  .b .out { gap: 16px; }
+  .b .res { padding: 20px 26px; justify-content: center; gap: 14px; }
+  .b .res h3 { font-size: 26px; }
+  .b .res .no { font-size: 18px; }
+  .b .res .bot { margin-top: 0; }
+  .b .res .pill { font-size: 14.5px; padding: 5px 12px; }
+  .b .res .eff { font-size: 14px; padding: 6px 13px !important; }
 </style>
 </head>
 <body>
@@ -172,6 +207,50 @@
     </div>
   </div>
 
+  <div class="key">은행이 이미 가진 마이데이터 하나로, <b>고객별 맞춤 상품 · 혜택 제안</b>까지</div>
+</section>
+
+<section class="slide s2 a" data-out="5-one-v2a.png">
+  <div class="title"><h1>기술 및 데이터 활용 방안</h1><span class="sec">① 마이데이터</span><div class="legend"><span><i style="background:var(--p)"></i>AI</span><span><i style="background:var(--g)"></i>규칙 기반</span></div></div>
+  <div class="grid2">
+    <div class="tbl">
+      <div class="hd">카드 승인내역<small>마이데이터 표준 API 카드-008</small></div>
+      <table>
+        <colgroup><col style="width:158px"><col style="width:112px"><col><col style="width:66px"><col style="width:168px"></colgroup>
+        <tr class="grp"><th colspan="4">원본 필드 그대로</th><th class="add">추가</th></tr>
+        <tr><th style="width:158px">approved_dtime<small>승인일시</small></th><th style="width:112px">approved_amt<small>금액</small></th><th>merchant_name<small>가맹점명</small></th><th style="width:66px">status<small>상태</small></th><th class="add" style="width:168px">업종 라벨<small>분류 결과</small></th></tr>
+<tr><td>20261103030000</td><td class="n">13,500</td><td>넷플릭스</td><td class="c">01</td><td class="lab"><span class="pill rule">OTT</span><span class="pill ai">정기결제</span></td></tr>
+<tr><td>20261103142040</td><td class="n">2,200</td><td>GS25 수성못점</td><td class="c">01</td><td class="lab"><span class="pill rule">편의점</span></td></tr>
+<tr><td>20261103154430</td><td class="n">10,200</td><td>스타벅스 범어점</td><td class="c">01</td><td class="lab"><span class="pill rule">카페</span></td></tr>
+<tr><td>20261105135636</td><td class="n">25,200</td><td>유니클로 경대북문점</td><td class="c">01</td><td class="lab"><span class="pill ai">의류</span></td></tr>
+<tr><td>20261108141851</td><td class="n">43,500</td><td>쿠팡</td><td class="c">01</td><td class="lab"><span class="pill rule">온라인쇼핑</span></td></tr>
+<tr><td>20261112102814</td><td class="n">10,200</td><td>미래정형외과의원 수성못점</td><td class="c">01</td><td class="lab"><span class="pill ai">병원</span></td></tr>
+      </table>
+    </div>
+    <div class="arrow">›</div>
+    <div class="hbars">
+      <div class="hd">업종별 소비 비중</div>
+      <div class="hb"><span>음식점</span><div class="tr"><i style="width:100%"></i></div><span class="v">26%</span></div><div class="hb"><span>온라인</span><div class="tr"><i style="width:57%"></i></div><span class="v">15%</span></div><div class="hb"><span>카페</span><div class="tr"><i style="width:38%"></i></div><span class="v">10%</span></div><div class="hb"><span>배달</span><div class="tr"><i style="width:37%"></i></div><span class="v">10%</span></div><div class="hb"><span>교통</span><div class="tr"><i style="width:35%"></i></div><span class="v">9%</span></div><div class="hb"><span>구독</span><div class="tr"><i style="width:33%"></i></div><span class="v">8%</span></div><div class="hb"><span>편의점</span><div class="tr"><i style="width:30%"></i></div><span class="v">8%</span></div><div class="hb"><span>기타</span><div class="tr"><i style="width:60%;background:#B9C2C7"></i></div><span class="v">15%</span></div>
+      <div class="who">고객 1명 · 6개월</div>
+    </div>
+  </div>
+  <div class="key">표준 규격 그대로, <b>업종 라벨</b>만 추가</div>
+</section>
+
+<section class="slide s2 b" data-out="5-one-v2b.png">
+  <div class="title"><h1>기술 및 데이터 활용 방안</h1><span class="sec">② 분류 · 서비스</span><div class="legend"><span><i style="background:var(--p)"></i>AI</span><span><i style="background:var(--g)"></i>규칙 기반</span></div></div>
+  <div class="grid2">
+    <div class="mid">
+      <div class="way rule"><div class="hd2"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>규칙 기반</div><div class="chips"><span>키워드 업종표</span><span>카드 상품설명서</span><span>세법 공제표</span></div></div>
+      <div class="way ai"><div class="hd2"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span>AI 분류 · 예측</div><div class="chips"><span>가맹점 업종</span><span>정기결제</span><span>월말 소비</span></div></div>
+    </div>
+    <div class="arrow">›</div>
+    <div class="out">
+      <div class="res"><h3><span class="no">01</span>카드 추천</h3><div class="bot"><div class="uses"><span class="pill ai">AI 업종 분류</span><span class="pill rule">혜택 계산</span></div><div class="eff">iM뱅크 효과 <b>카드 발급 확대</b></div></div></div>
+      <div class="res"><h3><span class="no">02</span>카드 실적 관리</h3><div class="bot"><div class="uses"><span class="pill ai">AI 소비 예측</span><span class="pill rule">실적 합산</span></div><div class="eff">iM뱅크 효과 <b>카드 이용 활성화</b></div></div></div>
+      <div class="res"><h3><span class="no">03</span>연말정산</h3><div class="bot"><div class="uses"><span class="pill rule">공제 분류</span><span class="pill rule">세법 계산</span></div><div class="eff">iM뱅크 효과 <b>서비스 유입 확대</b></div></div></div>
+    </div>
+  </div>
   <div class="key">은행이 이미 가진 마이데이터 하나로, <b>고객별 맞춤 상품 · 혜택 제안</b>까지</div>
 </section>
 </body>
