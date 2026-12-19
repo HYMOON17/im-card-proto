@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!-- 발표 5장 한 장 그림 (12-19, 형석 그림판 시안 배치). node tools/render_tech_slides.js docs/tech/slide_1219.html 로 docs/tech/img/5-one-v2.png를 찍는다.
+     승인내역 6줄: data/generated/approvals.csv 실제 행(카드-008 필드명 그대로). AI 라벨: line/ai-persona ai/outputs.js·ai/ai_report.md.
+     색: AI 초록 / 규칙 회색. AI = 가맹점 업종 분류(키워드에 안 걸린 가맹점만)·정기결제·월말 소비 예측. 연말정산은 규칙만. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>5. 기술 및 데이터 활용 방안 — 한 장 (12-19)</title>
+<style>
+  :root {
+    --p: #00A18E; --p-strong: #00796A; --p-heavy: #005047; --p-sub: #E6F5F1; --p-tint: #CFEDE5;
+    --g: #7B848A; --g-strong: #4A5156; --g-sub: #F1F3F4; --g-tint: #E1E5E7;
+    --ink: #1A1D1F; --ink2: #4A5156; --ink3: #7B848A; --line: #D5DBDE; --navy: #0E2B2F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #ccc; color: var(--ink); }
+  .slide { width: 1280px; height: 720px; background: #fff; position: relative; margin: 20px auto; overflow: hidden; padding: 36px 48px 0; }
+  .title { display: flex; align-items: center; gap: 16px; height: 50px; }
+  .title::before { content: ""; width: 6px; height: 42px; background: var(--p); border-radius: 2px; }
+  .title h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+  .title .sec { font-size: 18px; font-weight: 600; color: var(--p-strong); margin-left: 6px; }
+  .legend { margin-left: auto; display: flex; gap: 14px; font-size: 14px; font-weight: 700; color: var(--ink2); }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .key { position: absolute; left: 0; right: 0; bottom: 0; height: 66px; line-height: 66px; background: var(--navy); color: #fff; padding: 0 48px; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .key b { color: #63D786; }
+
+  .grid { display: grid; grid-template-columns: 552px 30px 240px 30px minmax(0,1fr); margin-top: 22px; height: 534px; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: var(--ink3); font-size: 34px; font-weight: 800; }
+
+  /* 왼쪽: 데이터 */
+  .data { background: var(--g-sub); border-radius: 14px; padding: 18px 18px 16px; display: flex; flex-direction: column; }
+  .hd { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+  .hd small { font-size: 14px; font-weight: 600; color: var(--ink3); margin-left: 8px; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; margin-top: 12px; background: #fff; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th, td { border: 1px solid var(--line); padding: 0 5px; height: 42px; white-space: nowrap; text-align: left; }
+  th { background: #E9EDEF; height: 40px; font-weight: 700; color: var(--ink2); line-height: 1.15; }
+  th small { display: block; font-weight: 500; font-size: 10.5px; color: var(--ink3); }
+  td.n { text-align: right; }
+  td.c { text-align: center; }
+  th.add { background: var(--navy); color: #fff; border-color: var(--navy); }
+  th.add small { color: #9FDCC9; }
+  td.lab { padding: 0 5px; }
+  .pill { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; margin-right: 3px; }
+  .pill.ai { background: var(--p); color: #fff; }
+  .pill.rule { background: var(--g-tint); color: var(--g-strong); }
+  .cap { margin-top: 10px; font-size: 13.5px; color: var(--ink2); display: flex; gap: 14px; }
+  .cap b { color: var(--ink); }
+  .mix { margin-top: auto; }
+  .mix .t { font-size: 14.5px; font-weight: 700; color: var(--ink2); margin-bottom: 8px; }
+  .bar { display: flex; height: 46px; border-radius: 8px; overflow: hidden; }
+  .bar div { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; line-height: 1.1; text-align: center; border-right: 2px solid #fff; }
+  .bar div:last-child { border-right: 0; }
+
+  /* 가운데: 두 방식 (병렬) */
+  .mid { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; }
+  .way { border-radius: 14px; padding: 18px 18px; display: flex; flex-direction: column; }
+  .way.rule { background: var(--g-sub); border: 2px solid var(--g-tint); }
+  .way.ai { background: var(--p-sub); border: 2px solid var(--p-tint); }
+  .way .hd2 { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+  .ico { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .rule .ico { background: var(--g); }
+  .ai .ico { background: var(--p); }
+  .way ul { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .way li { background: #fff; border-radius: 8px; padding: 9px 12px; font-size: 14.5px; font-weight: 600; }
+  .way li small { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink3); margin-top: 1px; }
+
+  /* 오른쪽: 결과 */
+  .out { display: grid; grid-template-rows: repeat(3, 1fr); gap: 12px; }
+  .res h3 + .what { margin-top: 4px; }
+  .res { border: 2px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; }
+  .res .bot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+  .res .no { font-size: 15px; font-weight: 800; color: var(--p-strong); margin-right: 8px; }
+  .res h3 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: baseline; }
+  .res .what { font-size: 15px; color: var(--ink2); margin-top: 3px; }
+  .res .uses { display: flex; gap: 4px; }
+  .res .eff { font-size: 12px; padding: 4px 9px !important; white-space: nowrap; font-weight: 600; color: var(--ink3); border: 1.5px solid var(--p-tint); border-radius: 999px; padding: 4px 10px; background: #fff; }
+  .res .eff b { color: var(--p-strong); font-weight: 800; }
+  .res .stripe { grid-column: 2 / 3; grid-row: 3 / 4; align-self: end; display: flex; gap: 4px; }
+  .res .stripe i { width: 26px; height: 8px; border-radius: 4px; display: block; }
+</style>
+</head>
+<body>
+<section class="slide" data-out="5-one-v2.png">
+  <div class="title">
+    <h1>기술 및 데이터 활용 방안</h1>
+    <span class="sec">데이터 연계 · 분류 · 시스템 구조</span>
+    <div class="legend"><span><i style="background:var(--p)"></i>AI</span><span><i style="background:var(--g)"></i>규칙 기반</span></div>
+  </div>
+
+  <div class="grid">
+    <!-- 왼쪽: 마이데이터 -->
+    <div class="data">
+      <div class="hd">마이데이터 카드 승인내역<small>표준 API 카드-008 규격</small></div>
+      <table>
+        <tr>
+                    <th style="width:116px">approved_dtime<small>승인일시</small></th>
+          <th style="width:96px">approved_amt<small>금액</small></th>
+          <th style="width:156px">merchant_name<small>가맹점명</small></th>
+          <th style="width:50px">status<small>상태</small></th>
+          <th class="add">업종 라벨<small>＋ 분류 결과</small></th>
+        </tr>
+        <tr><td>20261103030000</td><td class="n">13,500</td><td>넷플릭스</td><td class="c">01</td><td class="lab"><span class="pill rule">OTT</span><span class="pill ai">정기결제</span></td></tr>
+        <tr><td>20261103142040</td><td class="n">2,200</td><td>GS25 수성못점</td><td class="c">01</td><td class="lab"><span class="pill rule">편의점</span></td></tr>
+        <tr><td>20261103154430</td><td class="n">10,200</td><td>스타벅스 범어점</td><td class="c">01</td><td class="lab"><span class="pill rule">카페</span></td></tr>
+        <tr><td>20261105135636</td><td class="n">25,200</td><td>유니클로 경대북문점</td><td class="c">01</td><td class="lab"><span class="pill ai">의류</span></td></tr>
+        <tr><td>20261108141851</td><td class="n">43,500</td><td>쿠팡</td><td class="c">01</td><td class="lab"><span class="pill rule">온라인쇼핑</span></td></tr>
+        <tr><td>20261112102814</td><td class="n">10,200</td><td>미래정형외과의원 수성못점</td><td class="c">01</td><td class="lab"><span class="pill ai">병원</span></td></tr>
+      </table>
+      <div class="cap"><span>원본: <b>업종 코드 없음</b></span><span>→ 가맹점명 기준 <b>업종 라벨</b></span></div>
+
+      <div class="mix">
+        <div class="t">업종별 소비 비중 · 김실적 6개월</div>
+        <div class="bar">
+          <div style="flex:25.7;background:#005047">음식점<br>26%</div>
+          <div style="flex:14.7;background:#00796A">온라인<br>15%</div>
+          <div style="flex:9.7;background:#00A18E">카페<br>10%</div>
+          <div style="flex:9.6;background:#2DB7A3">배달<br>10%</div>
+          <div style="flex:9.0;background:#5CC9B7">교통<br>9%</div>
+          <div style="flex:8.4;background:#8AD8CA">구독<br>8%</div>
+          <div style="flex:7.7;background:#A9E2D8;color:#005047">편의점<br>8%</div>
+          <div style="flex:15.3;background:#B9C2C7">기타<br>15%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">›</div>
+
+    <!-- 가운데: 두 방식, 병렬 -->
+    <div class="mid">
+      <div class="way rule">
+        <div class="hd2"><span class="ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </span>규칙 기반</div>
+        <ul>
+          <li>키워드 업종표<small>스타벅스 → 카페</small></li>
+          <li>카드 상품설명서 조건<small>실적 기준 · 할인율 · 한도</small></li>
+          <li>세법 공제율 · 한도</li>
+        </ul>
+      </div>
+      <div class="way ai">
+        <div class="hd2"><span class="ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>
+        </span>AI 분류 · 예측</div>
+        <ul>
+          <li>가맹점 업종 분류<small>키워드에 없는 가맹점</small></li>
+          <li>정기결제 감지</li>
+          <li>요일 · 월급일 소비 예측</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="arrow">›</div>
+
+    <!-- 오른쪽: 결과 -->
+    <div class="out">
+      <div class="res">
+        <h3><span class="no">01</span>카드 추천</h3>
+                <div class="what">소비 패턴 × 카드 혜택 비교 · 연간 예상 순혜택</div>
+        <div class="bot"><div class="uses"><span class="pill ai">AI 업종 분류</span><span class="pill rule">혜택 계산</span></div><div class="eff">iM뱅크 효과 <b>카드 발급 확대</b></div></div>
+      </div>
+      <div class="res">
+        <h3><span class="no">02</span>카드 실적 관리</h3>
+                <div class="what">실적 기준별 합산 · 월말 예상 실적</div>
+        <div class="bot"><div class="uses"><span class="pill ai">AI 소비 예측</span><span class="pill rule">실적 합산</span></div><div class="eff">iM뱅크 효과 <b>카드 이용 활성화</b></div></div>
+      </div>
+      <div class="res">
+        <h3><span class="no">03</span>연말정산</h3>
+                <div class="what">공제 항목별 합산 · 결제수단별 공제 차이</div>
+        <div class="bot"><div class="uses"><span class="pill rule">공제 분류</span><span class="pill rule">세법 계산</span></div><div class="eff">iM뱅크 효과 <b>서비스 유입 확대</b></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="key">은행이 이미 가진 마이데이터 하나로, <b>고객별 맞춤 상품 · 혜택 제안</b>까지</div>
+</section>
+</body>
+</html>
