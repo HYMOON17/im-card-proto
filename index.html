@@ -65,6 +65,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--app-outside); color: var(--label-normal); font-family: var(--font); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-regular); }
 button, input { font: inherit; color: inherit; }
+button { align-items: normal; } /* 아이폰(WebKit) 기본값 align-items:flex-start가 버튼 안 내용을 왼쪽·글자 폭으로 줄여서, 크롬과 같게 (12-20) */
 body { word-break: keep-all; overflow-wrap: anywhere; } /* 한국어는 어절 단위로 줄바꿈 */
 .phone { position: relative; width: 100%; max-width: 430px; min-width: 360px; height: 100vh; height: 100dvh; margin: 0 auto; background: var(--tone-bg); display: flex; flex-direction: column; overflow: hidden; }
 @media (min-width: 700px) { body { padding: var(--sp-24) 0; } .phone { height: 844px; border-radius: var(--radius-card); box-shadow: 0 8px 40px rgba(0,0,0,.16); } }
